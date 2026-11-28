@@ -1,0 +1,15 @@
+# Orbital Scrap · Tasación lunar
+
+| Hito | Entrega | Comprobación principal |
+| --- | --- | --- |
+| H1 | Marca, día lunar, tasación y resistencia inicial | 10 unidades a ×1,18 y ×2 pagan 23 créditos. |
+| H2 | Guardado v2, cobro atómico, RNG, eventos de audio, tablas y empaquetado Node | Recargar antes, durante y después de tasar conserva la carga o un único recibo. |
+| H3 | Opciones, mezclador y accesibilidad visual | Tres volúmenes y cuatro modos de color aplicados durante el juego. |
+| H4 | Música lo-fi procedural | Base, expedición y jefe suenan distintos con transición gradual. |
+| H5 | Primera ola del árbol y balance | Verificar costes, efectos y tiempos con la simulación de expediciones. |
+| H6 | Mapas, chatarra especial y jefes | Completar cada mundo con sus tres fases de jefe. |
+| H7 | Eventos, mercado ampliado, contratos y ronda diaria | Verificar la semilla diaria y la garantía tras días de baja cotización. |
+| H8 | Drones, progreso offline, prestigio y Taller | Completar un ciclo de prestigio y equipar las cuatro armas. |
+| H9 | Logros, enciclopedia, estadísticas, tutorial y publicación | Jugar 20 minutos, medir rendimiento y probar el ZIP para itch.io. |
+
+v0.4+: pulido y 1.0
