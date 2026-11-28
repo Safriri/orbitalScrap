@@ -1,5 +1,7 @@
 # Orbital Scrap
 
+> Proyecto GitHub: `orbitalScrap`.
+
 Videojuego incremental espacial para escritorio. Pilota con el ratón, deja que el gancho automático desmonte satélites y lleva cada pieza a la base para mejorar la nave.
 
 ## Jugar en local
