@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 0.3.2
+
+- La base usa una rejilla adaptada al alto disponible, con estado en chips de una línea y navegación fija.
+- El árbol ajusta automáticamente la vista a las habilidades reveladas y coloca zoom, filtros y centrado sobre el lienzo.
+- El detalle de habilidades queda junto al árbol en ventanas anchas y en una hoja inferior en pantallas estrechas; ahora incluye Comprar máx. y el motivo del bloqueo.
+- Las pestañas Tasación y Mundos se adaptan al mismo espacio central.
+- Se añadió la prueba de ajuste del árbol y se regeneró la entrega en `release/`.
+
 ## 0.3.1
 
 - Nueva partida, guardado en archivo, códigos portátiles, importación reversible y autoguardado del navegador opcional.

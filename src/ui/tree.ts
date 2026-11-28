@@ -1,8 +1,8 @@
 import { CONFIG, type UpgradeId } from '../game/config';
 import type { SaveData } from '../game/state';
-import { deriveStats, upgradeCost } from '../game/data/upgrades';
+import { buyMaxCost, deriveStats, maxAffordableLevels, upgradeCost } from '../game/data/upgrades';
 import { isRevealed, isUnlocked, requirements, skillState } from '../game/data/skill-tree';
-import { branches, layoutTree } from './tree-layout';
+import { branches, fitView, layoutTree } from './tree-layout';
 import { treeText as t, statNames } from './strings';
 import { clamp } from '../core/math';
 import { big } from '../core/bignum';
@@ -13,7 +13,9 @@ let selected: UpgradeId = 'damage',
   panX = 0,
   panY = 0,
   filter = '';
+let movedManually = false;
 let seen = new Set<UpgradeId>();
+let treeResizeObserver: ResizeObserver | undefined;
 const make = (tag: string, cls: string, text = '') => {
   const el = document.createElement(tag);
   el.className = cls;
@@ -25,20 +27,32 @@ export function drawTree(
   save: SaveData,
   buy: (id: UpgradeId, max: boolean) => void,
 ) {
+  treeResizeObserver?.disconnect();
   const visible = CONFIG.upgrades.filter((node) => isRevealed(node.id, save.upgrades));
   if (visible.length === 1) {
     selected = 'damage';
     panX = panY = 0;
-    zoom = 0.8;
+    zoom = 1.6;
     filter = '';
   }
-  if (!visible.some((node) => node.id === selected)) selected = 'damage';
+  if (!visible.some((node) => node.id === selected)) {
+    const affordable = visible.find((node) => {
+      const level = save.upgrades[node.id];
+      return (
+        isUnlocked(node.id, save.upgrades) &&
+        level < node.max &&
+        save.coins >= upgradeCost(node.id, level, deriveStats(save).discount)
+      );
+    });
+    selected = affordable?.id ?? 'damage';
+  }
   const refresh = () => drawTree(container, save, buy);
   const hadFocus = container.contains(document.activeElement);
   const toolbar = make('div', 'graph-controls'),
-    filters = make('div', 'graph-controls');
+    filters = make('div', 'graph-controls filters');
   const viewport = make('div', 'graph-view'),
-    stage = make('div', 'graph-stage');
+    stage = make('div', 'graph-stage'),
+    workspace = make('div', 'tree-workspace');
   const transform = () => {
     stage.style.transform = 'translate(' + panX + 'px,' + panY + 'px) scale(' + zoom + ')';
   };
@@ -50,16 +64,23 @@ export function drawTree(
     return b;
   };
   const scale = (factor: number) => {
-    zoom = clamp(zoom * factor, 0.25, 2);
+    zoom = clamp(zoom * factor, 0.35, 1.6);
+    viewport.classList.toggle('low-zoom', zoom < 0.6);
     transform();
   };
   action(toolbar, '−', () => scale(1 / 1.25)).ariaLabel = t.zoomOut;
   action(toolbar, '+', () => scale(1.25)).ariaLabel = t.zoomIn;
-  action(toolbar, t.center, () => {
-    panX = panY = 0;
-    zoom = 0.8;
+  const centerGraph = () => {
+    const bounds = treeBounds(visible.map((node) => points.get(node.id)!));
+    const view = fitView(bounds, { width: viewport.clientWidth, height: viewport.clientHeight });
+    panX = view.panX;
+    panY = view.panY;
+    zoom = view.zoom;
+    movedManually = false;
+    viewport.classList.toggle('low-zoom', zoom < 0.6);
     transform();
-  });
+  };
+  action(toolbar, t.center, centerGraph).dataset.treeCenter = 'true';
   for (const [i, branch] of branches.entries()) {
     if (!visible.some((node) => node.branch === branch)) continue;
     const btn = action(filters, t.branches[i]!, () => {
@@ -71,6 +92,12 @@ export function drawTree(
   viewport.onwheel = (e) => {
     e.preventDefault();
     scale(e.deltaY < 0 ? 1.12 : 1 / 1.12);
+    movedManually = true;
+  };
+  viewport.onkeydown = (e) => {
+    if (e.key !== '0') return;
+    e.preventDefault();
+    centerGraph();
   };
   viewport.onpointerdown = (e) => {
     if ((e.target as Element).closest('button')) return;
@@ -80,6 +107,7 @@ export function drawTree(
     viewport.onpointermove = (m) => {
       panX += m.clientX - x;
       panY += m.clientY - y;
+      movedManually = true;
       x = m.clientX;
       y = m.clientY;
       transform();
@@ -166,9 +194,35 @@ export function drawTree(
     };
     stage.append(button);
   }
-  seen = new Set(visible.map((n) => n.id));
-  transform();
+  const previousSeen = new Set(seen);
   viewport.append(stage);
+  if (visible.length === 1)
+    viewport.append(make('p', 'tree-first-hint', t.firstHint(visible[0]!.name)));
+  viewport.tabIndex = 0;
+  viewport.setAttribute(
+    'aria-label',
+    'Árbol de habilidades. Arrastra para mover, usa la rueda para ampliar y pulsa 0 para centrar.',
+  );
+  workspace.append(viewport, toolbar, filters);
+  requestAnimationFrame(() => {
+    const bounds = treeBounds(visible.map((node) => points.get(node.id)!));
+    const view = fitView(bounds, { width: viewport.clientWidth, height: viewport.clientHeight });
+    const revealedNew = visible.some((node) => !previousSeen.has(node.id));
+    if (revealedNew || (!movedManually && (visible.length === 1 || !container.dataset.treeReady))) {
+      panX = view.panX;
+      panY = view.panY;
+      zoom = view.zoom;
+      movedManually = false;
+    }
+    container.dataset.treeReady = 'true';
+    viewport.classList.toggle('low-zoom', zoom < 0.6);
+    transform();
+  });
+  treeResizeObserver = new ResizeObserver(() => {
+    if (!movedManually && viewport.clientWidth > 0 && viewport.clientHeight > 0) centerGraph();
+  });
+  treeResizeObserver.observe(viewport);
+  seen = new Set(visible.map((n) => n.id));
   const node = visible.find((n) => n.id === selected)!,
     level = save.upgrades[selected];
   const cost = upgradeCost(selected, level, deriveStats(save).discount);
@@ -208,10 +262,35 @@ export function drawTree(
   purchase.disabled =
     level >= node.max || !isUnlocked(selected, save.upgrades) || save.coins < cost;
   purchase.onclick = (e) => buy(selected, e.shiftKey);
+  const unlocked = isUnlocked(selected, save.upgrades);
+  if (!unlocked || (level < node.max && save.coins < cost)) {
+    const reason = !unlocked
+      ? 'Faltan requisitos para desbloquear esta mejora.'
+      : 'Faltan ' + big.format(cost - save.coins) + ' ◈.';
+    controls.append(make('small', 'purchase-reason', reason));
+  }
+  const maxCount = unlocked
+    ? maxAffordableLevels(selected, level, save.coins, deriveStats(save).discount)
+    : 0;
+  const maxCost = buyMaxCost(selected, level, maxCount, deriveStats(save).discount);
+  const maximum = action(controls, t.buyMax(maxCount, big.format(maxCost)), () =>
+    buy(selected, true),
+  );
+  maximum.className = 'tree-buy secondary-buy';
+  maximum.disabled = maxCount === 0;
   detail.append(copy, controls);
-  container.replaceChildren(toolbar, filters, viewport, detail);
+  container.replaceChildren(workspace, detail);
   if (hadFocus)
     container
       .querySelector<HTMLElement>('[data-skill="' + selected + '"]')
       ?.focus({ preventScroll: true });
+}
+
+function treeBounds(nodes: { x: number; y: number }[]) {
+  return {
+    minX: Math.min(...nodes.map((node) => node.x)),
+    minY: Math.min(...nodes.map((node) => node.y)),
+    maxX: Math.max(...nodes.map((node) => node.x)),
+    maxY: Math.max(...nodes.map((node) => node.y)),
+  };
 }

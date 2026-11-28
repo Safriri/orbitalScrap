@@ -1,4 +1,30 @@
 import type { skills, UpgradeId } from '../game/data/skills';
+
+export type TreeBounds = { minX: number; minY: number; maxX: number; maxY: number };
+export type TreeViewport = { width: number; height: number };
+export type TreeView = { panX: number; panY: number; zoom: number };
+
+export function fitView(
+  bounds: TreeBounds,
+  viewport: TreeViewport,
+  padding = 0.12,
+  minZoom = 0.35,
+  maxZoom = 1.6,
+): TreeView {
+  const safePadding = Math.min(0.45, Math.max(0, padding));
+  const availableWidth = Math.max(1, viewport.width * (1 - safePadding * 2));
+  const availableHeight = Math.max(1, viewport.height * (1 - safePadding * 2));
+  const width = Math.max(56, bounds.maxX - bounds.minX + 100);
+  const height = Math.max(56, bounds.maxY - bounds.minY + 70);
+  const fitZoom = Math.min(availableWidth / width, availableHeight / height);
+  const zoom = Math.min(maxZoom, Math.max(minZoom, fitZoom));
+  return {
+    panX: -((bounds.minX + bounds.maxX) / 2) * zoom || 0,
+    panY: -((bounds.minY + bounds.maxY) / 2) * zoom || 0,
+    zoom,
+  };
+}
+
 export const branches = [
   'hook',
   'impact',

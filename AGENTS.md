@@ -6,6 +6,8 @@ Guía de trabajo para agentes de código (Codex y similares). Léela entera **an
 - Árbol de habilidades v2 (62 nodos en ocho ramas): [`docs/SKILL_TREE.md`](docs/SKILL_TREE.md). **Cópialo a `docs/` desde el material entregado por el autor.**
 - Prioridad: en lo técnico y de proceso manda este archivo; en el diseño del juego, el brief. Si algo no está definido, elige el valor por defecto razonable, **regístralo en `docs/DECISIONS.md`** y sigue.
 - `docs/ROADMAP.md` no existe todavía: créalo en el hito H1 con los hitos de este documento y una línea final "v0.4+: pulido y 1.0".
+- La base cabe en la ventana: solo el lienzo del árbol se desplaza o amplía. Ningún control esencial queda fuera de la vista.
+- El hito H1.2 · Base compacta (v0.3.2) se especifica en [`docs/UI_BASE_0.3.2.md`](docs/UI_BASE_0.3.2.md).
 
 ---
 
@@ -35,6 +37,8 @@ Tras revisar el repositorio (commit `81d2abe`), esto es lo que hay y lo que falt
 ---
 
 El progreso persiste en archivo salvo que el jugador active el autoguardado del navegador. El HUD de expedición nunca captura el puntero. El hito H1.1 se rige por [la especificación del hotfix](docs/HOTFIX_0.3.1.md).
+
+El rediseño de la base H1.2 se rige por [UI_BASE_0.3.2.md](docs/UI_BASE_0.3.2.md).
 
 ## 2. Correcciones prioritarias (antes de añadir contenido)
 
@@ -182,6 +186,7 @@ Trabaja por hitos, en orden. Cada hito termina con `npm run lint`, `npm test` y 
 |---|---|---|
 | **H1** | Quick wins: 3.1 (marca y versión), 3.2 (tasación y día lunar), 3.3 (chatarra más resistente), corrección 2.1, crear `docs/ROADMAP.md` | No queda la palabra "gachapón" ni "SALVAMENTO ESPACIAL" en la interfaz; versión visible en todas las pantallas y leída de `package.json`; el cálculo de créditos da 23 en el caso del ejemplo; tests actualizados. |
 | **H1.1 · Hotfix 0.3.1** | Guardado en archivo, alcance visible, vuelo suavizado, densidad por pantalla, jefe en expedición, puntero sobre el HUD y árbol v2 | Comprobar jugando las nueve peticiones de H1.1. |
+| **H1.2 · Base compacta (v0.3.2)** | Rediseño de base según `docs/UI_BASE_0.3.2.md` | Sin scroll de página ni panel en 1280 × 720 y 1024 × 600; compra visible; estado en una línea. |
 | **H2** | Fundaciones: 2.2 a 2.9 (persistencia de tasación, sanitizer, rng, audio por eventos, objetivo al cursor, saltar animación, release con Node); datos fuera de `CONFIG`; fragmentación y *spawn* por datos; separar `main.ts`; guardado v2 con migración y copia de seguridad; validación de tablas | Una partida v1 migra sin perder nada; recargar en cualquier punto de la tasación no permite cobrar dos veces ni perder la carga; añadir un tipo de chatarra nuevo = solo datos (demuéstralo). |
 | **H3** | 3.5 y 3.7: opciones ampliadas, mezclador, modo daltónico y accesibilidad | Tres volúmenes independientes; los cuatro modos de color funcionan; el juego es comprensible sin color. |
 | **H4** | 3.6: música lo-fi con tres ambientes | Se oye música distinta en base, expedición y jefe con *crossfade*; los deslizadores la controlan; sin fugas ni cortes. |
@@ -263,7 +268,7 @@ Mantén `docs/CONTENT.md` con el catálogo y estas recetas.
 
 - Mantén el proyecto ligero. Cualquier dependencia nueva (runtime o de desarrollo, incluida Playwright o una librería de números grandes) se justifica en `DECISIONS.md` y **espera aprobación del autor**. Sin imágenes, fuentes ni audios externos.
 - Commits pequeños en imperativo e inglés con prefijo `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`, `perf:`. Los cambios de formato masivos y los refactors grandes van en commits aparte. Una rama por hito si se usan ramas. Sin secretos en el repo.
-- Documentación al día: `README.md`, `STATUS.md`, `DECISIONS.md` (con "Propuestas"), `BALANCE.md`, `CONTENT.md`, `ROADMAP.md`, `ACCESSIBILITY.md`, `ITCH.md`, `CHANGELOG.md`. Si una decisión del autor se pierde, quedó en `chat.md`: léelo al empezar cada hito.
+- Documentación al día: `README.md`, `STATUS.md`, `DECISIONS.md` (con "Propuestas"), `BALANCE.md`, `CONTENT.md`, `ROADMAP.md`, `ACCESSIBILITY.md`, `ITCH.md`, `CHANGELOG.md` y especificaciones de hito como `UI_BASE_0.3.2.md`. Si una decisión del autor se pierde, quedó en `chat.md`: léelo al empezar cada hito.
 
 ## 12. Cómo comunicarte
 

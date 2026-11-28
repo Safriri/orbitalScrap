@@ -1,5 +1,13 @@
 # Auditoría H0 de Orbital Scrap
 
+## H1.2 · Base compacta (v0.3.2)
+
+Implementado el rediseño de la base: rejilla que reserva la barra superior, cabecera con tres chips de una línea, pestañas fijas y área central adaptable. El árbol coloca controles flotantes dentro del lienzo, usa `fitView` para centrar y ampliar el contenido, oculta etiquetas a zoom bajo y muestra una ayuda al inicio. El panel de detalle se mantiene visible con requisitos, motivo de bloqueo, Comprar y Comprar máx.; en ventanas estrechas baja a una hoja fija. Tasación y Mundos usan la misma zona central. No se añadieron dependencias.
+
+Verificación automática: `npm run lint`, `npm test` (13 archivos, 86 pruebas), `npm run build` y `npm run release` pasan. Se comprobó que `release/orbital-scrap-itch.zip` contiene un solo archivo `index.html`, idéntico a `release/index.html`; también se verificó que los IDs del documento no se repiten.
+
+La revisión manual de 1280 × 720, 1920 × 1080, 1366 × 768, 1024 × 600 y 800 × 600, en las pestañas Árbol, Tasación y Mundos y con texto al 100 %/130 %, está pendiente: el navegador local mantiene denegado el permiso guardado para abrir la vista de juego. No se declara el criterio visual completado. En este entorno no se instala Playwright porque el propio documento condiciona esa dependencia a aprobación.
+
 ## H1.1 · Entrega 0.3.1
 
 Se implementaron las nueve peticiones del hotfix. Pasaron 82 pruebas, TypeScript, Vite y ESLint. El ZIP contiene en su raíz el mismo HTML autocontenido de la entrega. Las pruebas automáticas cubren migración v1, validación del archivo, escritura en serie, código portable, catálogo de 62 nodos, efectos de las 37 habilidades activas, vuelo, puntero, densidad por resolución, primera y segunda victoria y retirada del jefe. El diseño radial es determinista y tiene espacio suficiente para los 62 nodos. Se simularon seis partidas completas del primer mundo.

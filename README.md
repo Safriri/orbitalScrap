@@ -10,6 +10,8 @@ Abre [release/index.html](release/index.html) en tu navegador después de descar
 
 El tasador paga en **créditos orbitales**. Empieza por Cable reforzado. Al comprarlo se revelan cuatro rutas. Las habilidades con rombo pueden necesitar dos compras distintas. Arrastra el árbol, usa la rueda para ampliar y pulsa **Centrar** para volver al núcleo. En **Mundos** puedes elegir el destino de la próxima expedición y consultar cómo desbloquear el siguiente.
 
+La base se adapta al alto de la ventana. El detalle y los botones de compra permanecen visibles; en pantallas estrechas, el detalle pasa a una hoja inferior. En el árbol, pulsa **0** o **Centrar** para ajustar la vista a las habilidades reveladas.
+
 ## Guardar y cargar
 
 Usa **Guardar partida** en la base o en Opciones. Si el navegador permite elegir un archivo, el juego seguirá escribiendo ahí durante la sesión. En los demás navegadores se descarga un JSON. También puedes copiar o pegar un código de partida, revisar su resumen y deshacer una importación.

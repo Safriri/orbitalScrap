@@ -141,6 +141,9 @@ export const treeText = {
   level: (level: number, max: number) => 'Nivel ' + level + ' / ' + max,
   next: (level: number) => 'Nivel ' + level + ' → ' + (level + 1),
   buy: (cost: string) => 'Comprar · ' + cost + ' ◈',
+  buyMax: (count: number, cost: string) =>
+    count > 0 ? 'Comprar máx. · ' + count + ' niv. · ' + cost + ' ◈' : 'Comprar máx. · —',
+  firstHint: (name: string) => 'Compra ' + name + ' para revelar más mejoras →',
 };
 
 export const fileText = {

@@ -1,5 +1,13 @@
 # Decisiones de implementación
 
+## H1.2 · Base compacta (v0.3.2)
+
+- La base reserva el espacio superior que ocupa la barra del juego y usa una rejilla CSS con filas fijas para cabecera, pestañas y pie. El contenido central toma el espacio restante; la estructura no se desplaza.
+- En pantallas de 900 px o más, el lienzo del árbol comparte la fila con el detalle lateral de compra. En pantallas menores, el detalle queda en una hoja inferior fija; su texto puede desplazarse y los botones permanecen pegados abajo.
+- Los chips de estado permanecen en una sola línea, muestran cifras compactas con la API `core/bignum` existente y conservan el texto completo en `title` y `aria-label`.
+- `fitView` es una función pura. Ajusta el grafo por su contenido al abrir la pestaña, al cambiar el tamaño y al revelarse nodos; la interacción manual conserva la vista hasta que aparece contenido nuevo o se pulsa Centrar.
+- No se añade Playwright: el documento propone esa dependencia como prueba opcional sujeta a aprobación. Se conservan pruebas unitarias y una lista de comprobación manual; la revisión visual está pendiente si no hay acceso autorizado al navegador local.
+
 ## Hito 0–5 — Versión 0.1
 
 - Canvas con resolución lógica igual al tamaño visible y escalado por `devicePixelRatio` (máximo 2) para mantener nitidez.

@@ -457,7 +457,10 @@ function renderBase(): void {
   el('map-name').textContent = map.name;
   const lunarDay = state.save.rounds + 1;
   el('station-day').textContent =
-    appraisalText.phase(lunarDay) + ' · ' + appraisalText.day(lunarDay);
+    '☾ ' + appraisalText.day(lunarDay) + ' · ' + appraisalText.phase(lunarDay);
+  const dayChip = el('station-day');
+  dayChip.title = dayChip.textContent;
+  dayChip.setAttribute('aria-label', dayChip.textContent);
   el('appraisal-day').textContent = appraisalText.day(
     state.lastBanked > 0 ? state.save.rounds : lunarDay,
   );
@@ -475,8 +478,14 @@ function renderBase(): void {
       : appraisalText.awaiting;
   el('base-scrap').textContent = big.format(state.lastBanked);
   el('base-coins').textContent = big.format(state.save.coins);
-  el('sector-control').textContent =
-    map.name + ' · ' + flightText.threshold(bossThreshold(state.save));
+  const creditsChip = el('credits-chip');
+  const creditsLabel = 'Créditos orbitales ' + big.format(state.save.coins);
+  creditsChip.title = creditsLabel;
+  creditsChip.setAttribute('aria-label', creditsLabel);
+  const worldChip = el('sector-control');
+  worldChip.textContent = '⌖ ' + map.name;
+  worldChip.title = map.name + ' · ' + flightText.threshold(bossThreshold(state.save));
+  worldChip.setAttribute('aria-label', worldChip.title);
   el('multiplier').textContent =
     state.lastBanked && state.settlementDone ? appraisalText.rate(state.appraisalRate) : '—';
   drawTree(upgradeGrid, state.save, (id, max) => (max ? buyMaximum(id) : buyUpgrade(id)));
@@ -705,6 +714,10 @@ function selectTab(tab: (typeof stationTabs)[number]) {
     el(key + '-tab').tabIndex = selected ? 0 : -1;
     el(key + '-panel').hidden = !selected;
   }
+  if (tab === 'tree')
+    requestAnimationFrame(() =>
+      upgradeGrid.querySelector<HTMLButtonElement>('[data-tree-center]')?.click(),
+    );
 }
 for (const key of stationTabs) {
   const tab = el(key + '-tab');

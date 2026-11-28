@@ -9,6 +9,7 @@
   --line: rgba(164, 180, 225, 0.17);
   --mint: #7fd1b9;
   --gold: #ffd27a;
+  --topbar-h: 88px;
 }
 * {
   box-sizing: border-box;
@@ -33,6 +34,7 @@ select {
 #app {
   position: relative;
   isolation: isolate;
+  height: 100dvh;
   background: #1c2650;
 }
 #game {
@@ -766,6 +768,9 @@ select:focus-visible {
   outline-offset: 3px;
 }
 @media (max-width: 760px) {
+  :root {
+    --topbar-h: 72px;
+  }
   .topbar {
     height: 72px;
     padding: 0 18px;
