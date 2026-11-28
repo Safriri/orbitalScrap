@@ -1,10 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { coinsFromScrap, appraisalResult } from './economy';
+import { seededRandom } from '../../core/rng';
 
 describe('economía de la base', () => {
-  it('determina un resultado estable con una semilla controlada', () => {
+  it('selecciona los extremos de la tabla de cotizaciones', () => {
     expect(appraisalResult(0, () => 0)).toBe(1);
     expect(appraisalResult(0, () => 0.999)).toBe(10);
+  });
+  it('reproduce la secuencia de cotizaciones para la misma semilla y nivel de tasador', () => {
+    const sequence = (seed: number) => {
+      const random = seededRandom(seed);
+      return Array.from({ length: 64 }, () => appraisalResult(3, random));
+    };
+    const first = sequence(42);
+    expect(first).toEqual(sequence(42));
+    expect(first).not.toEqual(sequence(43));
+    expect(new Set(first).size).toBeGreaterThan(1);
   });
   it.each([
     [10, 1.18, 2, 23],
