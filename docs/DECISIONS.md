@@ -15,6 +15,8 @@
 - Los controles se limitan a escritorio con ratón. El volumen, temblor, importación/exportación y reinicio se guardan localmente.
 - No se cargan recursos externos; se usan fuentes del sistema y síntesis con Web Audio tras interacción.
 
+- La moneda se presenta como «créditos orbitales». El saldo sigue usando el campo `coins` para conservar las partidas guardadas.
+
 ## Propuestas
 
 - Añadir ranuras de torreta y una pestaña de Taller en una versión posterior; no se implementan en 0.1.

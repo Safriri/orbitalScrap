@@ -24,7 +24,8 @@
         </div>
         <div class="top-stats">
           <div class="stat-chip">
-            <span class="chip-icon">◈</span><span><small>MONEDAS</small><b id="coins">0</b></span>
+            <span class="chip-icon">◈</span
+            ><span><small>CRÉDITOS ORBITALES</small><b id="coins">0</b></span>
           </div>
           <button
             class="icon-button"
@@ -98,7 +99,8 @@
             <button class="primary-button" id="start-button">Preparar expedición</button>
           </div>
           <div class="station-status">
-            <span>Monedas <b id="base-coins">0</b> ◈</span><span id="sector-control"></span>
+            <span>Créditos orbitales <b id="base-coins">0</b> ◈</span
+            ><span id="sector-control"></span>
           </div>
           <div class="station-tabs" role="tablist" aria-label="Secciones de la base">
             <button role="tab" aria-controls="tree-panel" id="tree-tab" aria-selected="true">
@@ -113,7 +115,20 @@
             >
               Gachapón
             </button>
+            <button
+              role="tab"
+              aria-controls="worlds-panel"
+              id="worlds-tab"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              Mundos
+            </button>
           </div>
+          <section role="tabpanel" id="worlds-panel" aria-labelledby="worlds-tab" hidden>
+            <h2>Seleccionar mundo</h2>
+            <ul id="world-list"></ul>
+          </section>
           <section role="tabpanel" id="capsule-panel" aria-labelledby="capsule-tab" hidden>
             <h2>Gachapón</h2>
             <div class="settlement">
@@ -128,7 +143,7 @@
               <button class="skip-button" id="spin-button">Girar gachapón</button>
             </div>
             <div class="earned-line" id="earned-line">
-              La ruleta convierte tu chatarra en monedas.
+              La ruleta convierte tu chatarra en créditos orbitales.
             </div>
           </section>
           <section role="tabpanel" id="tree-panel" aria-labelledby="tree-tab">

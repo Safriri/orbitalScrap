@@ -688,14 +688,6 @@ select {
   opacity: 0.46;
   cursor: not-allowed;
 }
-.map-select {
-  border: 1px solid var(--line);
-  background: #172247;
-  color: var(--ink);
-  padding: 7px 25px 7px 10px;
-  border-radius: 8px;
-  font-size: 11px;
-}
 .settings-overlay {
   z-index: 8;
   background: rgba(5, 9, 25, 0.55);

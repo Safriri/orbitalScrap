@@ -1,4 +1,6 @@
 import { drawCover } from './render/menu-art';
+import { drawWorlds } from './ui/worlds';
+import { formatCredits } from './ui/strings';
 import { drawTree } from './ui/tree';
 import { isUnlocked } from './game/data/skill-tree';
 import './style.css';
@@ -412,37 +414,21 @@ function renderBase(): void {
     `×${new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 }).format(state.roulette)}`;
   drawTree(upgradeGrid, state.save, (id, max) => (max ? buyMaximum(id) : buyUpgrade(id)));
   const bossReady = progress >= map.bossThreshold;
-  const mapControl = document.getElementById('map-select');
-  if (mapControl) mapControl.remove();
-  if (state.save.unlockedMaps > 1) {
-    const select = document.createElement('select');
-    select.id = 'map-select';
-    select.className = 'map-select';
-    select.setAttribute('aria-label', 'Seleccionar sector');
-    CONFIG.maps.slice(0, state.save.unlockedMaps).forEach((definition, index) => {
-      const option = document.createElement('option');
-      option.value = String(index);
-      option.textContent = definition.name;
-      option.selected = index === state.save.selectedMap;
-      select.append(option);
-    });
-    select.addEventListener('change', () => {
-      state.save.selectedMap = Number(select.value);
-      persist();
-      renderBase();
-    });
-    el('sector-control').replaceChildren(select);
-  }
+  drawWorlds(el('world-list'), state.save, (index) => {
+    if (index === state.save.selectedMap || index >= state.save.unlockedMaps) return;
+    state.save.selectedMap = index;
+    persist();
+    renderBase();
+  });
   const spin = el<HTMLButtonElement>('spin-button');
   spin.disabled = rouletteBusy || state.lastBanked <= 0 || state.settlementDone;
   if (state.settlementDone && state.lastBanked > 0) spin.textContent = 'Resultado guardado';
   else if (!rouletteBusy) spin.textContent = 'Girar gachapón';
   const start = el<HTMLButtonElement>('start-button');
   start.disabled = rouletteBusy || (state.lastBanked > 0 && !state.settlementDone);
-  start.innerHTML =
-    state.bossPending || bossReady
-      ? 'Preparar ronda de boss <span>↗</span>'
-      : 'Preparar expedición <span>↗</span>';
+  start.innerHTML = bossReady
+    ? 'Preparar ronda de boss <span>↗</span>'
+    : 'Preparar expedición <span>↗</span>';
   if (state.lastBanked === 0)
     el('earned-line').textContent =
       progress >= map.bossThreshold
@@ -456,7 +442,7 @@ function buyUpgrade(id: UpgradeId): void {
   const cost = upgradeCost(id, level);
   if (level >= definition.max || !isUnlocked(id, state.save.upgrades)) return;
   if (state.save.coins < cost) {
-    showToast('Aún faltan monedas para esa mejora.');
+    showToast('Aún faltan créditos orbitales para esa mejora.');
     return;
   }
   state.save.coins -= cost;
@@ -470,7 +456,7 @@ function buyMaximum(id: UpgradeId): void {
   const level = state.save.upgrades[id];
   const count = maxAffordableLevels(id, level, state.save.coins);
   if (!count) {
-    showToast('No hay monedas suficientes para comprar otra mejora.');
+    showToast('No hay créditos orbitales suficientes para comprar otra mejora.');
     return;
   }
   const spent = buyMaxCost(id, level, count);
@@ -508,7 +494,7 @@ function spinRoulette(): void {
       sound.tone(460 + result * 35, 0.32, 'triangle', 920);
       persist();
       el('earned-line').textContent =
-        `${big.format(state.lastBanked)} de chatarra × ${new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 }).format(result)} = +${big.format(reward)} monedas`;
+        `${big.format(state.lastBanked)} de chatarra × ${new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 }).format(result)} = +${formatCredits(reward)}`;
       rouletteBusy = false;
       button.textContent = 'Volver a girar';
       button.disabled = false;
@@ -548,7 +534,7 @@ function renderFrame(now: number): void {
       persist();
       selectTab(state.scrap > 0 ? 'capsule' : 'tree');
       el('earned-line').textContent =
-        state.scrap > 0 ? 'Gira para convertir tu carga en monedas.' : '';
+        state.scrap > 0 ? 'Gira para convertir tu carga en créditos orbitales.' : '';
       showBase();
       if (
         state.lastBanked <= 0 &&
@@ -615,22 +601,26 @@ function openMenu() {
   document.body.classList.add('in-menu');
   el('menu-play').focus();
 }
-function selectTab(tab: 'tree' | 'capsule') {
-  for (const key of ['tree', 'capsule']) {
+const stationTabs = ['tree', 'capsule', 'worlds'] as const;
+function selectTab(tab: (typeof stationTabs)[number]) {
+  for (const key of stationTabs) {
     const selected = key === tab;
     el(key + '-tab').setAttribute('aria-selected', String(selected));
     el(key + '-tab').tabIndex = selected ? 0 : -1;
     el(key + '-panel').hidden = !selected;
   }
 }
-for (const key of ['tree', 'capsule'] as const) {
+for (const key of stationTabs) {
   const tab = el(key + '-tab');
   tab.onclick = () => selectTab(key);
   tab.onkeydown = (e) => {
     if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
     e.preventDefault();
-    const next =
-      e.key === 'Home' ? 'tree' : e.key === 'End' ? 'capsule' : key === 'tree' ? 'capsule' : 'tree';
+    const delta = e.key === 'ArrowRight' ? 1 : -1;
+    let index = (stationTabs.indexOf(key) + delta + stationTabs.length) % stationTabs.length;
+    if (e.key === 'Home') index = 0;
+    if (e.key === 'End') index = stationTabs.length - 1;
+    const next = stationTabs[index]!;
     selectTab(next);
     el(next + '-tab').focus();
   };
@@ -687,7 +677,7 @@ el<HTMLInputElement>('shake-toggle').addEventListener('change', (event) => {
   persist();
 });
 el('reset-button').addEventListener('click', () => {
-  if (!window.confirm('¿Reiniciar monedas, mejoras y sectores desbloqueados?')) return;
+  if (!window.confirm('¿Reiniciar créditos orbitales, mejoras y sectores desbloqueados?')) return;
   Object.assign(state, newGameState(defaultSave()));
   sound.muted = false;
   sound.volume = state.save.sound;

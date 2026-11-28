@@ -8,6 +8,8 @@ Videojuego incremental espacial para escritorio. Pilota con el ratón, deja que 
 
 Abre [release/index.html](release/index.html) en tu navegador después de descargar el proyecto, o extrae [el ZIP](release/orbital-scrap-itch.zip) y abre el HTML. En el menú elige **Jugar** y pulsa **Preparar expedición** en la cabecera de la base. Al volver con carga, el gachapón se abre para cobrarla. En la pestaña del árbol, selecciona un nodo para ver su requisito y su precio.
 
+El gachapón paga en **créditos orbitales**. Las habilidades lejanas aparecen con **?** hasta que avances por su rama. En **Mundos** puedes elegir el destino de la próxima expedición y consultar cómo desbloquear el siguiente.
+
 ## Desarrollo en local
 
 ```bash

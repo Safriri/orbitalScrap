@@ -19,3 +19,8 @@ export function isUnlocked(id: UpgradeId, levels: SaveData['upgrades']) {
   // A pilot who owned a node before the tree keeps access to it.
   return levels[id] > 0 || parent === null || levels[parent] > 0;
 }
+
+export function isRevealed(id: UpgradeId, levels: SaveData['upgrades']) {
+  const parent = prerequisite[id];
+  return isUnlocked(id, levels) || (parent !== null && isUnlocked(parent, levels));
+}

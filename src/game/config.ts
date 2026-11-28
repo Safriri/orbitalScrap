@@ -135,7 +135,7 @@ export const CONFIG = {
     {
       id: 'value',
       name: 'Clasificador fino',
-      description: 'Más monedas por chatarra',
+      description: 'Más créditos orbitales por chatarra',
       icon: '◈',
       baseCost: 40,
       growth: 1.48,

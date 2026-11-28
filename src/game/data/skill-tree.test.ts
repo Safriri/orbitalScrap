@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONFIG, type UpgradeId } from '../config';
 import { defaultSave } from '../state';
-import { isUnlocked, prerequisite } from './skill-tree';
+import { isRevealed, isUnlocked, prerequisite } from './skill-tree';
 
 describe('árbol de habilidades', () => {
   it('abre una rama nivel a nivel', () => {
@@ -20,6 +20,20 @@ describe('árbol de habilidades', () => {
     upgrades.value = 2;
     expect(isUnlocked('value', upgrades)).toBe(true);
     expect(isUnlocked('roulette', upgrades)).toBe(true);
+    expect(isRevealed('value', upgrades)).toBe(true);
+  });
+  it('muestra una vista previa solo un paso más allá de los nodos desbloqueados', () => {
+    const { upgrades } = defaultSave();
+    const visible = () =>
+      CONFIG.upgrades.filter((u) => isRevealed(u.id, upgrades)).map((u) => u.id);
+    expect(visible().sort()).toEqual(['cooldown', 'damage', 'magnet', 'range']);
+    upgrades.damage = 1;
+    expect(isRevealed('area', upgrades)).toBe(true);
+    expect(isUnlocked('area', upgrades)).toBe(false);
+    expect(isRevealed('crit', upgrades)).toBe(false);
+    upgrades.cooldown = 1;
+    expect(isRevealed('crit', upgrades)).toBe(true);
+    expect(isRevealed('duration', upgrades)).toBe(false);
   });
   it('conecta cada nodo al núcleo sin ciclos', () => {
     for (const u of CONFIG.upgrades) {

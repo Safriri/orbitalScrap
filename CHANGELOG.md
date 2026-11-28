@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## Cambios desde 0.2.1
+
+- El árbol oculta con un interrogante las habilidades que quedan más allá de la próxima mejora de cada rama.
+- El gachapón paga en créditos orbitales.
+- La pestaña Mundos permite elegir el destino y consultar el requisito de los mapas pendientes.
+
 ## 0.2.1
 
 - Menú inicial con Jugar, Opciones, GitHub y Salir.

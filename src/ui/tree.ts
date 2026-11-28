@@ -1,7 +1,8 @@
 import { CONFIG, type UpgradeId } from '../game/config';
 import { big } from '../core/bignum';
 import { upgradeCost } from '../game/data/upgrades';
-import { prerequisite, isUnlocked } from '../game/data/skill-tree';
+import { prerequisite, isUnlocked, isRevealed } from '../game/data/skill-tree';
+import { formatCredits, stationText } from './strings';
 import type { SaveData } from '../game/state';
 
 const positions: Record<UpgradeId, [number, number]> = {
@@ -24,6 +25,7 @@ export function drawTree(
   save: SaveData,
   buy: (id: UpgradeId, max: boolean) => void,
 ) {
+  if (!isRevealed(selected, save.upgrades)) selected = 'damage';
   const active =
     document.activeElement instanceof HTMLElement
       ? document.activeElement.dataset.skill
@@ -51,6 +53,14 @@ export function drawTree(
       'skill ' + (open ? 'open ' : 'locked ') + (save.upgrades[u.id] ? 'owned' : '');
     button.style.left = x + '%';
     button.style.top = y + '%';
+    panel.append(button);
+    if (!isRevealed(u.id, save.upgrades)) {
+      button.className = 'skill unknown';
+      button.disabled = true;
+      button.textContent = '?';
+      button.setAttribute('aria-label', stationText.unknownSkill);
+      continue;
+    }
     button.dataset.skill = u.id;
     button.setAttribute('aria-pressed', String(selected === u.id));
     button.setAttribute(
@@ -62,7 +72,6 @@ export function drawTree(
       selected = u.id;
       drawTree(container, save, buy);
     };
-    panel.append(button);
   }
   const node = definition(selected);
   const level = Number(save.upgrades[selected]);
@@ -86,7 +95,7 @@ export function drawTree(
     locked && parent
       ? 'Requiere ' + definition(parent).name
       : !maxed && save.coins < cost
-        ? 'Faltan ' + big.format(cost - save.coins) + ' monedas'
+        ? (cost - save.coins === 1 ? 'Falta ' : 'Faltan ') + formatCredits(cost - save.coins)
         : '';
   controls.append(message);
   detail.append(controls);

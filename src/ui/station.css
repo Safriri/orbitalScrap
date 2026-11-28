@@ -213,6 +213,14 @@ body.in-menu .build-tag {
 .skill span {
   font-size: 1.2rem;
 }
+.skill.unknown {
+  background: black;
+  color: var(--muted);
+  cursor: default;
+  font:
+    600 1.1rem Consolas,
+    monospace;
+}
 .skill.open {
   color: var(--mint);
   border-color: var(--mint);
@@ -260,6 +268,32 @@ body.in-menu .build-tag {
 }
 #capsule-panel {
   padding: 16px 0 32px;
+}
+#world-list {
+  padding: 0;
+  list-style: none;
+}
+#world-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+#world-list li > small {
+  max-width: 16em;
+  text-align: right;
+  color: var(--muted);
+}
+#world-list span small {
+  display: block;
+  color: var(--mint);
+}
+.world-locked > span {
+  color: var(--muted);
+  font-family: Consolas, monospace;
+  overflow-wrap: anywhere;
 }
 .base-footer {
   border-top: 1px solid var(--line);

@@ -25,3 +25,7 @@ La revisión de economía y recuperación de carga está abierta en [chat.md](..
 ## Entrega 0.2.1
 
 El menú principal, la cabecera de expedición, las pestañas y el árbol con requisitos corresponden a las tres correcciones de interfaz solicitadas. Pasan el build, ESLint y 14 pruebas. Se verificaron las referencias entre controles y paneles y el contenido del ZIP. La revisión visual interactiva sigue pendiente por el permiso del navegador local.
+
+### Ajustes posteriores de la base
+
+El árbol anticipa una mejora por rama y oculta los nodos más lejanos. La pestaña Mundos muestra los dos destinos, el requisito del segundo y la selección actual. El saldo se presenta en créditos orbitales. Pasan la compilación, ESLint y 18 pruebas. El HTML del ZIP coincide con el descargable y se comprobaron las asociaciones entre las tres pestañas y sus paneles. La revisión visual de estos ajustes sigue pendiente.
