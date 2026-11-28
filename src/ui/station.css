@@ -1,0 +1,321 @@
+[hidden],
+.game-hud.hidden,
+.boss-health.hidden,
+.round-hint.hidden {
+  display: none !important;
+}
+body.in-menu .topbar,
+body.in-menu .side-rail,
+body.in-menu .build-tag {
+  visibility: hidden;
+}
+.launch-menu {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  align-items: center;
+  overflow: auto;
+  padding: clamp(18px, 5vw, 80px);
+  background: linear-gradient(105deg, rgba(11, 18, 45, 0.76), transparent 80%);
+}
+.menu-shell {
+  isolation: isolate;
+  position: relative;
+  width: min(1100px, 100%);
+  margin: auto;
+  min-height: min(76vh, 650px);
+  display: flex;
+  align-items: center;
+}
+#cover {
+  position: absolute;
+  z-index: -1;
+  width: 65%;
+  right: -1%;
+  top: 50%;
+  transform: translateY(-50%);
+  height: auto;
+  pointer-events: none;
+}
+.menu-copy {
+  padding: 24px 0;
+  width: 50%;
+}
+.menu-edition,
+.skill-detail small,
+.station-status {
+  font:
+    500 0.78rem/1.5 Consolas,
+    monospace;
+  letter-spacing: 0.06em;
+  color: var(--mint);
+}
+.menu-copy h1 {
+  font:
+    800 clamp(4.6rem, 9.2vw, 9rem)/0.81 'Trebuchet MS',
+    sans-serif;
+  margin: 26px 0 38px;
+  text-transform: uppercase;
+  letter-spacing: -0.09em;
+}
+.menu-copy h1 em {
+  font-style: normal;
+  color: var(--mint);
+}
+.menu-actions {
+  display: grid;
+  width: min(260px, 100%);
+  gap: 3px;
+}
+.menu-actions :is(button, a) {
+  display: block;
+  text-align: left;
+  text-decoration: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 11px 18px;
+  font:
+    600 1rem 'Segoe UI',
+    sans-serif;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.menu-actions .play {
+  background: var(--mint);
+  color: var(--panel-dark, #121a38);
+  border-radius: 6px;
+  font-size: 1.18rem;
+  margin-bottom: 5px;
+}
+.menu-actions :is(button, a):hover {
+  color: var(--gold);
+}
+.menu-actions .play:hover {
+  color: var(--panel-dark, #121a38);
+  filter: brightness(1.08);
+}
+#exit-hint {
+  color: var(--muted);
+  min-height: 1.2em;
+  font-size: 0.86rem;
+}
+.station-header,
+.station-status,
+.station-tabs,
+.skill-detail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.station-header h1 {
+  font-size: clamp(1.35rem, 3vw, 2.1rem);
+  letter-spacing: -0.045em;
+  margin: 3px 0 10px;
+}
+.station-header .text-button {
+  font-size: 0.82rem;
+}
+.station-header .primary-button {
+  flex-basis: auto;
+  margin: 0;
+  font-size: 0.92rem;
+  flex-shrink: 0;
+}
+.station-status {
+  color: var(--muted);
+  margin: 4px 0 18px;
+}
+.station-status b {
+  color: var(--gold);
+}
+.station-tabs {
+  justify-content: flex-start;
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+.station-tabs button {
+  cursor: pointer;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  background: transparent;
+  padding: 8px 0 10px;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.station-tabs [aria-selected='true'] {
+  color: var(--mint);
+  border-bottom-color: var(--mint);
+}
+.constellation {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: clamp(290px, 43vh, 440px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background-color: var(--panel-dark, #121a38);
+  background-image:
+    radial-gradient(ellipse at center, rgba(85, 128, 159, 0.22), transparent 65%),
+    radial-gradient(circle, rgba(164, 180, 225, 0.21) 1px, transparent 1.1px);
+  background-size:
+    100% 100%,
+    18px 18px;
+}
+.constellation svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.constellation path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-opacity: 0.46;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+.constellation path.live {
+  stroke: var(--mint);
+  stroke-opacity: 1;
+  stroke-dasharray: none;
+}
+.skill {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  width: 37px;
+  height: 37px;
+  border: 1px solid var(--line);
+  background: var(--panel-dark, #121a38);
+  color: var(--muted);
+  cursor: pointer;
+}
+.skill small {
+  position: absolute;
+  top: calc(100% + 3px);
+  font:
+    500 0.73rem/1.12 'Segoe UI',
+    sans-serif;
+  width: 90px;
+  text-align: center;
+  color: var(--ink);
+  text-shadow: 0 1px 5px black;
+}
+.skill span {
+  font-size: 1.2rem;
+}
+.skill.open {
+  color: var(--mint);
+  border-color: var(--mint);
+}
+.skill.owned {
+  background: var(--mint);
+  color: var(--panel-dark, #121a38);
+}
+.skill[aria-pressed='true'] {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.skill-detail {
+  padding: 14px 4px;
+  min-height: 96px;
+}
+.skill-detail h3,
+.skill-detail p {
+  margin: 3px 0;
+}
+.skill-detail p {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.skill-detail > div:last-child {
+  text-align: right;
+}
+.skill-detail small {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0;
+}
+.tree-buy {
+  border: 1px solid var(--mint);
+  color: var(--mint);
+  background: transparent;
+  padding: 8px 14px;
+  border-radius: 7px;
+  cursor: pointer;
+  margin-bottom: 4px;
+}
+.tree-buy:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#capsule-panel {
+  padding: 16px 0 32px;
+}
+.base-footer {
+  border-top: 1px solid var(--line);
+}
+.base-panel {
+  max-height: 100%;
+  min-height: 0;
+}
+#base-screen {
+  grid-template-rows: minmax(0, 1fr);
+}
+@media (max-width: 760px) {
+  .menu-shell {
+    min-height: min(75vh, 620px);
+  }
+  #cover {
+    width: 72%;
+    right: -3%;
+    top: 36%;
+  }
+  .menu-copy {
+    width: 59%;
+  }
+  .menu-actions {
+    width: min(215px, 100%);
+  }
+  .skill small {
+    width: 70px;
+    font-size: 0.68rem;
+  }
+}
+@media (max-width: 500px) {
+  .menu-shell {
+    align-items: end;
+  }
+  #cover {
+    width: 82%;
+    top: 18%;
+    opacity: 0.85;
+  }
+  .station-header {
+    align-items: start;
+    flex-direction: column;
+  }
+  .station-header .primary-button {
+    width: 100%;
+  }
+  .constellation {
+    height: 360px;
+  }
+  .skill {
+    width: 29px;
+    height: 29px;
+  }
+  .skill small {
+    width: 55px;
+    font-size: 0.62rem;
+  }
+}

@@ -38,7 +38,7 @@
           </button>
         </div>
       </header>
-      <section class="game-hud" id="round-hud" aria-live="polite">
+      <section class="game-hud hidden" id="round-hud" aria-live="polite">
         <div class="hud-capsule time-capsule">
           <span class="pulse"></span
           ><span
@@ -63,58 +63,81 @@
         <div class="boss-name"><span>⚠ SEÑAL HOSTIL</span><b id="boss-label">El Chatarrero</b></div>
         <div class="boss-track"><div id="boss-fill"></div></div>
       </div>
-      <div class="round-hint" id="round-hint">
+      <div class="round-hint hidden" id="round-hint">
         <span class="keycap">MOUSE</span><span>Desliza para pilotar · el gancho trabaja solo</span>
       </div>
       <aside class="side-rail">
         <div class="rail-line"></div>
         <span>ÓRBITA<br />SEGURA</span><i>✦</i><span class="rail-coord">36° 02′ N</span>
       </aside>
-      <section class="overlay" id="base-screen" aria-labelledby="base-title">
+      <section id="main-menu" class="launch-menu" aria-labelledby="menu-title">
+        <div class="menu-shell">
+          <canvas id="cover" width="660" height="480" aria-hidden="true"></canvas>
+          <div class="menu-copy">
+            <p class="menu-edition">SALVAMENTO ESPACIAL · v0.2.1</p>
+            <h1 id="menu-title">Orbital<br /><em>Scrap</em></h1>
+            <nav class="menu-actions" aria-label="Menú principal">
+              <button id="menu-play" class="play">Jugar</button>
+              <button id="menu-options">Opciones</button>
+              <a href="https://github.com/Safriri" target="_blank" rel="noopener noreferrer"
+                >GitHub</a
+              >
+              <button id="menu-exit">Salir</button>
+            </nav>
+            <p id="exit-hint" role="status"></p>
+          </div>
+        </div>
+      </section>
+      <section class="overlay hidden" id="base-screen" aria-labelledby="base-title">
         <div class="base-panel">
-          <div class="base-heading">
+          <div class="station-header">
             <div>
-              <span class="eyebrow"><span class="live-dot"></span> BASE DE SALVAMENTO</span>
-              <h1 id="base-title">Buen trabajo,<br /><em>piloto.</em></h1>
-              <p class="base-subtitle" id="base-subtitle">
-                Tu tripulación ha clasificado la carga de la última expedición.
-              </p>
+              <button id="return-menu" class="text-button">Menú principal</button>
+              <h1 id="base-title">Base de salvamento</h1>
             </div>
-            <div class="mascot" aria-hidden="true">
-              <span>✧</span>
-              <div class="mascot-ship">◢</div>
-              <i></i>
-            </div>
+            <button class="primary-button" id="start-button">Preparar expedición</button>
           </div>
-          <div class="settlement">
-            <div>
-              <span class="eyebrow">BOTÍN DE LA EXPEDICIÓN</span
-              ><b><span id="base-scrap">0</span> <small>unidades de chatarra</small></b>
-            </div>
-            <div class="settlement-arrow">· · ·</div>
-            <div class="roulette-result">
-              <span class="eyebrow">MULTIPLICADOR</span><b id="multiplier">×1,5</b>
-            </div>
-            <button class="skip-button" id="spin-button">Girar gachapón</button>
+          <div class="station-status">
+            <span>Monedas <b id="base-coins">0</b> ◈</span><span id="sector-control"></span>
           </div>
-          <div class="earned-line" id="earned-line">
-            La ruleta convierte tu chatarra en monedas.
+          <div class="station-tabs" role="tablist" aria-label="Secciones de la base">
+            <button role="tab" aria-controls="tree-panel" id="tree-tab" aria-selected="true">
+              Árbol de habilidades
+            </button>
+            <button
+              role="tab"
+              aria-controls="capsule-panel"
+              id="capsule-tab"
+              aria-selected="false"
+              tabindex="-1"
+            >
+              Gachapón
+            </button>
           </div>
-          <div class="upgrade-heading">
-            <div>
-              <span class="eyebrow">TALLER DE NAVE</span>
-              <h2>Mejoras permanentes</h2>
+          <section role="tabpanel" id="capsule-panel" aria-labelledby="capsule-tab" hidden>
+            <h2>Gachapón</h2>
+            <div class="settlement">
+              <div>
+                <span class="eyebrow">BOTÍN DE LA EXPEDICIÓN</span
+                ><b><span id="base-scrap">0</span> <small>unidades de chatarra</small></b>
+              </div>
+              <div class="settlement-arrow">· · ·</div>
+              <div class="roulette-result">
+                <span class="eyebrow">MULTIPLICADOR</span><b id="multiplier">×1,5</b>
+              </div>
+              <button class="skip-button" id="spin-button">Girar gachapón</button>
             </div>
-            <span class="upgrade-note">Compra una mejora para la próxima ronda</span>
-          </div>
-          <div class="upgrade-grid" id="upgrade-grid"></div>
+            <div class="earned-line" id="earned-line">
+              La ruleta convierte tu chatarra en monedas.
+            </div>
+          </section>
+          <section role="tabpanel" id="tree-panel" aria-labelledby="tree-tab">
+            <div id="upgrade-grid"></div>
+          </section>
           <div class="base-footer">
             <button class="text-button" id="export-button">↗ Exportar partida</button
             ><button class="text-button" id="import-button">↙ Importar</button
-            ><button class="text-button danger" id="reset-button">Reiniciar progreso</button
-            ><button class="primary-button" id="start-button">
-              Preparar expedición <span>↗</span>
-            </button>
+            ><button class="text-button danger" id="reset-button">Reiniciar progreso</button>
           </div>
         </div>
       </section>
@@ -128,7 +151,7 @@
           ><span class="eyebrow">CONFIGURACIÓN</span>
           <h2 id="settings-title">A tu manera</h2>
           <label class="setting-row"
-            >Sonido de ambiente
+            >Volumen del juego
             <input id="sound-range" type="range" min="0" max="1" step="0.05" value="0.35" /></label
           ><label class="setting-row"
             >Temblor de pantalla <input type="checkbox" id="shake-toggle" checked
@@ -138,7 +161,7 @@
       </section>
       <div class="toast" id="toast" role="status"></div>
       <input type="file" id="import-file" accept="application/json,.json" hidden />
-      <div class="build-tag">V 0.1 <span>•</span> PROTOTIPO JUGABLE</div>
+      <div class="build-tag">v0.2.1</div>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

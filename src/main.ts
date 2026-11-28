@@ -1,4 +1,8 @@
+import { drawCover } from './render/menu-art';
+import { drawTree } from './ui/tree';
+import { isUnlocked } from './game/data/skill-tree';
 import './style.css';
+import './ui/station.css';
 import { CONFIG, type UpgradeId } from './game/config';
 import { big } from './core/bignum';
 import { clamp, randomBetween } from './core/math';
@@ -61,7 +65,7 @@ const showBase = () => {
   baseScreen.classList.remove('hidden');
   roundHud.classList.add('hidden');
   roundHint.classList.add('hidden');
-  roundHint.classList.remove('hidden');
+  el('boss-health').classList.add('hidden');
   renderBase();
 };
 
@@ -398,31 +402,15 @@ function renderBase(): void {
   el('coins').textContent = big.format(state.save.coins);
   el('map-name').textContent = map.name;
   el('base-scrap').textContent = big.format(state.lastBanked);
-  el('base-subtitle').textContent =
-    state.save.rounds === 0
-      ? 'La nave está lista. Tu primera expedición empieza cuando tú quieras.'
-      : 'Tu tripulación ha clasificado la carga de la última expedición.';
+  el('base-coins').textContent = big.format(state.save.coins);
+  el('sector-control').textContent = map.name;
   el('progress-label').innerHTML =
     `${big.format(progress)} <small>/ ${big.format(map.bossThreshold)}</small>`;
   el<HTMLElement>('progress-fill').style.width =
     `${clamp(progress / map.bossThreshold, 0, 1) * 100}%`;
   el('multiplier').textContent =
     `×${new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 }).format(state.roulette)}`;
-  upgradeGrid.innerHTML = '';
-  for (const upgrade of CONFIG.upgrades) {
-    const level = state.save.upgrades[upgrade.id];
-    const cost = upgradeCost(upgrade.id, level);
-    const canBuy = level < upgrade.max && state.save.coins >= cost;
-    const card = document.createElement('article');
-    card.className = `upgrade-card${canBuy ? ' affordable' : ''}`;
-    const buttonText = level >= upgrade.max ? 'MÁX' : `${big.format(cost)} ◈`;
-    card.innerHTML = `<div class="upgrade-card-top"><span class="upgrade-icon">${upgrade.icon}</span><span class="upgrade-level">Nv. ${level}/${upgrade.max}</span></div><h3>${upgrade.name}</h3><p>${upgrade.description}</p><div class="upgrade-card-bottom"><span class="level-track">${Array.from({ length: Math.min(upgrade.max, 8) }, (_, index) => `<i class="${index < Math.min(level, 8) ? 'filled' : ''}"></i>`).join('')}</span><button class="buy-button" ${canBuy ? '' : 'disabled'}>${buttonText}</button></div>`;
-    card.querySelector('button')?.addEventListener('click', (event) => {
-      if (event.shiftKey) buyMaximum(upgrade.id);
-      else buyUpgrade(upgrade.id);
-    });
-    upgradeGrid.append(card);
-  }
+  drawTree(upgradeGrid, state.save, (id, max) => (max ? buyMaximum(id) : buyUpgrade(id)));
   const bossReady = progress >= map.bossThreshold;
   const mapControl = document.getElementById('map-select');
   if (mapControl) mapControl.remove();
@@ -443,7 +431,7 @@ function renderBase(): void {
       persist();
       renderBase();
     });
-    document.querySelector('.upgrade-heading')?.append(select);
+    el('sector-control').replaceChildren(select);
   }
   const spin = el<HTMLButtonElement>('spin-button');
   spin.disabled = rouletteBusy || state.lastBanked <= 0 || state.settlementDone;
@@ -466,7 +454,7 @@ function buyUpgrade(id: UpgradeId): void {
   const level = state.save.upgrades[id];
   const definition = CONFIG.upgrades.find((item) => item.id === id)!;
   const cost = upgradeCost(id, level);
-  if (level >= definition.max) return;
+  if (level >= definition.max || !isUnlocked(id, state.save.upgrades)) return;
   if (state.save.coins < cost) {
     showToast('Aún faltan monedas para esa mejora.');
     return;
@@ -478,6 +466,7 @@ function buyUpgrade(id: UpgradeId): void {
   renderBase();
 }
 function buyMaximum(id: UpgradeId): void {
+  if (!isUnlocked(id, state.save.upgrades)) return;
   const level = state.save.upgrades[id];
   const count = maxAffordableLevels(id, level, state.save.coins);
   if (!count) {
@@ -557,6 +546,9 @@ function renderFrame(now: number): void {
       state.settlementDone = false;
       state.roulette = rouletteResult(state.save.upgrades.roulette);
       persist();
+      selectTab(state.scrap > 0 ? 'capsule' : 'tree');
+      el('earned-line').textContent =
+        state.scrap > 0 ? 'Gira para convertir tu carga en monedas.' : '';
       showBase();
       if (
         state.lastBanked <= 0 &&
@@ -616,8 +608,65 @@ document.addEventListener('visibilitychange', () => {
 });
 el('start-button').addEventListener('click', startRound);
 el('spin-button').addEventListener('click', spinRoulette);
-el('settings-button').addEventListener('click', () => settingsScreen.classList.remove('hidden'));
-el('settings-close').addEventListener('click', () => settingsScreen.classList.add('hidden'));
+const menu = el('main-menu');
+function openMenu() {
+  menu.hidden = false;
+  baseScreen.classList.add('hidden');
+  document.body.classList.add('in-menu');
+  el('menu-play').focus();
+}
+function selectTab(tab: 'tree' | 'capsule') {
+  for (const key of ['tree', 'capsule']) {
+    const selected = key === tab;
+    el(key + '-tab').setAttribute('aria-selected', String(selected));
+    el(key + '-tab').tabIndex = selected ? 0 : -1;
+    el(key + '-panel').hidden = !selected;
+  }
+}
+for (const key of ['tree', 'capsule'] as const) {
+  const tab = el(key + '-tab');
+  tab.onclick = () => selectTab(key);
+  tab.onkeydown = (e) => {
+    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const next =
+      e.key === 'Home' ? 'tree' : e.key === 'End' ? 'capsule' : key === 'tree' ? 'capsule' : 'tree';
+    selectTab(next);
+    el(next + '-tab').focus();
+  };
+}
+el('menu-play').onclick = () => {
+  menu.hidden = true;
+  document.body.classList.remove('in-menu');
+  selectTab(state.lastBanked > 0 && !state.settlementDone ? 'capsule' : 'tree');
+  showBase();
+  el(state.lastBanked > 0 && !state.settlementDone ? 'spin-button' : 'start-button').focus();
+};
+el('return-menu').onclick = openMenu;
+el('menu-exit').onclick = () => {
+  window.close();
+  el('exit-hint').textContent = 'Puedes cerrar esta pestaña con Ctrl+W o ⌘W.';
+};
+let settingsOpener: HTMLElement;
+function openSettings(event: Event) {
+  settingsOpener = event.currentTarget as HTMLElement;
+  settingsScreen.classList.remove('hidden');
+  menu.inert = true;
+  baseScreen.inert = true;
+  el('settings-close').focus();
+}
+function closeSettings() {
+  settingsScreen.classList.add('hidden');
+  menu.inert = false;
+  baseScreen.inert = false;
+  settingsOpener?.focus();
+}
+el('settings-button').onclick = openSettings;
+el('menu-options').onclick = openSettings;
+el('settings-close').onclick = closeSettings;
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !settingsScreen.classList.contains('hidden')) closeSettings();
+});
 el('sound-toggle').classList.toggle('muted', sound.muted);
 el('sound-toggle').addEventListener('click', () => {
   sound.muted = !sound.muted;
@@ -680,6 +729,6 @@ el<HTMLInputElement>('import-file').addEventListener('change', async (event) => 
 });
 
 resize();
-renderBase();
-showBase();
+drawCover(el<HTMLCanvasElement>('cover'));
+openMenu();
 requestAnimationFrame(renderFrame);
