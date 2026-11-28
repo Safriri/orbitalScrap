@@ -13,7 +13,8 @@ describe('mejoras', () => {
     expect(buyMaxCost('damage', 0, count + 1)).toBeGreaterThan(60);
   });
   it('deriva estadísticas desde un único conjunto de niveles', () => {
-    const save = defaultSave(); save.upgrades.cooldown = 8;
+    const save = defaultSave();
+    save.upgrades.cooldown = 8;
     expect(deriveStats(save).cooldown).toBeLessThan(deriveStats(defaultSave()).cooldown);
     save.upgrades.cooldown = 80;
     expect(deriveStats(save).cooldown).toBeGreaterThanOrEqual(0.3);

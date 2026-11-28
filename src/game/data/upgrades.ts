@@ -29,7 +29,10 @@ export const buyMaxCost = (id: UpgradeId, level: number, count: number): number 
 
 export const deriveStats = (save: SaveData) => ({
   damage: CONFIG.hookDamage * (1 + save.upgrades.damage * 0.38),
-  cooldown: Math.max(CONFIG.hookCooldownFloor, CONFIG.hookCooldown * 0.93 ** save.upgrades.cooldown),
+  cooldown: Math.max(
+    CONFIG.hookCooldownFloor,
+    CONFIG.hookCooldown * 0.93 ** save.upgrades.cooldown,
+  ),
   impactRadius: CONFIG.impactRadius * (1 + save.upgrades.area * 0.14),
   splashRatio: Math.min(0.9, CONFIG.splashDamageRatio + save.upgrades.area * 0.025),
   range: CONFIG.hookRange + save.upgrades.range * 18,
