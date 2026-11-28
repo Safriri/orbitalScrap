@@ -1,18 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { Synth } from '../../audio/synth';
 import { distance } from '../../core/math';
 import { seededRandom } from '../../core/rng';
-import { CONFIG } from '../config';
+import { isUnlocked } from '../data/skill-tree';
+import { CONFIG, type UpgradeId } from '../config';
 import { deriveStats, upgradeCost } from '../data/upgrades';
 import { defaultSave, newGameState } from '../state';
 import { appraisalResult, coinsFromScrap } from './economy';
 import { Simulation } from './simulation';
 
-function playSector(seed: number) {
+function playSector(seed: number, order: readonly UpgradeId[]) {
   const random = seededRandom(seed);
-  const audio = new Synth();
-  audio.muted = true;
-  const sim = new Simulation(audio);
+
+  const sim = new Simulation();
   sim.setRandom(random);
   const save = defaultSave();
   const state = newGameState(save);
@@ -20,7 +19,9 @@ function playSector(seed: number) {
   state.ship.x = 500;
   state.ship.y = 385;
   let elapsed = 0;
-  let satelliteRound = Infinity;
+  let satelliteRound = Infinity,
+    trigger = Infinity,
+    maxScrap = 0;
   while (save.unlockedMaps === 1 && elapsed < 30 * 60) {
     sim.start(state);
     while (state.mode === 'round') {
@@ -38,7 +39,11 @@ function playSector(seed: number) {
         state.pointer.x = target.x;
         state.pointer.y = target.y;
       }
+      const spawned = state.bossSpawned;
+      const fraction = 1 - state.time / state.roundDuration;
       sim.tick(state, CONFIG.fixedStep);
+      if (!spawned && state.bossSpawned) trigger = fraction;
+      maxScrap = Math.max(maxScrap, state.scrap);
       if (target?.kind === 'satellite' && !target.boss && target.hp <= 0)
         satelliteRound = Math.min(satelliteRound, save.rounds + 1);
       elapsed += CONFIG.fixedStep;
@@ -50,29 +55,46 @@ function playSector(seed: number) {
       stats.scrapValue,
       appraisalResult(stats.appraisalLuck, random),
     );
-    for (const id of ['damage', 'cooldown'] as const) {
+    while (true) {
+      const id = order
+        .filter(
+          (id) =>
+            isUnlocked(id, save.upgrades) &&
+            save.upgrades[id] < CONFIG.upgrades.find((n) => n.id === id)!.max,
+        )
+        .sort((a, b) => upgradeCost(a, save.upgrades[a]) - upgradeCost(b, save.upgrades[b]))[0];
+      if (!id) break;
       const cost = upgradeCost(id, save.upgrades[id]);
-      if (
-        save.coins >= cost &&
-        (id === 'damage' || save.upgrades.damage > 0) &&
-        save.upgrades[id] < CONFIG.upgrades.find((upgrade) => upgrade.id === id)!.max
-      ) {
-        save.coins -= cost;
-        save.upgrades[id]++;
-      }
+      if (save.coins < cost) break;
+      save.coins -= cost;
+      save.upgrades[id]++;
     }
   }
-  return { satelliteRound, bossSeconds: Math.round(elapsed), won: save.unlockedMaps > 1 };
+  return {
+    trigger,
+    maxScrap,
+    satelliteRound,
+    bossSeconds: Math.round(elapsed),
+    won: save.unlockedMaps > 1,
+  };
 }
 
 describe('ritmo de la primera zona', () => {
   it('rompe un satélite antes de la cuarta ronda y derrota al jefe en 15–25 minutos activos', () => {
-    const runs = [7, 21, 42].map(playSector);
+    const builds: UpgradeId[][] = [
+      ['damage', 'cooldown', 'speed', 'duration', 'magnet'],
+      ['damage', 'cooldown', 'speed', 'duration', 'magnet', 'area', 'crit'],
+    ];
+    const runs = builds.flatMap((order) => [7, 21, 42].map((seed) => playSector(seed, order)));
+    const sorted = runs.map((r) => r.trigger).sort((a, b) => a - b);
+    const typical = (sorted[2]! + sorted[3]!) / 2;
+    expect(typical).toBeGreaterThanOrEqual(0.55);
+    expect(typical).toBeLessThanOrEqual(0.65);
     for (const run of runs) {
-      expect(run.won).toBe(true);
-      expect(run.satelliteRound).toBeLessThan(4);
-      expect(run.bossSeconds).toBeGreaterThanOrEqual(900);
-      expect(run.bossSeconds).toBeLessThanOrEqual(1500);
+      expect(run.won, JSON.stringify(runs)).toBe(true);
+      expect(run.satelliteRound, JSON.stringify(runs)).toBeLessThan(4);
+      expect(run.bossSeconds, JSON.stringify(runs)).toBeGreaterThanOrEqual(900);
+      expect(run.bossSeconds, JSON.stringify(runs)).toBeLessThanOrEqual(1500);
     }
   }, 30000);
 });

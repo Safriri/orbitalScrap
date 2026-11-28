@@ -1,12 +1,15 @@
 import { CONFIG, type DebrisKind, type UpgradeId } from './config';
 
 export interface SaveData {
-  version: 1;
+  version: 2;
   coins: number;
   upgrades: Record<UpgradeId, number>;
   unlockedMaps: number;
   selectedMap: number;
-  mapProgress: number[];
+  bestRunScrap: number[];
+  defeatedBosses: string[];
+  showRange: boolean;
+  pending: { units: number; assessedUnits: number; rate: number | null } | null;
   sound: number;
   muted: boolean;
   shake: boolean;
@@ -28,6 +31,10 @@ export interface Debris {
   hitFlash: number;
   damaged: boolean;
   collecting: boolean;
+  age?: number;
+  shard?: boolean;
+  corrosion?: number;
+  corrosionTime?: number;
   boss?: boolean;
   bossPhase?: number;
 }
@@ -59,9 +66,17 @@ export interface GameState {
   debris: Debris[];
   texts: FloatText[];
   particles: Particle[];
-  ship: { x: number; y: number; angle: number; xTarget: number; yTarget: number };
+  ship: {
+    vx: number;
+    vy: number;
+    x: number;
+    y: number;
+    angle: number;
+    xTarget: number;
+    yTarget: number;
+  };
   shipSlots: Weapon[];
-  pointer: { x: number; y: number; inside: boolean };
+  pointer: { x: number; y: number; moved?: boolean; inside: boolean };
   time: number;
   roundDuration: number;
   scrap: number;
@@ -78,8 +93,12 @@ export interface GameState {
   };
   spawnTimer: number;
   nextId: number;
-  bossPending: boolean;
+  bossSpawned: boolean;
   bossId: number | null;
+  assessedUnits: number;
+  hitCount: number;
+  readyTime: number;
+  pulseTime: number;
   appraisalRate: number;
   lastBanked: number;
   shake: number;
@@ -93,50 +112,21 @@ const emptyUpgrades = () =>
   >;
 
 export const defaultSave = (): SaveData => ({
-  version: 1,
+  version: 2,
   coins: 0,
   upgrades: emptyUpgrades(),
   unlockedMaps: 1,
   selectedMap: 0,
-  mapProgress: CONFIG.maps.map(() => 0),
+  pending: null,
+  defeatedBosses: [],
+  showRange: true,
+  bestRunScrap: CONFIG.maps.map(() => 0),
   sound: 0.35,
   muted: false,
   shake: true,
   rounds: 0,
 });
-export const SAVE_KEY = 'orbital-scrap/save/v1';
-
-export const loadSave = (storage: Storage = localStorage): SaveData => {
-  try {
-    const raw = storage.getItem(SAVE_KEY);
-    if (!raw) return defaultSave();
-    const parsed = JSON.parse(raw) as Partial<SaveData>;
-    if (parsed.version !== 1 || typeof parsed.coins !== 'number' || !parsed.upgrades)
-      throw new Error('Formato de guardado desconocido');
-    const clean = defaultSave();
-    clean.coins = Math.max(0, parsed.coins);
-    clean.upgrades = { ...clean.upgrades, ...parsed.upgrades };
-    clean.unlockedMaps = Math.max(1, Math.min(CONFIG.maps.length, parsed.unlockedMaps ?? 1));
-    clean.selectedMap = Math.max(0, Math.min(clean.unlockedMaps - 1, parsed.selectedMap ?? 0));
-    clean.mapProgress = CONFIG.maps.map((_, index) =>
-      Math.max(0, parsed.mapProgress?.[index] ?? 0),
-    );
-    clean.sound = Math.max(0, Math.min(1, parsed.sound ?? clean.sound));
-    clean.muted = parsed.muted ?? false;
-    clean.shake = parsed.shake ?? true;
-    clean.rounds = Math.max(0, parsed.rounds ?? 0);
-    return clean;
-  } catch {
-    const old = storage.getItem(SAVE_KEY);
-    if (old) storage.setItem(`${SAVE_KEY}/backup-${Date.now()}`, old);
-    return defaultSave();
-  }
-};
-
-export const persistSave = (save: SaveData, storage: Storage = localStorage): void =>
-  storage.setItem(SAVE_KEY, JSON.stringify(save));
-
-export const newGameState = (save = loadSave()): GameState => ({
+export const newGameState = (save = defaultSave()): GameState => ({
   width: 1000,
   height: 700,
   mode: 'base',
@@ -144,7 +134,7 @@ export const newGameState = (save = loadSave()): GameState => ({
   debris: [],
   texts: [],
   particles: [],
-  ship: { x: 0, y: 0, angle: 0, xTarget: 0, yTarget: 0 },
+  ship: { vx: 0, vy: 0, x: 0, y: 0, angle: 0, xTarget: 0, yTarget: 0 },
   shipSlots: [],
   pointer: { x: 0, y: 0, inside: false },
   time: 0,
@@ -163,10 +153,14 @@ export const newGameState = (save = loadSave()): GameState => ({
   },
   spawnTimer: 0,
   nextId: 0,
-  bossPending: false,
+  bossSpawned: false,
   bossId: null,
+  assessedUnits: 0,
+  hitCount: 0,
+  readyTime: 0,
+  pulseTime: 0,
   appraisalRate: 1,
-  lastBanked: 0,
+  lastBanked: save.pending?.units ?? 0,
   shake: 0,
-  settlementDone: true,
+  settlementDone: !save.pending,
 });

@@ -1,0 +1,85 @@
+import { CONFIG, type DebrisKind } from '../config';
+import { randomBetween } from '../../core/math';
+import type { Debris, GameState } from '../state';
+import { PALETTE } from '../../render/palette';
+import { createDebris, capacity } from './spawn';
+import { deriveStats } from '../data/upgrades';
+export const addParticles = (
+  state: GameState,
+  x: number,
+  y: number,
+  color: string,
+  count: number,
+  random: () => number,
+) => {
+  for (let index = 0; index < count; index += 1) {
+    const angle = random() * Math.PI * 2;
+    const speed = randomBetween(35, 190, random);
+    const life = randomBetween(0.25, 0.75, random);
+    state.particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life,
+      color,
+      size: randomBetween(1.2, 3.6, random),
+    });
+  }
+};
+
+export const breakDebris = (state: GameState, item: Debris, random: () => number) => {
+  const child: DebrisKind | null =
+    item.kind === 'satellite' ? 'chunk' : item.kind === 'chunk' ? 'fragment' : null;
+  const tone =
+    item.kind === 'satellite' ? PALETTE.coin : item.kind === 'chunk' ? PALETTE.coral : PALETTE.mint;
+  addParticles(state, item.x, item.y, tone, item.kind === 'satellite' ? 24 : 12, random);
+  if (item.boss) {
+    state.bossId = null;
+    const map = CONFIG.maps[state.save.selectedMap]!;
+    const repeat = state.save.defeatedBosses.includes(map.id);
+    if (!repeat) state.save.defeatedBosses.push(map.id);
+    if (state.save.selectedMap + 1 < CONFIG.maps.length)
+      state.save.unlockedMaps = Math.max(state.save.unlockedMaps, state.save.selectedMap + 2);
+    state.save.coins += Math.floor(
+      item.value *
+        12 *
+        deriveStats(state.save).bossCredits *
+        (repeat ? CONFIG.bossRepeatReward : 1),
+    );
+  }
+  if (child) {
+    const count = 2 + Math.floor(random() * 2);
+    const stats = deriveStats(state.save);
+    const bonus =
+      (stats.extraFragment > 0 && random() < stats.extraFragment ? 1 : 0) +
+      (stats.recycleChance > 0 && random() < stats.recycleChance ? 3 : 0);
+    for (
+      let index = 0;
+      index < count + bonus && state.debris.length < capacity(state);
+      index += 1
+    ) {
+      const shard = createDebris(
+        state,
+        state.width ?? 1000,
+        state.height ?? 700,
+        index < count ? child : 'fragment',
+        random,
+      );
+      shard.shard = true;
+      shard.age = 1;
+      const angle = random() * Math.PI * 2;
+      const impulse = randomBetween(60, 170, random);
+      shard.x = item.x;
+      shard.y = item.y;
+      shard.vx = Math.cos(angle) * impulse;
+      shard.vy = Math.sin(angle) * impulse;
+      state.debris.push(shard);
+    }
+  } else if (item.kind === 'fragment') {
+    item.collecting = true;
+    item.vx = (state.ship.x - item.x) * 0.4;
+    item.vy = (state.ship.y - item.y) * 0.4;
+  }
+  state.shake = item.kind === 'satellite' ? 9 : 3;
+};

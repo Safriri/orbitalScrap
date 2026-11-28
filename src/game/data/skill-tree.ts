@@ -1,26 +1,20 @@
-import type { UpgradeId } from '../config';
+import { skills, type UpgradeId } from './skills';
 import type { SaveData } from '../state';
-
-export const prerequisite: Record<UpgradeId, UpgradeId | null> = {
-  damage: null,
-  cooldown: 'damage',
-  area: 'cooldown',
-  crit: 'area',
-  range: 'damage',
-  speed: 'range',
-  duration: 'speed',
-  magnet: 'damage',
-  value: 'magnet',
-  roulette: 'value',
-};
-
-export function isUnlocked(id: UpgradeId, levels: SaveData['upgrades']) {
-  const parent = prerequisite[id];
-  // A pilot who owned a node before the tree keeps access to it.
-  return levels[id] > 0 || parent === null || levels[parent] > 0;
+export interface Requirements {
+  requires: readonly UpgradeId[];
+  requiresAny?: readonly UpgradeId[];
 }
-
-export function isRevealed(id: UpgradeId, levels: SaveData['upgrades']) {
-  const parent = prerequisite[id];
-  return isUnlocked(id, levels) || (parent !== null && isUnlocked(parent, levels));
+export const requirements = Object.fromEntries<Requirements>(
+  skills.map((node) => [node.id, node]),
+) as Record<UpgradeId, Requirements>;
+export function skillState(id: UpgradeId, levels: SaveData['upgrades'], rule = requirements[id]) {
+  if (levels[id] > 0) return 'owned';
+  const owned = (key: UpgradeId) => levels[key] > 0;
+  if (rule.requires.every(owned) && (!rule.requiresAny?.length || rule.requiresAny.some(owned)))
+    return 'available';
+  return rule.requires.some(owned) || rule.requiresAny?.some(owned) ? 'revealed' : 'hidden';
 }
+export const isUnlocked = (id: UpgradeId, levels: SaveData['upgrades']) =>
+  ['available', 'owned'].includes(skillState(id, levels));
+export const isRevealed = (id: UpgradeId, levels: SaveData['upgrades']) =>
+  skillState(id, levels) !== 'hidden';
