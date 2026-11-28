@@ -31,3 +31,11 @@ Se conserva la v0.1 como referencia de comportamiento. El formato se revisa en s
 - Cable reforzado empieza en 5 créditos y Bobina rápida en 10. Las pruebas de expedición y los resultados figuran en [BALANCE.md](BALANCE.md). Se conserva el umbral de señal de las partidas existentes.
 - El archivo del autor se conserva íntegro en [SKILL_TREE.md](SKILL_TREE.md). Las filas describen 10 nodos existentes, 14 marcados «Ola 1» y 19 «Ola 2». El resumen anuncia 16 y 17. Para H5 habrá que acordar qué dos nodos se adelantan con su sistema si se mantiene el objetivo de 26.
 - Un permiso guardado del navegador local impide la prueba jugada de H1. La comprobación manual se describe en [STATUS.md](STATUS.md).
+
+## H1.1 · Partidas portátiles y vuelo
+
+El arranque ofrece Nueva partida y Cargar partida. El archivo JSON v2 contiene los niveles, el saldo, los récords y la carga pendiente de tasación. Recordar la partida en el navegador es opcional. Las escrituras al archivo elegido se ordenan para que una escritura lenta no sobrescriba una compra posterior. Al responder al aviso de partida v1 se conserva el original y se crea otra copia bajo la clave de respaldo.
+
+La velocidad inicial es 240 px/s, la ganancia 3,2 y la aceleración 900 px/s². Propulsores añade 34 px/s por nivel. El HUD deja pasar los eventos de puntero y la última posición válida sigue siendo el objetivo al abandonar la ventana.
+
+La primera prueba del mundo inicial usó 30 unidades por expedición. Tras medir seis recorridos se fijó el umbral en 37. El segundo mundo comienza en 60. El eclipse añade 10 s, más 4 s por nivel de Cebo, una sola vez por expedición. El primer nivel de Cable reforzado cuesta un crédito para que baste la primera pieza recuperada. La curva posterior usa el factor 1,67. La muestra y los tiempos figuran en BALANCE.md.

@@ -1,5 +1,17 @@
 # Auditoría H0 de Orbital Scrap
 
+## H1.1 · Entrega 0.3.1
+
+Se implementaron las nueve peticiones del hotfix. Pasaron 82 pruebas, TypeScript, Vite y ESLint. El ZIP contiene en su raíz el mismo HTML autocontenido de la entrega. Las pruebas automáticas cubren migración v1, validación del archivo, escritura en serie, código portable, catálogo de 62 nodos, efectos de las 37 habilidades activas, vuelo, puntero, densidad por resolución, primera y segunda victoria y retirada del jefe. El diseño radial es determinista y tiene espacio suficiente para los 62 nodos. Se simularon seis partidas completas del primer mundo.
+
+La aceptación jugada y la apertura por doble clic quedan pendientes. La herramienta de navegador denegó el acceso al origen local por un permiso guardado. Para verificarlas:
+
+1. Abrir el HTML de la carpeta de entrega, iniciar Nueva partida, recoger una pieza, tasarla y comprar Cable reforzado. Comprobar las cuatro rutas nuevas y el movimiento por el grafo.
+2. Entrar en otra expedición, pasar el puntero por el reloj y el botín y observar el seguimiento continuo, la mira y el alcance. Alternar Mostrar alcance en Opciones.
+3. Guardar en archivo, cerrar, abrir una partida nueva y cargar el archivo. Comparar día, saldo y árbol. Comprobar el resumen, el código de partida, deshacer importación y el aviso de cambios pendientes.
+4. Alcanzar el umbral de un mundo en una sola expedición. Verificar la entrada por el lateral, el aviso Eclipse, los segundos extra y la retirada o recompensa.
+
+
 ## v0.3 · H1 implementado, pendiente de prueba jugada
 
 Pasaron la compilación, ESLint y las 42 pruebas de H1. Las 15 pruebas añadidas cubren los efectos del primer nivel de las diez mejoras, las referencias y costes del catálogo, las cotizaciones con semilla y las fases del jefe hasta el desbloqueo del segundo mundo. La tasación de 10 unidades a valor 1,18 y cotización ×2 paga 23 créditos.

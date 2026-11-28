@@ -6,9 +6,15 @@ Videojuego incremental espacial para escritorio. Pilota con el ratón, deja que 
 
 ## Jugar
 
-Abre [release/index.html](release/index.html) en tu navegador después de descargar el proyecto, o extrae [el ZIP](release/orbital-scrap-itch.zip) y abre el HTML. En el menú elige **Jugar** y pulsa **Preparar expedición** en la cabecera de la base. Cada expedición dura un día lunar. Al atardecer, abre **Tasación** y pulsa **Tasar la carga** para ver la cotización y cobrar. En la pestaña del árbol, selecciona un nodo para ver su requisito y su precio.
+Abre [release/index.html](release/index.html) en tu navegador después de descargar el proyecto, o extrae [el ZIP](release/orbital-scrap-itch.zip) y abre el HTML. En el menú elige **Nueva partida** o **Cargar partida…** y pulsa **Preparar expedición** en la cabecera de la base. Cada expedición dura un día lunar. Al atardecer, abre **Tasación** y pulsa **Tasar la carga** para ver la cotización y cobrar. En la pestaña del árbol, selecciona un nodo para ver su requisito y su precio.
 
-El tasador paga en **créditos orbitales**. Las habilidades lejanas aparecen con **?** hasta que avances por su rama. En **Mundos** puedes elegir el destino de la próxima expedición y consultar cómo desbloquear el siguiente.
+El tasador paga en **créditos orbitales**. Empieza por Cable reforzado. Al comprarlo se revelan cuatro rutas. Las habilidades con rombo pueden necesitar dos compras distintas. Arrastra el árbol, usa la rueda para ampliar y pulsa **Centrar** para volver al núcleo. En **Mundos** puedes elegir el destino de la próxima expedición y consultar cómo desbloquear el siguiente.
+
+## Guardar y cargar
+
+Usa **Guardar partida** en la base o en Opciones. Si el navegador permite elegir un archivo, el juego seguirá escribiendo ahí durante la sesión. En los demás navegadores se descarga un JSON. También puedes copiar o pegar un código de partida, revisar su resumen y deshacer una importación.
+
+El arranque es limpio. Activa **Recordar mi partida en este navegador** en Opciones si quieres que aparezca **Continuar** al volver. Si hay una partida anterior, el menú permite exportarla, cargarla o descartarla con copia de seguridad.
 
 ## Desarrollo en local
 
@@ -17,7 +23,7 @@ npm install
 npm run dev
 ```
 
-Mueve el ratón dentro de la ventana para guiar la nave. No se necesitan clics durante la ronda. Al terminar, tasa la carga, compra mejoras y prepara otra expedición. El progreso se guarda en `localStorage`.
+Mueve el ratón dentro de la ventana para guiar la nave. No se necesitan clics durante la ronda. Al terminar, tasa la carga, compra mejoras y prepara otra expedición. El jefe entra durante la expedición al alcanzar el umbral que indica la cabecera de la base.
 
 ## Controles y opciones
 

@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.3.1
+
+- Nueva partida, guardado en archivo, códigos portátiles, importación reversible y autoguardado del navegador opcional.
+- Árbol radial con zoom, filtros y 37 habilidades activas. Comprar el núcleo abre cuatro caminos.
+- Vuelo con aceleración, mira y alcance visible. La chatarra inicial y la reposición se adaptan al tamaño de la pantalla.
+- Eclipse dentro de la expedición, tiempo adicional y premios distintos por primera victoria y repetición.
+
 ## 0.3.0 en desarrollo · Tasación lunar
 
 - La base anticipa la fase lunar y el valor de la carga. El tasador registra la cotización del día y paga créditos con un único redondeo.

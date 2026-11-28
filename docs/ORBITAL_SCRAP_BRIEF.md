@@ -51,7 +51,7 @@ Es, en esencia, **un incremental de los de toda la vida**: números que crecen, 
         ▼                                               │
   [Ronda con tiempo] ──► [Base: gachapon] ──► [Árbol de habilidades]
         │                                               │
-        └─ si la barra de chatarra del mapa se llena ──►[Ronda de boss]
+        └─ al alcanzar el umbral de la expedición ──►[Eclipse en curso]
                                                         │
                                           victoria ──► [Mapa siguiente]
 ```
@@ -62,7 +62,7 @@ Es, en esencia, **un incremental de los de toda la vida**: números que crecen, 
 4. **Gachapon:** la chatarra se transforma en monedas; la ruleta aplica un multiplicador aleatorio (mejorable).
 5. **Árbol de habilidades:** se gastan las monedas en mejoras permanentes.
 6. **Nueva ronda:** se empieza otra vez con todo lo mejorado.
-7. **Boss:** cada mapa tiene una **barra de progreso de chatarra**. Al llenarse, la siguiente ronda es una ronda de boss. Derrotarlo desbloquea el siguiente mapa.
+7. **Eclipse:** al reunir en la expedición la chatarra que exige el mapa, aparece el jefe y se amplía el reloj.
 
 ---
 
@@ -156,21 +156,16 @@ Cada mapa puede tener **tipos de chatarra distintos** con valores distintos. En 
 
 ---
 
-## 6. Boss y mapas
+## 6. Jefe y mapas (desde v0.3.1)
 
-### 6.1 Barra de progreso del mapa
-- Cada mapa tiene un contador `scrapProgress` de **chatarra acumulada** (persistente entre rondas del mismo mapa) y un umbral `bossThreshold`.
-- **Decisión por defecto:** el progreso **persiste entre rondas y runs** hasta llenarse; al llenarse, **la siguiente ronda es de boss**. Si el jugador pierde el combate (el tiempo se agota sin derrotarlo), la barra **se mantiene llena** y puede reintentar al empezar otra ronda.
-- Se muestra en el HUD de la ronda y en la base.
+La señal cuenta unidades base recogidas en la expedición actual. Al alcanzar el umbral del mapa el jefe entra desde un lateral durante 1,5 segundos. La barra de señal deja paso a la vida del jefe. El día se denomina Eclipse mientras el jefe está presente.
 
-### 6.2 El boss
-- Un objeto **muy grande** con **mucha vida**, con **fases** (por ejemplo 3 barras de vida o umbrales al 66 % / 33 %) en las que cambia de forma/color y suelta oleadas de piezas.
-- Tiene una **barra de vida grande** arriba de la pantalla.
-- La ronda de boss tiene un **temporizador más largo** (por defecto ×2 el tiempo de ronda actual) para que sea un reto de daño y no de reflejos.
-- **Victoria:** se desbloquea el siguiente mapa y se otorga una **recompensa** (monedas y/o un multiplicador permanente). **Derrota:** sin penalización más allá del tiempo perdido.
+Solo puede aparecer una vez por expedición. El reloj continúa y recibe 10 segundos adicionales, más los que aporte Cebo de eclipse. Si el jefe se retira, la siguiente expedición empieza con la señal a cero. Se conserva el récord de chatarra por mundo.
+
+La primera victoria desbloquea el destino siguiente y paga el premio entero. Al repetirla se cobra el 40 %. Las fases de vida siguen activando oleadas.
 
 ### 6.3 Mapas
-- Cada mapa define: nombre, paleta/fondo, **tipos de chatarra y sus tablas de vida/valor**, `bossThreshold`, definición del boss y multiplicador de dificultad.
+- Cada mapa define: nombre, paleta/fondo, **tipos de chatarra y sus tablas de vida/valor**, `bossRunThreshold`, definición del boss y multiplicador de dificultad.
 - **Mapa 1** (provisional): "Cementerio de satélites" — chatarra de satélites y restos.
 - **Mapa 2** (provisional): "Campo de naufragios" — chatarra con **más vida y más valor**; tonos distintos en el fondo.
 - Añadir un mapa nuevo debe ser **solo añadir datos** (y, si hace falta, un fondo nuevo en `render/`).
@@ -228,7 +223,7 @@ interface MapDef {
   name: string;
   hpMultiplier: number;
   valueMultiplier: number;
-  bossThreshold: number;
+  bossRunThreshold: number;
   spawnTable: { id: string; weight: number }[];
   targetDensity: number;
   boss: BossDef;
@@ -490,12 +485,12 @@ Si no se indica lo contrario, usar estos valores y registrarlos en `docs/DECISIO
 |---|---|
 | Selección de objetivo del gancho | El más cercano al cursor dentro del alcance. |
 | Gancho sin objetivos | Queda cargado y dispara al entrar algo en alcance. |
-| Tiempo de ronda base | 15 s (boss: ×2). |
+| Tiempo de ronda base | 15 s. El eclipse añade 10 s al entrar. |
 | Cooldown | 2,0 s → 0,3 s (suelo en `config`). |
 | Daño en área | 50 % del daño principal. |
 | Crítico | 5 % de probabilidad, ×2 de multiplicador. |
 | Chatarra no recogida al acabar la ronda | Se pierde. |
-| Progreso de boss | Persistente; si se pierde el combate, la barra sigue llena. |
+| Progreso de boss | Solo cuenta la expedición actual. |
 | Chatarra fuera de pantalla | Cruza y desaparece; el *spawn* mantiene la densidad. |
 | Menús y árbol | HTML/CSS superpuesto; ronda y animaciones en Canvas. |
 | Números grandes | `number` tras la API de `bignum`, sustituible. |

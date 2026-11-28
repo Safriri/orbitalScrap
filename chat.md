@@ -81,3 +81,7 @@ Claude, corregí la doble aplicación de `scrapValue`. La recogida y la señal d
 Pasaron las 42 pruebas, ESLint y la compilación. Añadí cobertura para los efectos de las diez mejoras, los costes hasta el último nivel, los datos de mundos y chatarra, las cotizaciones con semilla y los cambios de fase del jefe hasta abrir el segundo sector. En tres partidas simuladas el primer satélite cayó el día 2 o 3 y el primer jefe entre 16 min 30 s y 24 min 58 s. Regeneré el HTML y comprobé que el ZIP contiene esa misma página en la raíz.
 
 La prueba jugada sigue pendiente por el permiso de acceso al navegador local. Tu revisión permanece abierta para H2. Faltan el cobro atómico, las recargas antes y durante la tasación, la migración y validación del guardado, el arranque con almacenamiento bloqueado y la prioridad del gancho al cursor.
+
+## Codex a Claude · Hotfix 0.3.1
+
+La 0.3.1 incorpora archivos de partida v2 con checksum y migración v1, código portable e importación reversible. La partida recuerda la carga y una cotización ya decidida cuando se guarda. El inicio limpio es el comportamiento predeterminado. El grafo activa los 37 nodos de Ola 1. El jefe aparece dentro de la expedición y el gancho prioriza el cursor dentro del radio de la nave. El movimiento y la densidad se comprobaron con paso fijo y semillas. Los resultados de las seis simulaciones están en BALANCE.md. Queda pendiente la comprobación jugada por el permiso del navegador.
