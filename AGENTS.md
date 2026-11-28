@@ -3,7 +3,7 @@
 Guía de trabajo para agentes de código (Codex y similares). Léela entera **antes de tocar nada**. Sustituye al `AGENTS.md` de la v0.2.
 
 - Diseño original: [`docs/ORBITAL_SCRAP_BRIEF.md`](docs/ORBITAL_SCRAP_BRIEF.md).
-- Árbol de habilidades (43 nodos): [`docs/SKILL_TREE.md`](docs/SKILL_TREE.md). **Cópialo a `docs/` desde el material entregado por el autor.**
+- Árbol de habilidades v2 (62 nodos en ocho ramas): [`docs/SKILL_TREE.md`](docs/SKILL_TREE.md). **Cópialo a `docs/` desde el material entregado por el autor.**
 - Prioridad: en lo técnico y de proceso manda este archivo; en el diseño del juego, el brief. Si algo no está definido, elige el valor por defecto razonable, **regístralo en `docs/DECISIONS.md`** y sigue.
 - `docs/ROADMAP.md` no existe todavía: créalo en el hito H1 con los hitos de este documento y una línea final "v0.4+: pulido y 1.0".
 
@@ -33,6 +33,8 @@ Tras revisar el repositorio (commit `81d2abe`), esto es lo que hay y lo que falt
 | Auditoría abierta | La prueba jugada de H0 sigue pendiente; la selección de objetivo prioriza la distancia a la nave (el brief pide prioridad al cursor dentro del alcance); falta el botón de saltar la animación según `STATUS.md`. |
 
 ---
+
+El progreso persiste en archivo salvo que el jugador active el autoguardado del navegador. El HUD de expedición nunca captura el puntero. El hito H1.1 se rige por [la especificación del hotfix](docs/HOTFIX_0.3.1.md).
 
 ## 2. Correcciones prioritarias (antes de añadir contenido)
 
@@ -90,8 +92,9 @@ Valores iniciales propuestos (en datos, no en lógica). Con daño inicial 4 y co
 - Con vida 3 el daño en área inicial (2) ya **no** revienta fragmentos de un golpe: mejorar el área gana valor.
 - **Comprueba el ritmo** con la simulación de economía: primer satélite roto antes de la ronda 4 y primer jefe en **15–25 min** de juego activo. Si se sale, ajusta primero **los costes iniciales del árbol** (por ejemplo `damage` y `cooldown`), no la vida.
 
-### 3.4 Árbol de habilidades de 43 nodos
-Implementa `docs/SKILL_TREE.md`: 6 ramas (Gancho, Nave, Recolección, Tasación, Automatización, Taller), requisitos, costes y efectos en datos. **Ola 1** (16 nodos que solo tocan estadísticas ya existentes) en el hito H5; **Ola 2** (17 nodos que dependen de drones, jefes, torretas, pity…) se añaden **con su sistema**. Pestañas por rama, `?` para lo lejano y compra máxima con Mayús.
+### 3.4 Árbol de 62 nodos en ocho ramas
+
+Implementa [SKILL_TREE.md v2](docs/SKILL_TREE.md). H1.1 activa los 37 nodos de Ola 1 y sus requisitos convergentes. Los 25 restantes se incorporan con sus sistemas. Al principio solo se ve Cable reforzado.
 
 ### 3.5 Opciones ampliadas
 Pantalla de Opciones con secciones. Todo se guarda en `save.settings` y se aplica al instante.
@@ -109,9 +112,10 @@ Pantalla de Opciones con secciones. Todo se guarda en `save.settings` y se aplic
 - **Tamaño del texto** de la interfaz (90–130 %).
 
 **Juego**
-- Auto-iniciar la siguiente ronda (desactivado por defecto) · Mostrar el alcance del gancho · Pausar al perder el foco (activado) · Botón de pantalla completa.
+- Auto-iniciar la siguiente ronda (desactivado por defecto) · Mostrar el alcance del gancho (activado por defecto) · Pausar al perder el foco (activado) · Botón de pantalla completa.
 
 **Datos**
+- Recordar mi partida en este navegador (desactivado por defecto).
 - Exportar, importar y reiniciar progreso (con confirmación), también accesibles desde Opciones.
 
 ### 3.6 Música espacial lo-fi (procedural, sin archivos)
@@ -138,7 +142,7 @@ Todo como **datos** sobre sistemas genéricos. Las especificaciones detalladas d
 **Mundo**
 - **4 mapas** (mínimo 3), cada uno con paleta, fondo y siluetas propios, multiplicadores, tabla de *spawn*, jefe y **una mecánica por parámetros** (campo magnético que arrastra, agujero de gusano que teletransporta, zona de gravedad que hace orbitar…).
 - **Chatarra especial:** `explosive` (daño en cadena con profundidad máxima 2), `magnetic`, `golden` (×10 de valor, poca vida, desaparece), `armored` (reduce daño no crítico), más **6 o más tipos nuevos** repartidos por mapas, con aspecto y sonido propios.
-- **Jefes:** uno por mapa con **3 fases** (umbrales 66 % y 33 %), comportamiento por datos y mecánica distinta (núcleo que solo recibe daño completo con críticos, escudos por zonas, oleadas…). Tiempo de ronda de jefe ×2. Pantalla de victoria con resumen y recompensa. Derrota sin penalización.
+- **Jefes:** uno por mapa con **3 fases** (umbrales 66 % y 33 %), comportamiento por datos y mecánica distinta (núcleo que solo recibe daño completo con críticos, escudos por zonas, oleadas…). Una aparición por expedición al reunir el umbral de chatarra del día. El jefe entra por un lado y concede diez segundos extra. Pantalla de victoria con resumen y recompensa. Derrota sin penalización.
 - **Eventos de ronda** (mínimo 6): lluvia de meteoritos, tormenta solar (reduce cooldown), cometa dorado, nube magnética, chatarra congelada, marea de fragmentos. 25 % de probabilidad por ronda, un evento como máximo, cartel de aviso, nunca en rondas de jefe.
 
 **Progresión**
@@ -177,10 +181,11 @@ Trabaja por hitos, en orden. Cada hito termina con `npm run lint`, `npm test` y 
 | Hito | Contenido | Criterio de aceptación |
 |---|---|---|
 | **H1** | Quick wins: 3.1 (marca y versión), 3.2 (tasación y día lunar), 3.3 (chatarra más resistente), corrección 2.1, crear `docs/ROADMAP.md` | No queda la palabra "gachapón" ni "SALVAMENTO ESPACIAL" en la interfaz; versión visible en todas las pantallas y leída de `package.json`; el cálculo de créditos da 23 en el caso del ejemplo; tests actualizados. |
+| **H1.1 · Hotfix 0.3.1** | Guardado en archivo, alcance visible, vuelo suavizado, densidad por pantalla, jefe en expedición, puntero sobre el HUD y árbol v2 | Comprobar jugando las nueve peticiones de H1.1. |
 | **H2** | Fundaciones: 2.2 a 2.9 (persistencia de tasación, sanitizer, rng, audio por eventos, objetivo al cursor, saltar animación, release con Node); datos fuera de `CONFIG`; fragmentación y *spawn* por datos; separar `main.ts`; guardado v2 con migración y copia de seguridad; validación de tablas | Una partida v1 migra sin perder nada; recargar en cualquier punto de la tasación no permite cobrar dos veces ni perder la carga; añadir un tipo de chatarra nuevo = solo datos (demuéstralo). |
 | **H3** | 3.5 y 3.7: opciones ampliadas, mezclador, modo daltónico y accesibilidad | Tres volúmenes independientes; los cuatro modos de color funcionan; el juego es comprensible sin color. |
 | **H4** | 3.6: música lo-fi con tres ambientes | Se oye música distinta en base, expedición y jefe con *crossfade*; los deslizadores la controlan; sin fugas ni cortes. |
-| **H5** | 3.4: árbol de 43 nodos (Ola 1), UI por ramas, simulación de economía y `docs/BALANCE.md` | 26 nodos activos con requisitos; la simulación de economía confirma los tiempos objetivo. |
+| **H5** | 3.4: árbol de 62 nodos en ocho ramas (Ola 1), UI por ramas, simulación de economía y `docs/BALANCE.md` | 37 nodos activos (Ola 1) con requisitos; la simulación de economía confirma los tiempos objetivo. |
 | **H6** | Mundo: mapas 3–4, chatarra especial, jefes de 3 fases | Se pueden completar todos los mapas con sus jefes; todo por datos. |
 | **H7** | Eventos de ronda, tasación ampliada y pity, contratos, ronda diaria | Eventos y contratos funcionan y se anuncian; ronda diaria reproducible con semilla. |
 | **H8** | Drones, offline, prestigio, Taller (Ola 2 del árbol) | El ciclo completo de prestigio funciona y está probado; ≥4 armas equipables. |
