@@ -2,7 +2,9 @@
 
 ## v0.3 · H1 implementado, pendiente de prueba jugada
 
-Se verificaron la compilación, ESLint y 27 pruebas. Tres partidas simuladas con las reglas reales sitúan la derrota del primer jefe entre 16 min 30 s y 24 min 58 s. Se comprobó que el ZIP contiene el mismo HTML autocontenido que la carpeta de entrega, que el título es Orbital Scrap y que se eliminaron los nombres anteriores del mercado.
+Pasaron la compilación, ESLint y las 42 pruebas de H1. Las 15 pruebas añadidas cubren los efectos del primer nivel de las diez mejoras, las referencias y costes del catálogo, las cotizaciones con semilla y las fases del jefe hasta el desbloqueo del segundo mundo. La tasación de 10 unidades a valor 1,18 y cotización ×2 paga 23 créditos.
+
+Tres partidas simuladas con las reglas reales sitúan la derrota del primer jefe entre 16 min 30 s y 24 min 58 s. Se regeneró la distribución y se verificó que el ZIP contiene únicamente el mismo HTML autocontenido que la carpeta de entrega. El título es Orbital Scrap y se eliminaron los nombres anteriores del mercado.
 
 ### Comprobación en el navegador
 
