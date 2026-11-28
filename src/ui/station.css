@@ -351,3 +351,130 @@ body.in-menu .side-rail {
     font-size: 0.62rem;
   }
 }
+
+.graph-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+.graph-controls button,
+.file-actions button,
+.legacy-save button {
+  background: var(--panel-dark);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.graph-controls [aria-pressed='true'] {
+  border-color: var(--mint);
+}
+.graph-view {
+  position: relative;
+  height: clamp(290px, 45vh, 480px);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: radial-gradient(ellipse at center, var(--panel-dark), transparent);
+  touch-action: none;
+  cursor: grab;
+}
+.graph-stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-origin: 0 0;
+}
+.graph-stage svg {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+.graph-stage line {
+  stroke: var(--muted);
+  stroke-dasharray: 4 5;
+}
+.graph-stage line.live {
+  stroke: var(--mint);
+  stroke-dasharray: none;
+}
+.graph-node {
+  position: absolute;
+  width: 88px;
+  min-height: 54px;
+  transform: translate(-50%, -50%);
+  border-radius: 10px;
+  background: var(--panel-dark);
+  color: var(--ink);
+  border: 1px dashed var(--line);
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+}
+.graph-node.available {
+  border: 2px solid var(--mint);
+}
+.graph-node.owned {
+  background: var(--mint);
+  color: var(--panel-dark);
+}
+.graph-node[aria-pressed='true'],
+.graph-node:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.graph-node.dim {
+  opacity: 0.4;
+}
+.convergent {
+  position: absolute;
+  left: -7px;
+  top: 40%;
+  color: var(--gold);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .graph-node.debut {
+    animation: reveal-node 0.2s ease-out;
+  }
+  @keyframes reveal-node {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+.game-hud,
+.game-hud *,
+.boss-health,
+.boss-health *,
+.round-hint,
+.round-hint * {
+  pointer-events: none;
+}
+.file-actions,
+.legacy-save {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.legacy-save {
+  font-size: 0.85rem;
+}
+.legacy-save p {
+  flex-basis: 100%;
+}
+#dirty-mark {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  z-index: 10;
+  color: var(--gold);
+  font-size: 0.75rem;
+  pointer-events: none;
+}

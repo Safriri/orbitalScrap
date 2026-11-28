@@ -1,3 +1,6 @@
+import { setupSaves } from './ui/save-controls';
+import { pointerToCanvas, trackPointer, rangeRingStyle } from './ui/flight';
+import { flightText } from './ui/strings';
 import { drawCover } from './render/menu-art';
 import { drawWorlds } from './ui/worlds';
 import { appraisalText, gameText } from './ui/strings';
@@ -9,8 +12,14 @@ import { CONFIG, type UpgradeId } from './game/config';
 import { big } from './core/bignum';
 import { clamp, randomBetween } from './core/math';
 import { PALETTE } from './render/palette';
-import { deriveStats, maxAffordableLevels, buyMaxCost, upgradeCost } from './game/data/upgrades';
-import { defaultSave, newGameState, persistSave, type Debris, loadSave } from './game/state';
+import {
+  bossThreshold,
+  deriveStats,
+  maxAffordableLevels,
+  buyMaxCost,
+  upgradeCost,
+} from './game/data/upgrades';
+import { newGameState, type Debris } from './game/state';
 import { Simulation } from './game/systems/simulation';
 import { coinsFromScrap, appraisalResult } from './game/systems/economy';
 import { Synth } from './audio/synth';
@@ -20,6 +29,7 @@ const el = <T extends HTMLElement>(id: string): T => {
   if (!found) throw new Error(`Falta el elemento #${id}`);
   return found as T;
 };
+document.documentElement.style.setProperty('--panel-dark', PALETTE.hud);
 el('app-version').textContent = 'v' + __APP_VERSION__;
 el('capsule-tab').textContent = appraisalText.tab;
 el('appraisal-title').textContent = appraisalText.title;
@@ -27,10 +37,10 @@ el('skip-appraisal').textContent = appraisalText.skip;
 const canvas = el<HTMLCanvasElement>('game');
 const ctx = canvas.getContext('2d', { alpha: false })!;
 const sound = new Synth();
-const state = newGameState(loadSave());
+const state = newGameState();
 sound.muted = state.save.muted;
 sound.volume = state.save.sound;
-const sim = new Simulation(sound);
+const sim = new Simulation();
 const baseScreen = el('base-screen');
 const settingsScreen = el('settings-screen');
 const roundHud = el('round-hud');
@@ -55,7 +65,7 @@ const starSeeds = Array.from({ length: 150 }, () => ({
 }));
 const paletteForDebris = (item: Debris): string =>
   item.kind === 'fragment' ? PALETTE.mint : item.kind === 'chunk' ? PALETTE.coral : PALETTE.metal;
-const persist = () => persistSave(state.save);
+const persist = () => saves.mark();
 const showToast = (message: string) => {
   const toast = el('toast');
   toast.textContent = message;
@@ -190,7 +200,7 @@ function drawDebris(item: Debris): void {
   ctx.rotate(item.rotation);
   ctx.shadowBlur = item.boss ? 28 : item.hitFlash > 0 ? 18 : 9;
   ctx.shadowColor = item.boss ? PALETTE.critical : paletteForDebris(item);
-  ctx.globalAlpha = item.collecting ? 0.92 : 1;
+  ctx.globalAlpha *= item.collecting ? 0.92 : 1;
   if (item.kind === 'fragment') {
     ctx.fillStyle = item.hitFlash ? PALETTE.text : PALETTE.mint;
     ctx.strokeStyle = PALETTE.mintShade;
@@ -332,7 +342,42 @@ function renderWorld(time: number): void {
       randomBetween(-state.shake, state.shake),
     );
   drawBackground(time);
-  for (const item of state.debris) drawDebris(item);
+  if (state.mode === 'round') {
+    const style = rangeRingStyle(
+      deriveStats(state.save).range,
+      !state.hook.active && state.cooldown <= 0,
+      {
+        showRange: state.save.showRange,
+        contrast: window.matchMedia('(prefers-contrast: more)').matches,
+        dpr: ctx.getTransform().a,
+      },
+    );
+    ctx.save();
+    if (style.visible) {
+      ctx.globalAlpha = style.alpha;
+      ctx.lineWidth = style.width;
+      ctx.strokeStyle = PALETTE.cool;
+      ctx.setLineDash(style.dash);
+      ctx.beginPath();
+      ctx.arc(state.ship.x, state.ship.y, style.radius, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+    ctx.restore();
+    if (state.pointer.inside) {
+      ctx.save();
+      ctx.strokeStyle = PALETTE.text;
+      ctx.beginPath();
+      ctx.arc(state.pointer.x, state.pointer.y, 6, 0, 2 * Math.PI);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+  for (const item of state.debris) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, (item.age ?? 1) / CONFIG.spawn.fade);
+    drawDebris(item);
+    ctx.restore();
+  }
   for (const particle of state.particles) {
     ctx.globalAlpha = clamp(particle.life * 2.2, 0, 1);
     ctx.fillStyle = particle.color;
@@ -344,7 +389,7 @@ function renderWorld(time: number): void {
   if (state.mode === 'round') drawShip();
   const hook = state.hook;
   if (hook.active) {
-    const t = clamp(hook.elapsed / CONFIG.hookTravelTime, 0, 1);
+    const t = clamp(hook.elapsed / deriveStats(state.save).hookTravelTime, 0, 1);
     const out = hook.phase === 'out' ? t : 1 - t;
     const ex = hook.originX + (hook.targetX - hook.originX) * out;
     const ey = hook.originY + (hook.targetY - hook.originY) * out;
@@ -385,16 +430,18 @@ function renderWorld(time: number): void {
 
 function updateHud(): void {
   const map = CONFIG.maps[state.save.selectedMap]!;
-  const progress = state.save.mapProgress[state.save.selectedMap] ?? 0;
+  const progress = state.scrap;
   el('timer').innerHTML = `${state.time.toFixed(1)} <i>s</i>`;
   el('haul').textContent = big.format(state.scrap);
   el('coins').textContent = big.format(state.save.coins);
   el('map-name').textContent = map.name;
   el('progress-label').innerHTML =
-    `${big.format(progress)} <small>/ ${big.format(map.bossThreshold)}</small>`;
+    `${big.format(progress)} <small>/ ${big.format(bossThreshold(state.save))}</small>`;
   el<HTMLElement>('progress-fill').style.width =
-    `${clamp(progress / map.bossThreshold, 0, 1) * 100}%`;
+    `${clamp(progress / bossThreshold(state.save), 0, 1) * 100}%`;
   const boss = state.debris.find((item) => item.boss);
+  el('boss-signal').hidden = !!boss;
+  el('round-day').textContent = appraisalText.day(state.save.rounds + 1, !!boss);
   const bossHealth = el('boss-health');
   bossHealth.classList.toggle('hidden', !boss);
   if (boss) {
@@ -405,7 +452,7 @@ function updateHud(): void {
 
 function renderBase(): void {
   const map = CONFIG.maps[state.save.selectedMap]!;
-  const progress = state.save.mapProgress[state.save.selectedMap] ?? 0;
+
   el('coins').textContent = big.format(state.save.coins);
   el('map-name').textContent = map.name;
   const lunarDay = state.save.rounds + 1;
@@ -416,7 +463,11 @@ function renderBase(): void {
   );
   el('appraisal-estimate').textContent =
     state.lastBanked && !state.settlementDone
-      ? appraisalText.estimate(state.lastBanked * deriveStats(state.save).scrapValue)
+      ? appraisalText.estimate(
+          (state.save.pending?.assessedUnits ?? state.lastBanked) *
+            deriveStats(state.save).scrapValue *
+            deriveStats(state.save).creditsMultiplier,
+        )
       : '';
   el('market-label').textContent =
     state.lastBanked > 0 && state.settlementDone
@@ -424,15 +475,12 @@ function renderBase(): void {
       : appraisalText.awaiting;
   el('base-scrap').textContent = big.format(state.lastBanked);
   el('base-coins').textContent = big.format(state.save.coins);
-  el('sector-control').textContent = map.name;
-  el('progress-label').innerHTML =
-    `${big.format(progress)} <small>/ ${big.format(map.bossThreshold)}</small>`;
-  el<HTMLElement>('progress-fill').style.width =
-    `${clamp(progress / map.bossThreshold, 0, 1) * 100}%`;
+  el('sector-control').textContent =
+    map.name + ' · ' + flightText.threshold(bossThreshold(state.save));
   el('multiplier').textContent =
     state.lastBanked && state.settlementDone ? appraisalText.rate(state.appraisalRate) : '—';
   drawTree(upgradeGrid, state.save, (id, max) => (max ? buyMaximum(id) : buyUpgrade(id)));
-  const bossReady = progress >= map.bossThreshold;
+
   drawWorlds(el('world-list'), state.save, (index) => {
     if (index === state.save.selectedMap || index >= state.save.unlockedMaps) return;
     state.save.selectedMap = index;
@@ -445,17 +493,15 @@ function renderBase(): void {
   else if (!appraisalBusy) spin.textContent = appraisalText.appraise;
   const start = el<HTMLButtonElement>('start-button');
   start.disabled = appraisalBusy || (state.lastBanked > 0 && !state.settlementDone);
-  start.innerHTML = (bossReady ? gameText.eclipse : gameText.launch) + ' <span>↗</span>';
+  start.innerHTML = gameText.launch + ' <span>↗</span>';
   if (state.save.rounds === 0) el('sunset').textContent = '';
-  if (state.lastBanked === 0)
-    el('earned-line').textContent =
-      progress >= map.bossThreshold ? gameText.bossSignal(map.boss) : appraisalText.intro;
+  if (state.lastBanked === 0) el('earned-line').textContent = appraisalText.intro;
 }
 
 function buyUpgrade(id: UpgradeId): void {
   const level = state.save.upgrades[id];
   const definition = CONFIG.upgrades.find((item) => item.id === id)!;
-  const cost = upgradeCost(id, level);
+  const cost = upgradeCost(id, level, deriveStats(state.save).discount);
   if (level >= definition.max || !isUnlocked(id, state.save.upgrades)) return;
   if (state.save.coins < cost) {
     showToast(gameText.missingCredits);
@@ -470,12 +516,12 @@ function buyUpgrade(id: UpgradeId): void {
 function buyMaximum(id: UpgradeId): void {
   if (!isUnlocked(id, state.save.upgrades)) return;
   const level = state.save.upgrades[id];
-  const count = maxAffordableLevels(id, level, state.save.coins);
+  const count = maxAffordableLevels(id, level, state.save.coins, deriveStats(state.save).discount);
   if (!count) {
     showToast(gameText.cannotBuyMore);
     return;
   }
-  const spent = buyMaxCost(id, level, count);
+  const spent = buyMaxCost(id, level, count, deriveStats(state.save).discount);
   state.save.coins -= spent;
   state.save.upgrades[id] += count;
   sound.buy();
@@ -489,7 +535,15 @@ function appraiseCargo(): void {
   appraisalBusy = true;
   skipAppraisal = false;
   el('skip-appraisal').hidden = false;
-  const result = appraisalResult(state.save.upgrades.roulette);
+  const quote = state.save.pending;
+  if (!quote) {
+    appraisalBusy = false;
+    return;
+  }
+  const stats = deriveStats(state.save);
+  const result = quote.rate ?? Math.max(stats.appraisalFloor, appraisalResult(stats.appraisalLuck));
+  quote.rate = result;
+  persist();
   const button = el<HTMLButtonElement>('appraise-button');
   button.disabled = true;
   button.textContent = appraisalText.busy;
@@ -505,9 +559,14 @@ function appraiseCargo(): void {
     if (t < 1) requestAnimationFrame(animate);
     else {
       state.appraisalRate = result;
-      const reward = coinsFromScrap(state.lastBanked, deriveStats(state.save).scrapValue, result);
+      const reward = coinsFromScrap(
+        quote.assessedUnits,
+        stats.scrapValue * stats.creditsMultiplier,
+        result,
+      );
       state.save.coins += reward;
       state.settlementDone = true;
+      state.save.pending = null;
       sound.tone(460 + result * 35, 0.32, 'triangle', 920);
       persist();
       el('earned-line').textContent = appraisalText.receipt(state.lastBanked, result, reward);
@@ -527,8 +586,7 @@ function startRound(): void {
   hideBase();
   el('sunset').textContent = '';
   sim.start(state);
-  el('round-day').textContent = appraisalText.day(state.save.rounds + 1, state.bossPending);
-  persist();
+  el('round-day').textContent = appraisalText.day(state.save.rounds + 1, state.bossId !== null);
   updateHud();
 }
 
@@ -538,25 +596,35 @@ function renderFrame(now: number): void {
   if (!document.hidden && state.mode === 'round') {
     accumulator += frameDelta;
     while (accumulator >= CONFIG.fixedStep) {
+      const alreadySpawned = state.bossSpawned;
+      const fighting = state.bossId !== null;
       sim.tick(state, CONFIG.fixedStep);
+      for (const event of sim.events) {
+        if (event === 'eclipse') sound.tone(110, 0.4, 'sine', 330);
+        else if (event === 'pickup') sound.pickup();
+        else if (event === 'launch') sound.tone(340, 0.1, 'triangle', 530);
+        else sound.impact(event === 'crit');
+      }
+      if (!alreadySpawned && state.bossSpawned)
+        showToast(flightText.arrival(CONFIG.maps[state.save.selectedMap]!.boss));
+      if (fighting && state.mode !== 'round' && state.bossId === null)
+        showToast(flightText.retreat);
       accumulator -= CONFIG.fixedStep;
     }
     updateHud();
     if (isBaseMode()) {
       state.lastBanked = state.scrap;
-      state.settlementDone = false;
+      state.save.pending =
+        state.scrap > 0
+          ? { units: state.scrap, assessedUnits: state.assessedUnits, rate: null }
+          : null;
+      state.settlementDone = !state.save.pending;
       state.appraisalRate = 1;
       persist();
       selectTab(state.scrap > 0 ? 'capsule' : 'tree');
       el('earned-line').textContent = appraisalText.intro;
       showBase();
       el('sunset').textContent = appraisalText.sunset(state.save.rounds);
-      if (
-        state.lastBanked <= 0 &&
-        (state.save.mapProgress[state.save.selectedMap] ?? 0) >=
-          CONFIG.maps[state.save.selectedMap]!.bossThreshold
-      )
-        showToast(gameText.readyForEclipse);
     }
   }
   renderWorld(now);
@@ -589,19 +657,29 @@ function drawAmbientShip(now: number): void {
   ctx.restore();
 }
 
-canvas.addEventListener('pointermove', (event) => {
-  state.pointer.x = event.clientX;
-  state.pointer.y = event.clientY;
-  state.pointer.inside = true;
-  if (!audioStarted) {
-    audioStarted = true;
-    sound.volume = state.save.sound;
-    sound.tone(280, 0.1, 'sine', 360);
-  }
-});
-canvas.addEventListener('pointerleave', () => {
-  state.pointer.inside = false;
-});
+trackPointer(
+  window,
+  (x, y) => {
+    Object.assign(
+      state.pointer,
+      pointerToCanvas(x, y, canvas.getBoundingClientRect(), logicalWidth, logicalHeight),
+      { inside: true, moved: true },
+    );
+  },
+  () => {
+    state.pointer.inside = false;
+  },
+);
+window.addEventListener(
+  'pointerdown',
+  () => {
+    if (!audioStarted) {
+      audioStarted = true;
+      sound.tone(280, 0.1, 'sine', 360);
+    }
+  },
+  { once: true },
+);
 window.addEventListener('resize', resize);
 document.addEventListener('visibilitychange', () => {
   accumulator = 0;
@@ -643,13 +721,13 @@ for (const key of stationTabs) {
     el(next + '-tab').focus();
   };
 }
-el('menu-play').onclick = () => {
+function enterBase() {
   menu.hidden = true;
   document.body.classList.remove('in-menu');
   selectTab(state.lastBanked > 0 && !state.settlementDone ? 'capsule' : 'tree');
   showBase();
   el(state.lastBanked > 0 && !state.settlementDone ? 'appraise-button' : 'start-button').focus();
-};
+}
 el('return-menu').onclick = openMenu;
 el('menu-exit').onclick = () => {
   window.close();
@@ -694,47 +772,31 @@ el<HTMLInputElement>('shake-toggle').addEventListener('change', (event) => {
   state.save.shake = (event.target as HTMLInputElement).checked;
   persist();
 });
-el('reset-button').addEventListener('click', () => {
-  if (!window.confirm(gameText.confirmReset)) return;
-  Object.assign(state, newGameState(defaultSave()));
-  sound.muted = false;
-  sound.volume = state.save.sound;
-  state.settlementDone = true;
+const saves = setupSaves(
+  () => state.save,
+  (save) => {
+    Object.assign(state, newGameState(save));
+    sound.muted = save.muted;
+    sound.volume = save.sound;
+    el<HTMLInputElement>('sound-range').value = String(save.sound);
+    el<HTMLInputElement>('shake-toggle').checked = save.shake;
+    el<HTMLInputElement>('range-option').checked = save.showRange;
+    el('sound-toggle').classList.toggle('muted', save.muted);
+    el('sunset').textContent = '';
+    el('earned-line').textContent = appraisalText.intro;
+    if (!settingsScreen.classList.contains('hidden')) closeSettings();
+    enterBase();
+  },
+  showToast,
+  () => !appraisalBusy && state.mode === 'base',
+);
+el('reset-button').onclick = () => {
+  if (!appraisalBusy && window.confirm(gameText.confirmReset)) saves.reset();
+};
+el<HTMLInputElement>('range-option').onchange = (e) => {
+  state.save.showRange = (e.target as HTMLInputElement).checked;
   persist();
-  renderBase();
-  showToast(gameText.reset);
-});
-el('export-button').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify(state.save, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = 'orbital-scrap-save.json';
-  anchor.click();
-  URL.revokeObjectURL(url);
-  showToast(gameText.exported);
-});
-el('import-button').addEventListener('click', () => el<HTMLInputElement>('import-file').click());
-el<HTMLInputElement>('import-file').addEventListener('change', async (event) => {
-  const file = (event.target as HTMLInputElement).files?.[0];
-  if (!file) return;
-  try {
-    const imported = JSON.parse(await file.text()) as Partial<typeof state.save>;
-    if (imported.version !== 1 || typeof imported.coins !== 'number' || !imported.upgrades)
-      throw new Error('Formato inválido');
-    state.save = {
-      ...defaultSave(),
-      ...imported,
-      upgrades: { ...defaultSave().upgrades, ...imported.upgrades },
-    } as typeof state.save;
-    persist();
-    renderBase();
-    showToast(gameText.imported);
-  } catch {
-    showToast(gameText.invalidSave);
-  }
-  (event.target as HTMLInputElement).value = '';
-});
+};
 
 resize();
 drawCover(el<HTMLCanvasElement>('cover'));

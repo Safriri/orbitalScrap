@@ -1,6 +1,7 @@
 import { CONFIG } from '../game/config';
 import type { SaveData } from '../game/state';
-import { stationText } from './strings';
+import { bossThreshold } from '../game/data/upgrades';
+import { flightText, stationText } from './strings';
 
 export function maskedWorldName(name: string) {
   return name.normalize('NFC').replace(/\p{L}/gu, '?');
@@ -32,6 +33,11 @@ export function drawWorlds(
     const name = document.createElement('span');
     name.textContent = world.name;
     row.append(name);
+    if (!world.requirement) {
+      const threshold = document.createElement('small');
+      threshold.textContent = flightText.threshold(bossThreshold(save, index));
+      name.append(threshold);
+    }
     if (world.requirement) {
       row.className = 'world-locked';
       const requirement = document.createElement('small');

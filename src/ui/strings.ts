@@ -25,6 +25,7 @@ const phaseNames = [
 ];
 const markets: Record<number, string> = {
   1: 'Mercado saturado',
+  1.2: 'Mercado estable',
   1.5: 'Día tranquilo',
   2: 'Buena demanda',
   3: 'Escasez',
@@ -55,6 +56,18 @@ export const appraisalText = {
 };
 
 export const pageText = {
+  resume: 'Continuar',
+  copyCode: 'Copiar código de partida',
+  pasteCode: 'Pegar código',
+  undoLoad: 'Deshacer importación',
+  remember: 'Recordar mi partida en este navegador',
+  rangeRing: 'Mostrar alcance del gancho',
+  legacy: 'Encontramos una partida guardada en este navegador',
+  legacyExport: 'Exportarla a archivo',
+  legacyLoad: 'Cargarla',
+  discard: 'Descartarla',
+  dirty: 'Sin guardar',
+
   description: 'Recoge chatarra entre las estrellas, mejora tu nave y conquista nuevos sectores.',
   pilotArea: 'Zona de juego. Mueve el ratón para pilotar la nave.',
   home: 'Orbital Scrap, inicio',
@@ -63,14 +76,14 @@ export const pageText = {
   toggleSound: 'Activar o desactivar sonido',
   sound: 'Sonido',
   options: 'Opciones',
-  signal: 'SEÑAL DEL SECTOR',
+  signal: 'JEFE',
   collected: 'CHATARRA RECOGIDA',
   hostile: '⚠ SEÑAL HOSTIL',
   mouse: 'RATÓN',
   pilot: 'Desliza para pilotar · el gancho trabaja solo',
   safeOrbit: 'ÓRBITA<br />SEGURA',
   menu: 'Menú principal',
-  play: 'Jugar',
+  play: 'Nueva partida',
   exit: 'Salir',
   station: 'Base de salvamento',
   launch: 'Preparar expedición',
@@ -81,8 +94,8 @@ export const pageText = {
   selectWorld: 'Seleccionar mundo',
   cargo: 'BOTÍN DE LA EXPEDICIÓN',
   units: 'unidades de chatarra',
-  exportSave: '↗ Exportar partida',
-  importSave: '↙ Importar',
+  exportSave: 'Guardar partida',
+  importSave: 'Cargar partida…',
   reset: 'Reiniciar progreso',
   close: 'Cerrar',
   configuration: 'CONFIGURACIÓN',
@@ -108,4 +121,92 @@ export const gameText = {
   exported: 'Guardado exportado.',
   imported: 'Partida importada.',
   invalidSave: 'El archivo no tiene un guardado válido de Orbital Scrap.',
+};
+
+export const treeText = {
+  center: 'Centrar',
+  zoomIn: 'Ampliar',
+  zoomOut: 'Reducir',
+  max: 'Nivel máximo',
+  branches: [
+    '↗ Gancho',
+    '◎ Impacto',
+    '➤ Nave',
+    '⌖ Recolección',
+    '◈ Tasación',
+    '☾ Cazador',
+    '⚙ Automatización',
+    '◇ Taller',
+  ],
+  level: (level: number, max: number) => 'Nivel ' + level + ' / ' + max,
+  next: (level: number) => 'Nivel ' + level + ' → ' + (level + 1),
+  buy: (cost: string) => 'Comprar · ' + cost + ' ◈',
+};
+
+export const fileText = {
+  invalid: 'Archivo o código de partida inválido.',
+  writeError: 'No se pudo guardar. Puedes exportar el progreso a un archivo.',
+  saved: 'Partida guardada.',
+  copied: 'Código copiado.',
+  copy: pageText.copyCode,
+  paste: pageText.pasteCode,
+  json: 'Partida de Orbital Scrap',
+  newConfirm: '¿Empezar una partida nueva?',
+  preview: (day: number, credits: number) =>
+    'Día lunar ' +
+    day +
+    ' · ' +
+    credits.toLocaleString('es-ES') +
+    ' créditos. ¿Cargar esta partida?',
+  errors: {
+    game: 'Este archivo pertenece a otro juego.',
+    format: 'Formato de archivo desconocido.',
+    version: 'Versión de partida incompatible.',
+    checksum: 'La comprobación de integridad ha fallado.',
+    storage: 'El navegador ha bloqueado el almacenamiento.',
+  } as Record<string, string>,
+};
+export const flightText = {
+  threshold: (n: number) => 'Umbral del jefe por expedición · ' + n,
+  arrival: (name: string) => 'Eclipse · Llega ' + name,
+  retreat: 'El jefe se retira.',
+};
+
+export const statNames: Record<string, string> = {
+  damage: 'Daño',
+  cooldown: 'Recarga (s)',
+  impactRadius: 'Radio de impacto',
+  splashRatio: 'Proporción de área',
+  range: 'Alcance (px)',
+  criticalChance: 'Probabilidad crítica',
+  criticalMultiplier: 'Factor crítico',
+  shipSpeed: 'Velocidad (px/s)',
+  magnetRadius: 'Radio del imán',
+  roundSeconds: 'Duración (s)',
+  scrapValue: 'Valor de venta',
+  followGain: 'Respuesta al giro',
+  acceleration: 'Aceleración',
+  hookTravelTime: 'Tiempo de viaje',
+  tension: 'Bonificación por tensión',
+  finisher: 'Bonificación de remate',
+  overdrive: 'Bonificación del golpe cargado',
+  corrosion: 'Corrosión por segundo',
+  echo: 'Probabilidad de eco',
+  shockwave: 'Daño de la onda',
+  trailDps: 'Daño de estela',
+  pickupSpeed: 'Atracción (px/s)',
+  fragmentValue: 'Valor por fragmento',
+  netRange: 'Alcance de la red',
+  extraFragment: 'Probabilidad de pieza extra',
+  pulseInterval: 'Intervalo de pulso (s)',
+  lateValue: 'Bonificación al atardecer',
+  recycleChance: 'Probabilidad de reciclaje',
+  creditsMultiplier: 'Factor de créditos',
+  discount: 'Factor de coste',
+  appraisalFloor: 'Cotización mínima',
+  bossThresholdMultiplier: 'Factor del umbral',
+  bossBonusSeconds: 'Segundos extra',
+  bossDamage: 'Factor de daño al jefe',
+  bossCredits: 'Factor de recompensa',
+  appraisalLuck: 'Nivel de tasador',
 };

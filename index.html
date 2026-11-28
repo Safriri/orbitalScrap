@@ -47,7 +47,7 @@
             ><small id="round-day"></small><b id="timer">15.0 <i>s</i></b></span
           >
         </div>
-        <div class="boss-progress">
+        <div class="boss-progress" id="boss-signal">
           <div class="progress-copy">
             <span>{{signal}}</span><b id="progress-label">0 <small>/ 100</small></b>
           </div>
@@ -79,12 +79,21 @@
             <h1 id="menu-title">Orbital<br /><em>Scrap</em></h1>
             <nav class="menu-actions" aria-label="{{menu}}">
               <button id="menu-play" class="play">{{play}}</button>
+              <button id="menu-continue" hidden>{{resume}}</button>
+              <button data-file="load">{{importSave}}</button>
+              <button data-file="paste">{{pasteCode}}</button>
               <button id="menu-options">{{options}}</button>
               <a href="https://github.com/Safriri" target="_blank" rel="noopener noreferrer"
                 >GitHub</a
               >
               <button id="menu-exit">{{exit}}</button>
             </nav>
+            <div class="legacy-save" id="legacy-save" hidden>
+              <p>{{legacy}}</p>
+              <button id="legacy-export">{{legacyExport}}</button
+              ><button id="legacy-load">{{legacyLoad}}</button
+              ><button id="legacy-discard">{{discard}}</button>
+            </div>
             <p id="exit-hint" role="status"></p>
           </div>
         </div>
@@ -149,9 +158,12 @@
           <section role="tabpanel" id="tree-panel" aria-labelledby="tree-tab">
             <div id="upgrade-grid"></div>
           </section>
-          <div class="base-footer">
-            <button class="text-button" id="export-button">{{exportSave}}</button
-            ><button class="text-button" id="import-button">{{importSave}}</button
+          <div class="base-footer file-actions">
+            <button data-file="save">{{exportSave}}</button
+            ><button data-file="load">{{importSave}}</button
+            ><button data-file="copy">{{copyCode}}</button
+            ><button data-file="paste">{{pasteCode}}</button
+            ><button data-file="undo">{{undoLoad}}</button
             ><button class="text-button danger" id="reset-button">{{reset}}</button>
           </div>
         </div>
@@ -171,11 +183,23 @@
           ><label class="setting-row"
             >{{shake}} <input type="checkbox" id="shake-toggle" checked
           /></label>
+          <label class="setting-row">{{remember}}<input type="checkbox" id="remember-save" /></label
+          ><label class="setting-row"
+            >{{rangeRing}}<input type="checkbox" id="range-option" checked
+          /></label>
+          <div class="file-actions">
+            <button data-file="save">{{exportSave}}</button
+            ><button data-file="load">{{importSave}}</button
+            ><button data-file="copy">{{copyCode}}</button
+            ><button data-file="paste">{{pasteCode}}</button
+            ><button data-file="undo">{{undoLoad}}</button>
+          </div>
           <p>{{audioHint}}</p>
         </div>
       </section>
       <div class="toast" id="toast" role="status"></div>
       <input type="file" id="import-file" accept="application/json,.json" hidden />
+      <small id="dirty-mark" hidden>{{dirty}}</small>
       <div class="build-tag" id="app-version"></div>
     </main>
     <script type="module" src="/src/main.ts"></script>
