@@ -1,3 +1,4 @@
+import { newRandom } from '../../core/rng';
 import { CONFIG } from '../config';
 
 export interface DamageResult {
@@ -8,7 +9,7 @@ export const rollDamage = (
   baseDamage: number,
   chance: number,
   multiplier: number,
-  random = Math.random,
+  random = newRandom(),
 ): DamageResult => {
   const critical = random() < chance;
   return { amount: critical ? baseDamage * multiplier : baseDamage, critical };

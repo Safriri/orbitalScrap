@@ -42,5 +42,5 @@ export const deriveStats = (save: SaveData) => ({
   magnetRadius: CONFIG.magnetRadius + save.upgrades.magnet * 15,
   roundSeconds: CONFIG.roundSeconds + save.upgrades.duration * 2,
   scrapValue: 1 + save.upgrades.value * 0.18,
-  rouletteLuck: save.upgrades.roulette,
+  appraisalLuck: save.upgrades.roulette,
 });

@@ -1,5 +1,4 @@
 import { CONFIG, type DebrisKind, type UpgradeId } from './config';
-import { rouletteResult } from './systems/economy';
 
 export interface SaveData {
   version: 1;
@@ -81,8 +80,7 @@ export interface GameState {
   nextId: number;
   bossPending: boolean;
   bossId: number | null;
-  roulette: number;
-  rouletteElapsed: number;
+  appraisalRate: number;
   lastBanked: number;
   shake: number;
   settlementDone: boolean;
@@ -167,8 +165,7 @@ export const newGameState = (save = loadSave()): GameState => ({
   nextId: 0,
   bossPending: false,
   bossId: null,
-  roulette: rouletteResult(0),
-  rouletteElapsed: 0,
+  appraisalRate: 1,
   lastBanked: 0,
   shake: 0,
   settlementDone: true,

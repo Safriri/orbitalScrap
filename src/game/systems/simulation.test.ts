@@ -15,8 +15,9 @@ function expedition() {
 }
 
 describe('ciclo de expedición de la v0.1', () => {
-  it('recoge un fragmento, acredita el sector una vez y regresa a la base', () => {
+  it.each([0, 1])('recoge unidades base con Clasificador fino al nivel %i', (level) => {
     const { sim, state } = expedition();
+    state.save.upgrades.value = level;
     state.ship.x = state.ship.xTarget = 500;
     state.ship.y = state.ship.yTarget = 350;
     state.debris.push({

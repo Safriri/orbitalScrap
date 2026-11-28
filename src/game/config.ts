@@ -23,8 +23,8 @@ export const CONFIG = {
   damageFloatSeconds: 0.8,
   bossPhaseThresholds: [0.67, 0.34],
   bossPhaseWave: 2,
-  rouletteDuration: 1.8,
-  rouletteSlots: [
+  appraisalDuration: 1.8,
+  appraisalRates: [
     { multiplier: 1, weight: 42 },
     { multiplier: 1.5, weight: 28 },
     { multiplier: 2, weight: 16 },
@@ -41,7 +41,7 @@ export const CONFIG = {
       bossThreshold: 100,
       palette: 'blue',
       boss: 'El Chatarrero',
-      bossHp: 280,
+      bossHp: 350,
     },
     {
       id: 'wreckfield',
@@ -55,9 +55,9 @@ export const CONFIG = {
     },
   ],
   debris: {
-    fragment: { hp: 1, value: 1, radius: 7, collectable: true, color: 'mint' },
-    chunk: { hp: 6, value: 4, radius: 17, collectable: false, color: 'coral' },
-    satellite: { hp: 30, value: 20, radius: 28, collectable: false, color: 'metal' },
+    fragment: { hp: 3, value: 1, radius: 7, collectable: true, color: 'mint' },
+    chunk: { hp: 10, value: 5, radius: 17, collectable: false, color: 'coral' },
+    satellite: { hp: 40, value: 24, radius: 28, collectable: false, color: 'metal' },
   },
   upgrades: [
     {
@@ -65,8 +65,8 @@ export const CONFIG = {
       name: 'Cable reforzado',
       description: 'Más fuerza por impacto',
       icon: '↗',
-      baseCost: 14,
-      growth: 1.34,
+      baseCost: 5,
+      growth: 1.33,
       max: 30,
     },
     {
@@ -74,7 +74,7 @@ export const CONFIG = {
       name: 'Bobina rápida',
       description: 'El gancho vuelve antes',
       icon: '⟳',
-      baseCost: 22,
+      baseCost: 10,
       growth: 1.38,
       max: 24,
     },
@@ -143,8 +143,8 @@ export const CONFIG = {
     },
     {
       id: 'roulette',
-      name: 'Gachapón afinado',
-      description: 'Mejora el peso de premios altos',
+      name: 'Tasador experto',
+      description: 'Aumenta la probabilidad de cotizaciones altas',
       icon: '✳',
       baseCost: 48,
       growth: 1.5,

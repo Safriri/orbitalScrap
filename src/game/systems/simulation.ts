@@ -1,3 +1,4 @@
+import { newRandom } from '../../core/rng';
 import { CONFIG, type DebrisKind, type MapDefinition } from '../config';
 import { clamp, distance, randomBetween } from '../../core/math';
 import { deriveStats } from '../data/upgrades';
@@ -17,7 +18,7 @@ const createDebris = (
   width: number,
   height: number,
   kind: DebrisKind,
-  random = Math.random,
+  random: () => number,
 ): Debris => {
   const edge = Math.floor(random() * 4);
   const x = edge === 0 ? -30 : edge === 1 ? width + 30 : random() * width;
@@ -52,7 +53,7 @@ const addParticles = (
   y: number,
   color: string,
   count: number,
-  random = Math.random,
+  random: () => number,
 ) => {
   for (let index = 0; index < count; index += 1) {
     const angle = random() * Math.PI * 2;
@@ -70,7 +71,7 @@ const addParticles = (
   }
 };
 
-const breakDebris = (state: GameState, item: Debris, random = Math.random) => {
+const breakDebris = (state: GameState, item: Debris, random: () => number) => {
   const child: DebrisKind | null =
     item.kind === 'satellite' ? 'chunk' : item.kind === 'chunk' ? 'fragment' : null;
   const tone =
@@ -107,7 +108,7 @@ const breakDebris = (state: GameState, item: Debris, random = Math.random) => {
 export class Simulation {
   width = 1000;
   height = 700;
-  private random = Math.random;
+  private random = newRandom();
   constructor(private readonly sound: Synth) {}
   resize(width: number, height: number): void {
     this.width = width;
@@ -245,7 +246,7 @@ export class Simulation {
         item.x += item.vx * dt;
         item.y += item.vy * dt;
         if (distance(item, state.ship) < CONFIG.shipRadius + 9) {
-          state.scrap += item.value * deriveStats(state.save).scrapValue;
+          state.scrap += item.value;
           state.save.mapProgress[state.save.selectedMap] = Math.min(
             map.bossThreshold,
             (state.save.mapProgress[state.save.selectedMap] ?? 0) + item.value,
