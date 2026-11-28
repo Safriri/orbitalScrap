@@ -36,3 +36,5 @@ Canvas 2D, TypeScript estricto y Vite. Los menús usan HTML/CSS; los fondos, nav
 `npm run build` genera `dist/`, que se puede publicar como sitio estático. Para GitHub Pages, habilita Pages desde la rama principal y configura una acción de despliegue de Vite; `base: './'` permite servirlo desde una ruta de proyecto.
 
 Consulta [docs/DECISIONS.md](docs/DECISIONS.md) para las decisiones de implementación, [docs/BALANCE.md](docs/BALANCE.md) para los valores iniciales y [docs/ORBITAL_SCRAP_BRIEF.md](docs/ORBITAL_SCRAP_BRIEF.md) para la especificación original.
+
+El desarrollo de la v0.2 comienza con la [auditoría de la v0.1](docs/STATUS.md).

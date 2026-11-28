@@ -18,3 +18,7 @@
 ## Propuestas
 
 - Añadir ranuras de torreta y una pestaña de Taller en una versión posterior; no se implementan en 0.1.
+
+## H0 de la v0.2
+
+Se conserva la v0.1 como referencia de comportamiento. El formato se revisa en su propio commit. La simulación automatizada cubre recogida, fin de ronda y reintento de jefe. La prueba en navegador queda registrada por separado porque también comprueba controles, dibujo y cobro desde la interfaz.

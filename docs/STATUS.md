@@ -1,0 +1,23 @@
+# Auditoría H0 de Orbital Scrap
+
+**28 de noviembre de 2026.** Versión evaluada: 0.1.0, commit inicial de la auditoría `2d1be1f`. H0 está abierto hasta completar la comprobación jugada.
+
+| Área del brief | Estado | Evidencia |
+| --- | --- | --- |
+| Daño y compras | Verificado con Vitest | Daño principal y crítico, proporción de área, precios crecientes, compra máxima y suelo de recarga. |
+| Expedición y progreso | Verificado en simulación | Un fragmento llega a la nave, suma una unidad al sector y la ronda termina una vez. Al perder contra el jefe, la siguiente ronda permite reintentarlo con toda la vida. |
+| Base y ruleta | Parcial | Hay selección ponderada y conversión a monedas. Falta saltar la animación con un botón. La mejora de valor se aplica en recogida y cobro. |
+| Persistencia | Parcial | Hay pruebas de partida nueva y copia de JSON corrupto. La carga sin cobrar no está en el guardado. La importación admite campos de progreso sin validar rangos o índices y el acceso a almacenamiento bloqueado puede fallar al arrancar. |
+| Contenido | Implementado, pendiente de prueba visual | Dos sectores, tres tamaños de chatarra, fragmentación, dos jefes con umbrales compartidos y diez mejoras planas. Faltan las dependencias del árbol y la pantalla de victoria. |
+| Control y presentación | Parcial | La selección de objetivo prioriza la distancia a la nave. El brief pide prioridad al cursor dentro del alcance. La clase de ocultación solo tiene regla para las superposiciones, aunque se aplica también a la barra del jefe. |
+| Arquitectura y distribución | Pendiente | La simulación invoca audio. El punto de entrada reúne HUD, taller y dibujo. El build genera HTML, JS y CSS separados. No existe la hoja de ruta previa mencionada en la guía adjunta. |
+
+### Verificación
+
+ESLint y build de producción pasan. Vitest pasa 11 casos en 5 archivos. Los dos casos añadidos para H0 avanzan la simulación con pasos de 1/60 s, audio silenciado y fuente de azar controlada. El formato se aplicó en el commit separado `a179c0b`.
+
+### Prueba jugada pendiente
+
+Vite arrancó. Un permiso guardado del navegador bloqueó el acceso a la vista previa. Quedan sin verificar el seguimiento del puntero en pantalla, la legibilidad del gancho y el cobro desde la UI. Para cerrar H0, iniciar una expedición, recoger al menos un fragmento, girar el gachapón en la base y empezar otra ronda. Registrar navegador, chatarra, monedas antes y después y cualquier fallo visible.
+
+La revisión de economía y recuperación de carga está abierta en [chat.md](../chat.md). La siguiente intervención técnica prevista es H1, después de cerrar esta prueba.
