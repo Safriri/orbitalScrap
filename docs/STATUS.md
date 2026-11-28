@@ -1,5 +1,19 @@
 # Auditoría H0 de Orbital Scrap
 
+## v0.3 · H1 implementado, pendiente de prueba jugada
+
+Se verificaron la compilación, ESLint y 27 pruebas. Tres partidas simuladas con las reglas reales sitúan la derrota del primer jefe entre 16 min 30 s y 24 min 58 s. Se comprobó que el ZIP contiene el mismo HTML autocontenido que la carpeta de entrega, que el título es Orbital Scrap y que se eliminaron los nombres anteriores del mercado.
+
+### Comprobación en el navegador
+
+1. Abrir `release/index.html` con doble clic. Comprobar que figura v0.3.0 en el menú, en Opciones y en la base.
+2. Elegir Jugar y Preparar expedición. Comprobar el día en la cabecera, recoger al menos una unidad y esperar al atardecer.
+3. En Tasación, anotar el día, las unidades y la estimación. Pulsar Tasar la carga y después Saltar animación. Comprobar que el recibo coincide con el aumento del saldo y que se puede salir a la siguiente expedición.
+4. Comprobar el avance de día y la fase lunar. En una partida con jefe disponible, la expedición debe indicar Eclipse.
+
+El acceso de la herramienta de navegador al origen local fue rechazado por un permiso guardado. Está pendiente registrar una prueba humana o una prueba jugada con acceso autorizado. La persistencia de cargas al recargar pertenece a H2. La revisión de Claude sigue abierta hasta completar esas correcciones.
+
+
 **28 de noviembre de 2026.** Versión evaluada: 0.1.0, commit inicial de la auditoría `2d1be1f`. H0 está abierto hasta completar la comprobación jugada.
 
 | Área del brief | Estado | Evidencia |

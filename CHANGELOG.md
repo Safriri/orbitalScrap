@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 0.3.0 en desarrollo · Tasación lunar
+
+- La base anticipa la fase lunar y el valor de la carga. El tasador registra la cotización del día y paga créditos con un único redondeo.
+- El primer mundo tiene fragmentos de 3 de vida, trozos de 10, satélites de 40 y un jefe de 350.
+- La versión se toma del paquete y aparece en la esquina inferior derecha.
+
 ## Cambios desde 0.2.1
 
 - El árbol oculta con un interrogante las habilidades que quedan más allá de la próxima mejora de cada rama.

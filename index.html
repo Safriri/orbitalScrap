@@ -4,37 +4,38 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#111a3a" />
-    <meta
-      name="description"
-      content="Recoge chatarra entre las estrellas, mejora tu nave y conquista nuevos sectores."
-    />
-    <title>Orbital Scrap — Salvamento espacial</title>
+    <meta name="description" content="{{description}}" />
+    <title>Orbital Scrap</title>
   </head>
   <body>
     <main id="app" aria-label="Orbital Scrap">
-      <canvas id="game" aria-label="Zona de juego. Mueve el ratón para pilotar la nave."></canvas>
+      <canvas id="game" aria-label="{{pilotArea}}"></canvas>
       <div class="vignette"></div>
       <header class="topbar">
-        <a class="brand" href="#" aria-label="Orbital Scrap, inicio"
+        <a class="brand" href="#" aria-label="{{home}}"
           ><span class="brand-mark">✦</span><span>ORBITAL<br /><b>SCRAP</b></span></a
         >
         <div class="sector">
-          <span class="eyebrow">SECTOR ACTUAL</span
-          ><strong id="map-name">Cementerio de satélites</strong>
+          <span class="eyebrow">{{sector}}</span><strong id="map-name"></strong>
         </div>
         <div class="top-stats">
           <div class="stat-chip">
             <span class="chip-icon">◈</span
-            ><span><small>CRÉDITOS ORBITALES</small><b id="coins">0</b></span>
+            ><span><small>{{credits}}</small><b id="coins">0</b></span>
           </div>
           <button
             class="icon-button"
             id="sound-toggle"
-            aria-label="Activar o desactivar sonido"
-            title="Sonido"
+            aria-label="{{toggleSound}}"
+            title="{{sound}}"
           >
             ♫</button
-          ><button class="icon-button" id="settings-button" aria-label="Opciones" title="Opciones">
+          ><button
+            class="icon-button"
+            id="settings-button"
+            aria-label="{{options}}"
+            title="{{options}}"
+          >
             ⚙
           </button>
         </div>
@@ -43,12 +44,12 @@
         <div class="hud-capsule time-capsule">
           <span class="pulse"></span
           ><span
-            ><small>TIEMPO DE RONDA</small><b id="timer">15.0 <i>s</i></b></span
+            ><small id="round-day"></small><b id="timer">15.0 <i>s</i></b></span
           >
         </div>
         <div class="boss-progress">
           <div class="progress-copy">
-            <span>SEÑAL DEL SECTOR</span><b id="progress-label">0 <small>/ 100</small></b>
+            <span>{{signal}}</span><b id="progress-label">0 <small>/ 100</small></b>
           </div>
           <div class="progress-track">
             <div id="progress-fill"></div>
@@ -57,33 +58,32 @@
         </div>
         <div class="hud-capsule haul-capsule">
           <span class="haul-icon">✧</span
-          ><span><small>CHATARRA RECOGIDA</small><b id="haul">0</b></span>
+          ><span><small>{{collected}}</small><b id="haul">0</b></span>
         </div>
       </section>
       <div class="boss-health hidden" id="boss-health">
-        <div class="boss-name"><span>⚠ SEÑAL HOSTIL</span><b id="boss-label">El Chatarrero</b></div>
+        <div class="boss-name"><span>{{hostile}}</span><b id="boss-label"></b></div>
         <div class="boss-track"><div id="boss-fill"></div></div>
       </div>
       <div class="round-hint hidden" id="round-hint">
-        <span class="keycap">MOUSE</span><span>Desliza para pilotar · el gancho trabaja solo</span>
+        <span class="keycap">{{mouse}}</span><span>{{pilot}}</span>
       </div>
       <aside class="side-rail">
         <div class="rail-line"></div>
-        <span>ÓRBITA<br />SEGURA</span><i>✦</i><span class="rail-coord">36° 02′ N</span>
+        <span>{{safeOrbit}}</span><i>✦</i><span class="rail-coord">36° 02′ N</span>
       </aside>
       <section id="main-menu" class="launch-menu" aria-labelledby="menu-title">
         <div class="menu-shell">
           <canvas id="cover" width="660" height="480" aria-hidden="true"></canvas>
           <div class="menu-copy">
-            <p class="menu-edition">SALVAMENTO ESPACIAL · v0.2.1</p>
             <h1 id="menu-title">Orbital<br /><em>Scrap</em></h1>
-            <nav class="menu-actions" aria-label="Menú principal">
-              <button id="menu-play" class="play">Jugar</button>
-              <button id="menu-options">Opciones</button>
+            <nav class="menu-actions" aria-label="{{menu}}">
+              <button id="menu-play" class="play">{{play}}</button>
+              <button id="menu-options">{{options}}</button>
               <a href="https://github.com/Safriri" target="_blank" rel="noopener noreferrer"
                 >GitHub</a
               >
-              <button id="menu-exit">Salir</button>
+              <button id="menu-exit">{{exit}}</button>
             </nav>
             <p id="exit-hint" role="status"></p>
           </div>
@@ -93,18 +93,19 @@
         <div class="base-panel">
           <div class="station-header">
             <div>
-              <button id="return-menu" class="text-button">Menú principal</button>
-              <h1 id="base-title">Base de salvamento</h1>
+              <button id="return-menu" class="text-button">{{menu}}</button>
+              <h1 id="base-title">{{station}}</h1>
+              <small id="sunset" role="status"></small>
             </div>
-            <button class="primary-button" id="start-button">Preparar expedición</button>
+            <button class="primary-button" id="start-button">{{launch}}</button>
           </div>
           <div class="station-status">
-            <span>Créditos orbitales <b id="base-coins">0</b> ◈</span
+            <span>{{balance}} <b id="base-coins">0</b> ◈</span><span id="station-day"></span
             ><span id="sector-control"></span>
           </div>
-          <div class="station-tabs" role="tablist" aria-label="Secciones de la base">
+          <div class="station-tabs" role="tablist" aria-label="{{tabs}}">
             <button role="tab" aria-controls="tree-panel" id="tree-tab" aria-selected="true">
-              Árbol de habilidades
+              {{tree}}
             </button>
             <button
               role="tab"
@@ -112,9 +113,7 @@
               id="capsule-tab"
               aria-selected="false"
               tabindex="-1"
-            >
-              Gachapón
-            </button>
+            ></button>
             <button
               role="tab"
               aria-controls="worlds-panel"
@@ -122,37 +121,38 @@
               aria-selected="false"
               tabindex="-1"
             >
-              Mundos
+              {{worlds}}
             </button>
           </div>
           <section role="tabpanel" id="worlds-panel" aria-labelledby="worlds-tab" hidden>
-            <h2>Seleccionar mundo</h2>
+            <h2>{{selectWorld}}</h2>
             <ul id="world-list"></ul>
           </section>
           <section role="tabpanel" id="capsule-panel" aria-labelledby="capsule-tab" hidden>
-            <h2>Gachapón</h2>
+            <h2 id="appraisal-title"></h2>
+            <p id="appraisal-day"></p>
             <div class="settlement">
               <div>
-                <span class="eyebrow">BOTÍN DE LA EXPEDICIÓN</span
-                ><b><span id="base-scrap">0</span> <small>unidades de chatarra</small></b>
+                <span class="eyebrow">{{cargo}}</span
+                ><b><span id="base-scrap">0</span> <small>{{units}}</small></b>
               </div>
-              <div class="settlement-arrow">· · ·</div>
-              <div class="roulette-result">
-                <span class="eyebrow">MULTIPLICADOR</span><b id="multiplier">×1,5</b>
+              <div class="settlement-arrow" aria-hidden="true">· · ·</div>
+              <div class="appraisal-result">
+                <span class="eyebrow" id="market-label"></span><b id="multiplier"></b>
               </div>
-              <button class="skip-button" id="spin-button">Girar gachapón</button>
+              <button class="skip-button" id="appraise-button"></button>
+              <button class="skip-button" id="skip-appraisal" hidden></button>
             </div>
-            <div class="earned-line" id="earned-line">
-              La ruleta convierte tu chatarra en créditos orbitales.
-            </div>
+            <p id="appraisal-estimate"></p>
+            <div class="earned-line" id="earned-line" role="status"></div>
           </section>
           <section role="tabpanel" id="tree-panel" aria-labelledby="tree-tab">
             <div id="upgrade-grid"></div>
           </section>
           <div class="base-footer">
-            <button class="text-button" id="export-button">↗ Exportar partida</button
-            ><button class="text-button" id="import-button">↙ Importar</button
-            ><button class="text-button danger" id="reset-button">Reiniciar progreso</button>
+            <button class="text-button" id="export-button">{{exportSave}}</button
+            ><button class="text-button" id="import-button">{{importSave}}</button
+            ><button class="text-button danger" id="reset-button">{{reset}}</button>
           </div>
         </div>
       </section>
@@ -162,21 +162,21 @@
         aria-labelledby="settings-title"
       >
         <div class="settings-panel">
-          <button class="close-button" id="settings-close" aria-label="Cerrar">×</button
-          ><span class="eyebrow">CONFIGURACIÓN</span>
-          <h2 id="settings-title">A tu manera</h2>
+          <button class="close-button" id="settings-close" aria-label="{{close}}">×</button
+          ><span class="eyebrow">{{configuration}}</span>
+          <h2 id="settings-title">{{preferences}}</h2>
           <label class="setting-row"
-            >Volumen del juego
+            >{{volume}}
             <input id="sound-range" type="range" min="0" max="1" step="0.05" value="0.35" /></label
           ><label class="setting-row"
-            >Temblor de pantalla <input type="checkbox" id="shake-toggle" checked
+            >{{shake}} <input type="checkbox" id="shake-toggle" checked
           /></label>
-          <p>El audio se activa después de tu primer movimiento.</p>
+          <p>{{audioHint}}</p>
         </div>
       </section>
       <div class="toast" id="toast" role="status"></div>
       <input type="file" id="import-file" accept="application/json,.json" hidden />
-      <div class="build-tag">v0.2.1</div>
+      <div class="build-tag" id="app-version"></div>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

@@ -1,6 +1,6 @@
 import { drawCover } from './render/menu-art';
 import { drawWorlds } from './ui/worlds';
-import { formatCredits } from './ui/strings';
+import { appraisalText, gameText } from './ui/strings';
 import { drawTree } from './ui/tree';
 import { isUnlocked } from './game/data/skill-tree';
 import './style.css';
@@ -12,7 +12,7 @@ import { PALETTE } from './render/palette';
 import { deriveStats, maxAffordableLevels, buyMaxCost, upgradeCost } from './game/data/upgrades';
 import { defaultSave, newGameState, persistSave, type Debris, loadSave } from './game/state';
 import { Simulation } from './game/systems/simulation';
-import { coinsFromScrap, rouletteResult } from './game/systems/economy';
+import { coinsFromScrap, appraisalResult } from './game/systems/economy';
 import { Synth } from './audio/synth';
 
 const el = <T extends HTMLElement>(id: string): T => {
@@ -20,6 +20,10 @@ const el = <T extends HTMLElement>(id: string): T => {
   if (!found) throw new Error(`Falta el elemento #${id}`);
   return found as T;
 };
+el('app-version').textContent = 'v' + __APP_VERSION__;
+el('capsule-tab').textContent = appraisalText.tab;
+el('appraisal-title').textContent = appraisalText.title;
+el('skip-appraisal').textContent = appraisalText.skip;
 const canvas = el<HTMLCanvasElement>('game');
 const ctx = canvas.getContext('2d', { alpha: false })!;
 const sound = new Synth();
@@ -37,7 +41,8 @@ let logicalWidth = window.innerWidth;
 let logicalHeight = window.innerHeight;
 let accumulator = 0;
 let previous = performance.now();
-let rouletteBusy = false;
+let appraisalBusy = false;
+let skipAppraisal = false;
 let toastTimer = 0;
 let audioStarted = false;
 
@@ -403,6 +408,20 @@ function renderBase(): void {
   const progress = state.save.mapProgress[state.save.selectedMap] ?? 0;
   el('coins').textContent = big.format(state.save.coins);
   el('map-name').textContent = map.name;
+  const lunarDay = state.save.rounds + 1;
+  el('station-day').textContent =
+    appraisalText.phase(lunarDay) + ' · ' + appraisalText.day(lunarDay);
+  el('appraisal-day').textContent = appraisalText.day(
+    state.lastBanked > 0 ? state.save.rounds : lunarDay,
+  );
+  el('appraisal-estimate').textContent =
+    state.lastBanked && !state.settlementDone
+      ? appraisalText.estimate(state.lastBanked * deriveStats(state.save).scrapValue)
+      : '';
+  el('market-label').textContent =
+    state.lastBanked > 0 && state.settlementDone
+      ? appraisalText.market(state.appraisalRate)!
+      : appraisalText.awaiting;
   el('base-scrap').textContent = big.format(state.lastBanked);
   el('base-coins').textContent = big.format(state.save.coins);
   el('sector-control').textContent = map.name;
@@ -411,7 +430,7 @@ function renderBase(): void {
   el<HTMLElement>('progress-fill').style.width =
     `${clamp(progress / map.bossThreshold, 0, 1) * 100}%`;
   el('multiplier').textContent =
-    `×${new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 }).format(state.roulette)}`;
+    state.lastBanked && state.settlementDone ? appraisalText.rate(state.appraisalRate) : '—';
   drawTree(upgradeGrid, state.save, (id, max) => (max ? buyMaximum(id) : buyUpgrade(id)));
   const bossReady = progress >= map.bossThreshold;
   drawWorlds(el('world-list'), state.save, (index) => {
@@ -420,20 +439,17 @@ function renderBase(): void {
     persist();
     renderBase();
   });
-  const spin = el<HTMLButtonElement>('spin-button');
-  spin.disabled = rouletteBusy || state.lastBanked <= 0 || state.settlementDone;
-  if (state.settlementDone && state.lastBanked > 0) spin.textContent = 'Resultado guardado';
-  else if (!rouletteBusy) spin.textContent = 'Girar gachapón';
+  const spin = el<HTMLButtonElement>('appraise-button');
+  spin.disabled = appraisalBusy || state.lastBanked <= 0 || state.settlementDone;
+  if (state.settlementDone && state.lastBanked > 0) spin.textContent = appraisalText.recorded;
+  else if (!appraisalBusy) spin.textContent = appraisalText.appraise;
   const start = el<HTMLButtonElement>('start-button');
-  start.disabled = rouletteBusy || (state.lastBanked > 0 && !state.settlementDone);
-  start.innerHTML = bossReady
-    ? 'Preparar ronda de boss <span>↗</span>'
-    : 'Preparar expedición <span>↗</span>';
+  start.disabled = appraisalBusy || (state.lastBanked > 0 && !state.settlementDone);
+  start.innerHTML = (bossReady ? gameText.eclipse : gameText.launch) + ' <span>↗</span>';
+  if (state.save.rounds === 0) el('sunset').textContent = '';
   if (state.lastBanked === 0)
     el('earned-line').textContent =
-      progress >= map.bossThreshold
-        ? `Señal del boss fijada: ${map.boss}.`
-        : 'Una ruta larga empieza con una primera pieza.';
+      progress >= map.bossThreshold ? gameText.bossSignal(map.boss) : appraisalText.intro;
 }
 
 function buyUpgrade(id: UpgradeId): void {
@@ -442,7 +458,7 @@ function buyUpgrade(id: UpgradeId): void {
   const cost = upgradeCost(id, level);
   if (level >= definition.max || !isUnlocked(id, state.save.upgrades)) return;
   if (state.save.coins < cost) {
-    showToast('Aún faltan créditos orbitales para esa mejora.');
+    showToast(gameText.missingCredits);
     return;
   }
   state.save.coins -= cost;
@@ -456,7 +472,7 @@ function buyMaximum(id: UpgradeId): void {
   const level = state.save.upgrades[id];
   const count = maxAffordableLevels(id, level, state.save.coins);
   if (!count) {
-    showToast('No hay créditos orbitales suficientes para comprar otra mejora.');
+    showToast(gameText.cannotBuyMore);
     return;
   }
   const spent = buyMaxCost(id, level, count);
@@ -465,54 +481,53 @@ function buyMaximum(id: UpgradeId): void {
   sound.buy();
   persist();
   renderBase();
-  showToast(`Mejora comprada ${count} ${count === 1 ? 'vez' : 'veces'}.`);
+  showToast(gameText.purchased(count));
 }
 
-function spinRoulette(): void {
-  if (rouletteBusy || state.lastBanked <= 0 || state.settlementDone) return;
-  rouletteBusy = true;
-  const result = rouletteResult(state.save.upgrades.roulette);
-  const button = el<HTMLButtonElement>('spin-button');
+function appraiseCargo(): void {
+  if (appraisalBusy || state.lastBanked <= 0 || state.settlementDone) return;
+  appraisalBusy = true;
+  skipAppraisal = false;
+  el('skip-appraisal').hidden = false;
+  const result = appraisalResult(state.save.upgrades.roulette);
+  const button = el<HTMLButtonElement>('appraise-button');
   button.disabled = true;
-  button.textContent = 'Girando…';
+  button.textContent = appraisalText.busy;
   const started = performance.now();
-  const duration = reducedMotion ? 0 : CONFIG.rouletteDuration * 1000;
+  const duration = reducedMotion ? 0 : CONFIG.appraisalDuration * 1000;
   const animate = (now: number) => {
-    const t = clamp((now - started) / Math.max(1, duration), 0, 1);
-    const eased = 1 - (1 - t) ** 4;
+    const t = skipAppraisal ? 1 : clamp((now - started) / Math.max(1, duration), 0, 1);
     const transient =
-      CONFIG.rouletteSlots[Math.floor(now / (60 + t * 120)) % CONFIG.rouletteSlots.length]
+      CONFIG.appraisalRates[Math.floor(now / (60 + t * 120)) % CONFIG.appraisalRates.length]
         ?.multiplier ?? 1;
     el('multiplier').textContent =
       `×${new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 }).format(t >= 1 ? result : transient)}`;
     if (t < 1) requestAnimationFrame(animate);
     else {
-      state.roulette = result;
+      state.appraisalRate = result;
       const reward = coinsFromScrap(state.lastBanked, deriveStats(state.save).scrapValue, result);
       state.save.coins += reward;
       state.settlementDone = true;
       sound.tone(460 + result * 35, 0.32, 'triangle', 920);
       persist();
-      el('earned-line').textContent =
-        `${big.format(state.lastBanked)} de chatarra × ${new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 }).format(result)} = +${formatCredits(reward)}`;
-      rouletteBusy = false;
-      button.textContent = 'Volver a girar';
-      button.disabled = false;
+      el('earned-line').textContent = appraisalText.receipt(state.lastBanked, result, reward);
+      appraisalBusy = false;
+      el('skip-appraisal').hidden = true;
       renderBase();
     }
-    void eased;
   };
   requestAnimationFrame(animate);
 }
 
 function startRound(): void {
-  if (rouletteBusy || (state.lastBanked > 0 && !state.settlementDone)) {
-    showToast('Resuelve el gachapón antes de salir.');
+  if (appraisalBusy || (state.lastBanked > 0 && !state.settlementDone)) {
+    showToast(appraisalText.pending);
     return;
   }
   hideBase();
-  state.roulette = rouletteResult(state.save.upgrades.roulette);
+  el('sunset').textContent = '';
   sim.start(state);
+  el('round-day').textContent = appraisalText.day(state.save.rounds + 1, state.bossPending);
   persist();
   updateHud();
 }
@@ -530,18 +545,18 @@ function renderFrame(now: number): void {
     if (isBaseMode()) {
       state.lastBanked = state.scrap;
       state.settlementDone = false;
-      state.roulette = rouletteResult(state.save.upgrades.roulette);
+      state.appraisalRate = 1;
       persist();
       selectTab(state.scrap > 0 ? 'capsule' : 'tree');
-      el('earned-line').textContent =
-        state.scrap > 0 ? 'Gira para convertir tu carga en créditos orbitales.' : '';
+      el('earned-line').textContent = appraisalText.intro;
       showBase();
+      el('sunset').textContent = appraisalText.sunset(state.save.rounds);
       if (
         state.lastBanked <= 0 &&
         (state.save.mapProgress[state.save.selectedMap] ?? 0) >=
           CONFIG.maps[state.save.selectedMap]!.bossThreshold
       )
-        showToast('La señal del boss está fijada. Prepárate para la siguiente ronda.');
+        showToast(gameText.readyForEclipse);
     }
   }
   renderWorld(now);
@@ -593,7 +608,10 @@ document.addEventListener('visibilitychange', () => {
   previous = performance.now();
 });
 el('start-button').addEventListener('click', startRound);
-el('spin-button').addEventListener('click', spinRoulette);
+el('skip-appraisal').onclick = () => {
+  skipAppraisal = true;
+};
+el('appraise-button').addEventListener('click', appraiseCargo);
 const menu = el('main-menu');
 function openMenu() {
   menu.hidden = false;
@@ -630,12 +648,12 @@ el('menu-play').onclick = () => {
   document.body.classList.remove('in-menu');
   selectTab(state.lastBanked > 0 && !state.settlementDone ? 'capsule' : 'tree');
   showBase();
-  el(state.lastBanked > 0 && !state.settlementDone ? 'spin-button' : 'start-button').focus();
+  el(state.lastBanked > 0 && !state.settlementDone ? 'appraise-button' : 'start-button').focus();
 };
 el('return-menu').onclick = openMenu;
 el('menu-exit').onclick = () => {
   window.close();
-  el('exit-hint').textContent = 'Puedes cerrar esta pestaña con Ctrl+W o ⌘W.';
+  el('exit-hint').textContent = gameText.closeTab;
 };
 let settingsOpener: HTMLElement;
 function openSettings(event: Event) {
@@ -663,7 +681,7 @@ el('sound-toggle').addEventListener('click', () => {
   state.save.muted = sound.muted;
   persist();
   el('sound-toggle').classList.toggle('muted', sound.muted);
-  showToast(sound.muted ? 'Sonido desactivado.' : 'Sonido activado.');
+  showToast(sound.muted ? gameText.muted : gameText.unmuted);
 });
 el<HTMLInputElement>('sound-range').value = String(state.save.sound);
 el<HTMLInputElement>('sound-range').addEventListener('input', (event) => {
@@ -677,14 +695,14 @@ el<HTMLInputElement>('shake-toggle').addEventListener('change', (event) => {
   persist();
 });
 el('reset-button').addEventListener('click', () => {
-  if (!window.confirm('¿Reiniciar créditos orbitales, mejoras y sectores desbloqueados?')) return;
+  if (!window.confirm(gameText.confirmReset)) return;
   Object.assign(state, newGameState(defaultSave()));
   sound.muted = false;
   sound.volume = state.save.sound;
   state.settlementDone = true;
   persist();
   renderBase();
-  showToast('Progreso reiniciado.');
+  showToast(gameText.reset);
 });
 el('export-button').addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(state.save, null, 2)], { type: 'application/json' });
@@ -694,7 +712,7 @@ el('export-button').addEventListener('click', () => {
   anchor.download = 'orbital-scrap-save.json';
   anchor.click();
   URL.revokeObjectURL(url);
-  showToast('Guardado exportado.');
+  showToast(gameText.exported);
 });
 el('import-button').addEventListener('click', () => el<HTMLInputElement>('import-file').click());
 el<HTMLInputElement>('import-file').addEventListener('change', async (event) => {
@@ -711,9 +729,9 @@ el<HTMLInputElement>('import-file').addEventListener('change', async (event) => 
     } as typeof state.save;
     persist();
     renderBase();
-    showToast('Partida importada.');
+    showToast(gameText.imported);
   } catch {
-    showToast('El archivo no tiene un guardado válido de Orbital Scrap.');
+    showToast(gameText.invalidSave);
   }
   (event.target as HTMLInputElement).value = '';
 });

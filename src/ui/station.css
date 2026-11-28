@@ -5,8 +5,7 @@
   display: none !important;
 }
 body.in-menu .topbar,
-body.in-menu .side-rail,
-body.in-menu .build-tag {
+body.in-menu .side-rail {
   visibility: hidden;
 }
 .launch-menu {
@@ -42,7 +41,6 @@ body.in-menu .build-tag {
   padding: 24px 0;
   width: 50%;
 }
-.menu-edition,
 .skill-detail small,
 .station-status {
   font:

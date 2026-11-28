@@ -355,10 +355,11 @@ select {
   opacity: 0.7;
 }
 .build-tag {
-  z-index: 2;
+  z-index: 20;
+  pointer-events: none;
   position: absolute;
-  left: 24px;
-  bottom: 20px;
+  right: 20px;
+  bottom: 12px;
   color: #9ca8ce;
   font:
     10px Consolas,
@@ -483,7 +484,7 @@ select {
   background: rgba(10, 17, 42, 0.42);
 }
 .settlement > div:first-child,
-.roulette-result {
+.appraisal-result {
   display: grid;
   gap: 6px;
 }
@@ -504,7 +505,7 @@ select {
   text-align: center;
   letter-spacing: 0.1em;
 }
-.roulette-result b {
+.appraisal-result b {
   color: var(--gold);
   font-size: 22px;
 }
@@ -857,7 +858,7 @@ select:focus-visible {
     transform-origin: right center;
   }
   .build-tag {
-    left: 11px;
+    right: 11px;
     bottom: 10px;
     font-size: 8px;
   }
@@ -901,7 +902,7 @@ select:focus-visible {
   .settlement b small {
     font-size: 9px;
   }
-  .roulette-result b {
+  .appraisal-result b {
     font-size: 17px;
   }
   .skip-button {
