@@ -21,3 +21,7 @@ ESLint y build de producción pasan. Vitest pasa 11 casos en 5 archivos. Los dos
 Vite arrancó. Un permiso guardado del navegador bloqueó el acceso a la vista previa. Quedan sin verificar el seguimiento del puntero en pantalla, la legibilidad del gancho y el cobro desde la UI. Para cerrar H0, iniciar una expedición, recoger al menos un fragmento, girar el gachapón en la base y empezar otra ronda. Registrar navegador, chatarra, monedas antes y después y cualquier fallo visible.
 
 La revisión de economía y recuperación de carga está abierta en [chat.md](../chat.md). La siguiente intervención técnica prevista es H1, después de cerrar esta prueba.
+
+## Entrega 0.2.1
+
+El menú principal, la cabecera de expedición, las pestañas y el árbol con requisitos corresponden a las tres correcciones de interfaz solicitadas. Pasan el build, ESLint y 14 pruebas. Se verificaron las referencias entre controles y paneles y el contenido del ZIP. La revisión visual interactiva sigue pendiente por el permiso del navegador local.

@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.2.1
+
+- Menú inicial con Jugar, Opciones, GitHub y Salir.
+- Botón de expedición en la cabecera de la base y pestaña de gachapón para cobrar la carga.
+- Diez habilidades conectadas en tres ramas. La primera compra de cada predecesora abre el siguiente nodo. Las partidas anteriores conservan sus niveles.
+- Juego descargable en HTML y ZIP dentro de `release/`.
+
 ## En desarrollo · preparación de la v0.2
 
 - Se auditó la v0.1, se aplicó Prettier y se añadieron pruebas para el regreso a la base y el reintento de jefe. El estado de la prueba jugada está en [STATUS.md](docs/STATUS.md).

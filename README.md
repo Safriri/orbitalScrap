@@ -4,7 +4,11 @@
 
 Videojuego incremental espacial para escritorio. Pilota con el ratón, deja que el gancho automático desmonte satélites y lleva cada pieza a la base para mejorar la nave.
 
-## Jugar en local
+## Jugar a la versión 0.2.1
+
+Abre [release/index.html](release/index.html) en tu navegador después de descargar el proyecto, o extrae [el ZIP](release/orbital-scrap-itch.zip) y abre el HTML. En el menú elige **Jugar** y pulsa **Preparar expedición** en la cabecera de la base. Al volver con carga, el gachapón se abre para cobrarla. En la pestaña del árbol, selecciona un nodo para ver su requisito y su precio.
+
+## Desarrollo en local
 
 ```bash
 npm install
@@ -17,7 +21,7 @@ Mueve el ratón dentro de la ventana para guiar la nave. No se necesitan clics d
 
 - Ratón: pilotar la nave durante una ronda.
 - Botones de la base: girar el gachapón, comprar mejoras y cambiar de sector.
-- Mayús + clic en una mejora: comprar todos los niveles asequibles.
+- Mayús + clic en Comprar: comprar todos los niveles asequibles.
 - Opciones: controlar el sonido procedural y el temblor.
 - La base permite exportar e importar una partida en JSON.
 
