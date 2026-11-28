@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { Synth } from '../../audio/synth';
+import { CONFIG } from '../config';
+import { defaultSave, newGameState } from '../state';
+import { Simulation } from './simulation';
+
+function expedition() {
+  const sound = new Synth();
+  sound.muted = true;
+  const sim = new Simulation(sound);
+  sim.setRandom(() => 0.5);
+  const state = newGameState(defaultSave());
+  sim.start(state);
+  return { state, sim };
+}
+
+describe('ciclo de expedición de la v0.1', () => {
+  it('recoge un fragmento, acredita el sector una vez y regresa a la base', () => {
+    const { sim, state } = expedition();
+    state.ship.x = state.ship.xTarget = 500;
+    state.ship.y = state.ship.yTarget = 350;
+    state.debris.push({
+      id: state.nextId++,
+      kind: 'fragment',
+      x: 500,
+      y: 350,
+      vx: 0,
+      vy: 0,
+      hp: 1,
+      maxHp: 1,
+      value: 1,
+      rotation: 0,
+      spin: 0,
+      hitFlash: 0,
+      damaged: false,
+      collecting: false,
+    });
+    for (let i = 0; i <= CONFIG.roundSeconds / CONFIG.fixedStep + 1; i++) {
+      sim.tick(state, CONFIG.fixedStep);
+    }
+    expect(state.mode).toBe('base');
+    expect(state.scrap).toBe(1);
+    expect(state.save.mapProgress[0]).toBe(1);
+    expect(state.save.coins).toBe(0);
+    expect(state.save.rounds).toBe(1);
+  });
+
+  it('permite reintentar el jefe tras agotar el tiempo', () => {
+    const { state, sim } = expedition();
+    const threshold = CONFIG.maps[0].bossThreshold;
+    state.save.mapProgress[0] = threshold;
+    sim.start(state);
+    expect(state.roundDuration).toBe(CONFIG.roundSeconds * CONFIG.bossTimeMultiplier);
+    state.time = CONFIG.fixedStep;
+    sim.tick(state, CONFIG.fixedStep);
+    expect(state.mode).toBe('base');
+    expect(state.save.mapProgress[0]).toBe(threshold);
+    sim.start(state);
+    expect(state.debris.some((item) => item.boss && item.hp === item.maxHp)).toBe(true);
+  });
+});
