@@ -56,6 +56,6 @@ Consulta [docs/DECISIONS.md](docs/DECISIONS.md) para las decisiones de implement
 
 El estado de aceptación de la v0.3.7 y las verificaciones visuales pendientes se registran en [STATUS.md](docs/STATUS.md).
 
-## Versión 0.4.0
+## Versión 0.4.1
 
-La base ahora incluye una pantalla de preparación con consumibles temporales. El mundo 3, Cinturón de Escarcha, incorpora chatarra quebradiza, cometas, ráfagas e inercia configurable. Cada jefe cambia de patrón por fase y puede invocar piezas; el pulso interrumpe la embestida.
+La campaña completa ahora se puede terminar con el jefe del Cinturón de Escarcha ajustado según cuatro simulaciones integrales. La duración media de la muestra es de 1 h 41 min 59 s; detalles y límites de la medición en [docs/BALANCE.md](docs/BALANCE.md).

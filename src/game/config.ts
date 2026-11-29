@@ -130,10 +130,10 @@ export const CONFIG = {
       hp: 3.4,
       value: 2.8,
       damageMultiplier: 1.4,
-      bossRunThreshold: 120,
+      bossRunThreshold: 15,
       palette: 'frost',
       boss: 'Coloso de Escarcha',
-      bossHp: 1100,
+      bossHp: 200,
       friction: 0.9965,
       spawnMix: [
         { kind: 'ice_fragment', weight: 34 },

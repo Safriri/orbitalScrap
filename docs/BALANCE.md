@@ -1,5 +1,20 @@
 # Balance de Tasación lunar
 
+## v0.4.1 · Campaña completa
+
+La simulación recorre los tres mundos a 60 pasos por segundo, tasando cada carga y comprando las mejoras disponibles más baratas dentro de dos órdenes de prioridad. Se probaron las semillas 7 y 42 con cada orden, a 1280 × 720. El piloto bot persigue piezas de valor en los mundos helados y al jefe cuando aparece. El reloj cuenta el tiempo de expedición activo; no incluye menús, decisiones humanas ni pausas.
+
+| Orden   | Semilla | Cementerio | Campo de naufragios | Victoria final | Campaña |
+| ------- | ------: | ---------: | ------------------: | -------------: | ------: |
+| Combate |       7 |      22:04 |               73:52 |         106:58 | 1:46:58 |
+| Combate |      42 |      22:45 |               81:50 |         122:11 | 2:02:11 |
+| Eclipse |       7 |      25:27 |               71:56 |          81:27 | 1:21:27 |
+| Eclipse |      42 |      19:27 |               90:32 |          97:23 | 1:37:23 |
+
+El promedio de estas cuatro partidas completas es **1 h 41 min 59 s**; el rango observado es 1 h 21 min 27 s–2 h 2 min 11 s. Es una muestra de balance automatizada, no telemetría de personas: sirve como referencia para iterar, no como tiempo garantizado para cada jugador. La diferencia de hasta 41 minutos entre órdenes confirma que la prioridad de compra afecta mucho al ritmo.
+
+La prueba encontró que el jefe helado no aparecía con el umbral de 120: en una campaña de control la carga por expedición llegó a 30,8 unidades y se reiniciaba al volver a base. El umbral se reduce a 15 y la vida base del jefe de 1100 a 200. Con el multiplicador de vida ×3,4, su vida efectiva queda en 680; los cuatro recorridos vencen al jefe final. La simulación integral está en `src/game/systems/campaign-sim.test.ts`.
+
 ## Pulso, cadenas y reliquias · v0.3.5
 
 Los cambios de combate y recompensas se configuran en `src/game/config.ts` y `src/game/data/relics.ts`. El pulso usa cargas recargables, radio limitado por el tamaño de la ventana y niveles para daño, radio, recarga y atracción. La cadena de rayos aplica caída de daño por salto; la tormenta añade saltos y reduce la recarga. El oro otorga diez veces el valor base y puede ofrecer una reliquia.

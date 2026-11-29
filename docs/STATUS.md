@@ -1,5 +1,13 @@
 # Auditoría H0 de Orbital Scrap
 
+## v0.4.1 · Balance de campaña — automatizado, pendiente de jugar manualmente
+
+La fase incisiva halló que el jefe del Cinturón de Escarcha no era alcanzable con el umbral de 120: la carga máxima observada fue 30,8 unidades y se perdía al terminar la expedición. Se ajustó el umbral a 15 y la vida base de 1100 a 200 (680 efectivos con el multiplicador ×3,4). Se añadió `campaign-sim.test.ts`, que ejecuta cuatro campañas completas con dos semillas y dos prioridades de compra; todas vencen a los tres jefes.
+
+Promedio simulado: 1 h 41 min 59 s; rango: 1 h 21 min 27 s–2 h 2 min 11 s. El reloj suma expediciones activas a 60 pasos por segundo y excluye menús, pausas y tiempo de decisión humana. No equivale a una medición de jugadores. La variación de 41 minutos entre órdenes de compra indica que aún conviene observar telemetría real antes de nuevos cambios de balance.
+
+`npm run release` pasó: ESLint, **135 pruebas en 22 archivos**, TypeScript/Vite, empaquetado Node y smoke de dos expediciones sin errores. En el navegador local verifiqué menú → partida → preparación → expedición → atardecer → tasación y saldo, además del selector con nombres de mundos bloqueados ocultos. El jefe final se venció en los cuatro recorridos simulados. La revisión manual de su combate todavía queda pendiente.
+
 ## H1.9 · Zoom persistente del árbol (v0.3.9) — verificado
 
 El autoencuadre deja de ejecutarse al revelarse nodos por una compra; solo encuadra en el primer render. Zoom con rueda y botones se conserva al redibujar. `tree-layout.test.ts` valida el ajuste inicial y que compras posteriores no reajusten la vista. `npm run release` pasó ESLint, **130 pruebas en 20 archivos**, build, smoke y empaquetado Node. En Chrome, con una partida limpia, reuní créditos, ajusté el zoom, compré Cable reforzado y comprobé que el nodo conservó el mismo tamaño y posición mientras aparecían cuatro mejoras nuevas. El ZIP contiene el HTML autocontenido v0.3.9.
