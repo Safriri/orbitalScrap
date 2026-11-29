@@ -291,6 +291,7 @@ Mantén `docs/CONTENT.md` con el catálogo y estas recetas.
 - **Smoke:** `npm run smoke` compila y ejecuta `scripts/smoke.mjs` contra `dist/` en jsdom; recorre dos expediciones y una tasación.
 - **Errores globales:** registra `error` y `unhandledrejection`, avisa una sola vez con acceso a Guardar partida. Un error de fotograma no debe detener `requestAnimationFrame`.
 - **Release:** `npm run release` ejecuta lint, tests, smoke y build antes de empaquetar. Debe usar Node, no Python.
+- **Publicación en GitHub:** al actualizar la versión del juego, crea o actualiza el Release de GitHub correspondiente a la etiqueta `vX.Y.Z`, márcalo como el más reciente y adjunta `release/orbital-scrap-itch.zip` después de ejecutar `npm run release`. Resume las novedades desde `docs/CHANGELOG.md`.
 - `STATUS.md` distingue las pruebas automatizadas de la verificación en navegador real. Si la revisión visual no se hizo, el hito queda pendiente de verificación visual.
 - Un bug corregido añade el test que lo habría detectado. Sin tiempos reales en tests: `dt` simulado y RNG sembrado.
 
