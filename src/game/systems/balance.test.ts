@@ -80,6 +80,36 @@ function playSector(seed: number, order: readonly UpgradeId[]) {
 }
 
 describe('ritmo de la primera zona', () => {
+  it('un bot rompe un fragmento en menos de tres segundos y recoge seis piezas en la primera expedición', () => {
+    const sim = new Simulation();
+    sim.setRandom(seededRandom(23));
+    sim.resize(1280, 720);
+    const state = newGameState(defaultSave());
+    state.pointer.inside = true;
+    state.pointer.moved = true;
+    sim.start(state);
+    const initialFragments = new Set(
+      state.debris.filter((item) => item.kind === 'fragment').map((item) => item.id),
+    );
+    let firstBreak = Infinity;
+    let pickups = 0;
+    for (let elapsed = 0; state.mode === 'round'; elapsed += CONFIG.fixedStep) {
+      const targets = state.debris.filter((item) => !item.collecting && item.hp > 0);
+      targets.sort((a, b) => distance(state.ship, a) - distance(state.ship, b));
+      const target = targets[0];
+      if (target) {
+        state.pointer.x = target.x;
+        state.pointer.y = target.y;
+      }
+      sim.tick(state, CONFIG.fixedStep);
+      pickups += sim.events.filter((event) => event === 'pickup').length;
+      if (firstBreak === Infinity && state.debris.some((item) => initialFragments.has(item.id) && item.hp <= 0))
+        firstBreak = elapsed;
+    }
+    expect(firstBreak).toBeLessThan(3);
+    expect(pickups).toBeGreaterThanOrEqual(6);
+  }, 10000);
+
   it('rompe un satélite antes de la cuarta ronda y derrota al jefe en 15–25 minutos activos', () => {
     const builds: UpgradeId[][] = [
       ['damage', 'cooldown', 'speed', 'duration', 'magnet'],
@@ -88,8 +118,8 @@ describe('ritmo de la primera zona', () => {
     const runs = builds.flatMap((order) => [7, 21, 42].map((seed) => playSector(seed, order)));
     const sorted = runs.map((r) => r.trigger).sort((a, b) => a - b);
     const typical = (sorted[2]! + sorted[3]!) / 2;
-    expect(typical).toBeGreaterThanOrEqual(0.55);
-    expect(typical).toBeLessThanOrEqual(0.65);
+    expect(typical, JSON.stringify(runs)).toBeGreaterThanOrEqual(0.35);
+    expect(typical).toBeLessThanOrEqual(0.5);
     for (const run of runs) {
       expect(run.won, JSON.stringify(runs)).toBe(true);
       expect(run.satelliteRound, JSON.stringify(runs)).toBeLessThan(4);

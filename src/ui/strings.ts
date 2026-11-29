@@ -42,6 +42,7 @@ export const appraisalText = {
   busy: 'Tasando…',
   skip: 'Saltar animación',
   pending: 'Tasa la carga antes de salir.',
+  internalError: 'Ha ocurrido un error interno. Guarda tu partida y recarga la página.',
   intro: 'El tasador te dice a cuánto cotiza hoy la basura orbital.',
   awaiting: 'Cotización pendiente',
   day: (day: number, eclipse = false) => `Día lunar ${day}${eclipse ? ' · Eclipse' : ''}`,

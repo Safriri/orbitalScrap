@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## 0.3.3
+
+- Corregido el contrato entre el HTML de la base y los elementos que espera el código; ahora el bucle de dibujo se recupera de errores y muestra un aviso con acceso para guardar.
+- La cabecera integra el estado y el indicador «Sin guardar»; la versión pasa a la esquina inferior izquierda y se reserva la esquina inferior derecha para itch.io.
+- Alcance del gancho ajustado a 150 px de base y +16/+22 px por mejora de alcance.
+- Añadida Desguace profundo, con piezas extra del mismo tipo hijo y tope combinado de cuatro piezas.
+- Añadidos contrato DOM/HTML y smoke con jsdom; `npm run release` ejecuta verificaciones antes de empaquetar.
+
 ## 0.3.2
 
 - La base usa una rejilla adaptada al alto disponible, con estado en chips de una línea y navegación fija.

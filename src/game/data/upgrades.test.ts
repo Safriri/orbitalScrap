@@ -8,7 +8,7 @@ describe('mejoras', () => {
     (typeof CONFIG.upgrades)[number]['id'],
     Partial<ReturnType<typeof deriveStats>>
   > = {
-    range_2: { range: 284, hookTravelTime: 0.1056 },
+    range_2: { range: 172, hookTravelTime: 0.1056 },
     cooldown_2: { cooldown: 1.94 },
     tension: { tension: 0.12 },
     crit_power: { criticalMultiplier: 2.15 },
@@ -38,7 +38,8 @@ describe('mejoras', () => {
     damage: { damage: 5.52 },
     cooldown: { cooldown: 1.86 },
     area: { impactRadius: 66.12, splashRatio: 0.525 },
-    range: { range: 278 },
+    range: { range: 166 },
+    deep_salvage: { extraPieces: 0.1 },
     crit: { criticalChance: 0.085, criticalMultiplier: 2.12 },
     magnet: { magnetRadius: 100 },
     speed: { shipSpeed: 274 },

@@ -33,10 +33,10 @@ describe('árbol v2', () => {
       skillState('echo', upgrades, { requires: ['range'], requiresAny: ['speed', 'magnet'] }),
     ).toBe('available');
   });
-  it('conecta 62 ids únicos a la raíz sin ciclos y distribuye los nodos sin solapamientos', () => {
+  it('conecta 63 ids únicos a la raíz sin ciclos y distribuye los nodos sin solapamientos', () => {
     const ids = new Set(skills.map((n) => n.id));
-    expect(ids.size).toBe(62);
-    expect(skills).toHaveLength(62);
+    expect(ids.size).toBe(63);
+    expect(skills).toHaveLength(63);
     function visit(id: UpgradeId, path: UpgradeId[]) {
       expect(path).not.toContain(id);
       const parents = requirements[id].requires;
@@ -53,5 +53,13 @@ describe('árbol v2', () => {
       for (const [b, q] of layout)
         if (a !== b)
           expect(Math.abs(p.x - q.x) >= 90 || Math.abs(p.y - q.y) >= 58, a + ' / ' + b).toBe(true);
+  });
+  it('revela Desguace profundo al comprar Imán de rescate', () => {
+    const { upgrades } = defaultSave();
+    upgrades.damage = 1;
+    expect(isRevealed('deep_salvage', upgrades)).toBe(false);
+    upgrades.magnet = 1;
+    expect(isRevealed('deep_salvage', upgrades)).toBe(true);
+    expect(isUnlocked('deep_salvage', upgrades)).toBe(true);
   });
 });

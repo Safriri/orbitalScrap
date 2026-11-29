@@ -1,5 +1,13 @@
 # Decisiones de implementación
 
+## H1.3 · Estabilidad y ajustes (v0.3.3)
+
+- El alcance base pasa a 150 px; Línea larga suma 16 px por nivel y Cable telescópico 22 px. El tope teórico queda en 800 px. El imán de recogida conserva su radio. Se adelantó `deep_salvage` justo después de Imán de rescate: coste 60, crecimiento 1,42, máximo 15 y expectativa de 0,1 piezas hijas adicionales por nivel. La tirada fraccionaria usa el RNG de la simulación y todas las fuentes adicionales comparten tope 4.
+- La densidad de aparición por megapíxel se ajustó a 18 y la ráfaga inicial a 1,0 para que un piloto automatizado alcance al menos seis recogidas en la primera expedición con el alcance acortado. El primer nivel de Cable reforzado cuesta 3; la simulación de seis recorridos valida tiempos de jefe entre 1131 y 1304 segundos.
+- La versión se muestra abajo a la izquierda y el área inferior derecha queda reservada para la interfaz de itch.io. El indicador de cambios pendientes vive junto al día lunar en la base.
+- Se instala `jsdom` 29.1.1 solo como dependencia de desarrollo para simular el DOM de `dist/` y comprobar regresiones de la interfaz y la continuidad de dos expediciones. El paquete tiene unos 7,0 MB desempaquetados, sin entrar en el build del juego. Alternativa sin dependencia: abrir y jugar manualmente en navegador, pero eso no permite ejecutar el smoke de forma repetible. El autor autorizó la instalación el 29-11-2026.
+- La comprobación visual en un navegador real sigue siendo una puerta separada del smoke automatizado; un smoke en jsdom no certifica maquetación visual.
+
 ## H1.2 · Base compacta (v0.3.2)
 
 - La base reserva el espacio superior que ocupa la barra del juego y usa una rejilla CSS con filas fijas para cabecera, pestañas y pie. El contenido central toma el espacio restante; la estructura no se desplaza.

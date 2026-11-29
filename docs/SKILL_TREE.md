@@ -1,11 +1,11 @@
-# Árbol de habilidades v2 — especificación (v0.3.1)
+# Árbol de habilidades v2 — especificación (v0.3.3)
 
 **Sustituye** al `docs/SKILL_TREE.md` anterior (43 nodos, 6 ramas, un solo requisito por nodo). Complementa a `AGENTS.md` y a `docs/HOTFIX_0.3.1.md`.
 
 Cambios respecto a la versión anterior, según lo pedido por el autor:
 - **Solo se ve el nodo central al empezar.** Los demás aparecen al comprar sus predecesores.
 - **Requisitos convergentes:** muchos nodos necesitan **dos o más** mejoras (de la misma rama o de ramas distintas) para desbloquearse.
-- **8 ramas** en lugar de 3 (62 nodos).
+- **8 ramas** en lugar de 3 (63 nodos).
 - **Mejoras más variadas:** además de subir números, hay mecánicas nuevas (estela abrasiva, corrosión, eco, pulso imantado, hora dorada, doble gancho, almanaque…).
 - La mejora de **velocidad de la nave** (`speed`) pasa a ser una de las primeras (hijo directo del nodo central) porque ahora la nave **sigue al ratón con retraso** (ver `HOTFIX_0.3.1.md`).
 - El **jefe** aparece **dentro de la expedición**, así que la rama Cazador mejora ese combate (ver `HOTFIX_0.3.1.md`).
@@ -90,11 +90,12 @@ isRevealed(id)  = isOwned(id) || requires.length === 0 || requires.some(owned) |
 | `abrasive_trail` ⛓ | Estela abrasiva | `agility` + `area` | La nave daña (8 % del daño del gancho por segundo) a los objetos a menos de 40 px | 700 | 1,55 | 8 | O1 |
 | `radar` ⛓ | Radar de salvamento | `agility` + `range_2` | Marca con un aura la chatarra rara y especial y resalta el objetivo del gancho | 220 | 1,40 | 8 | O2 |
 
-### Rama 4 — Recolección (9)
+### Rama 4 — Recolección (10)
 
 | id | Nombre | Requiere | Efecto por nivel | Coste | Crec. | Máx | Ola |
 |---|---|---|---|---:|---:|---:|---|
 | `magnet` | Imán de rescate | `damage` | +15 px de radio del imán | 20 | 1,35 | 20 | existente |
+| `deep_salvage` | Desguace profundo | `magnet` | +10 % de piezas extra del mismo tipo hijo al romper trozos o satélites | 60 | 1,42 | 15 | O1 |
 | `magnet_2` | Campo gravitatorio | `magnet` | +10 % de velocidad de atracción de las piezas | 140 | 1,38 | 15 | O1 |
 | `compactor` | Compactador | `magnet_2` | +8 % de valor de los fragmentos recogidos | 210 | 1,42 | 15 | O1 |
 | `net` | Red de captura | `magnet_2` | Las piezas de objetos rotos se atraen solas desde +30 px | 260 | 1,42 | 10 | O1 |
@@ -158,8 +159,8 @@ Mejoran el combate contra el jefe, que ahora aparece **dentro de la expedición*
 
 ## 3. Resumen
 
-- **62 nodos** en 8 ramas: 9 + 9 + 7 + 9 + 10 + 6 + 7 + 5.
-- **10 existentes** (ids sin cambios), **37 de Ola 1** (incluyen los 10 existentes) y **25 de Ola 2**.
+- **63 nodos** en 8 ramas: 9 + 9 + 7 + 10 + 10 + 6 + 7 + 5.
+- **10 existentes** (ids sin cambios), **38 de Ola 1** (incluyen los 10 existentes) y **25 de Ola 2**.
 - **31 nodos convergentes** (⛓), muchos entre ramas distintas (Impacto + Recolección en `shockwave`, Gancho + Impacto en `chain`, Nave + Impacto en `abrasive_trail`, Recolección + Nave en `golden_hour`, Cazador + Tasación en `boss_bounty`, etc.).
 - Mecánicas nuevas más allá de subir estadísticas: tensión de cable, corrosión, eco, onda expansiva, estela abrasiva, pulso imantado, hora dorada, reciclador, doble gancho, almanaque, mercado negro, sonda y cebo de jefe, drones imantadores.
 - Los **costes de nodos convergentes** son más altos a propósito: dan una decisión real sobre qué camino abrir antes. La simulación de economía debe confirmar que ningún camino es obviamente dominante.
@@ -172,7 +173,7 @@ Mejoran el combate contra el jefe, que ahora aparece **dentro de la expedición*
 ## 4. Interfaz del árbol
 
 1. **Grafo radial con diseño automático:** nada de posiciones escritas a mano. Una función pura `layoutTree(nodes)` (en `src/ui/tree-layout.ts`) asigna a cada rama un sector angular (≈ 45° por rama) y a cada nodo una distancia al centro según su profundidad. El nodo `damage` va en el centro.
-2. **Zoom y desplazamiento:** arrastrar para mover, rueda o botones `+`/`−` para ampliar, botón "Centrar". Con 62 nodos el grafo no cabe fijo en pantalla.
+2. **Zoom y desplazamiento:** arrastrar para mover, rueda o botones `+`/`−` para ampliar, botón "Centrar". Con 63 nodos el grafo no cabe fijo en pantalla.
 3. **Líneas de dependencia:** una línea desde **cada** requisito hacia el nodo. Un nodo convergente muestra un pequeño rombo donde llegan las líneas. Las líneas cumplidas se pintan "vivas"; las pendientes, tenues y **discontinuas** (no depender solo del color, por accesibilidad).
 4. **Aparición progresiva:** los nodos nuevos entran con una animación breve al revelarse (se desactiva con "Reducir movimiento").
 5. **Panel de detalle:** nombre, nivel, efecto actual → siguiente, coste y **lista de requisitos con marca ✓ o ✗** ("Requiere: Resorte de precisión ✓, Cable telescópico ✗"). Mayús + clic compra el máximo asequible.
@@ -184,7 +185,7 @@ Mejoran el combate contra el jefe, que ahora aparece **dentro de la expedición*
 
 ## 5. Implementación por oleadas
 
-- **Ola 1 (37 nodos):** solo tocan estadísticas o comportamientos de la simulación que ya existen o se crean en el hotfix (jefe en expedición, seguimiento de la nave). Se implementan en el hito H5 del `AGENTS.md`.
+- **Ola 1 (38 nodos):** solo tocan estadísticas o comportamientos de la simulación que ya existen o se crean en los hotfixes (jefe en expedición, seguimiento de la nave y Desguace profundo). Se implementan por hitos en `AGENTS.md`.
 - **Ola 2 (25 nodos):** dependen de sistemas que aún no existen (drones, offline, torretas, chatarra blindada/dorada/rara, tasación ampliada, fases de jefe). Cada nodo se añade **junto con su sistema**, en su hito; hasta entonces **no se muestra** en el árbol (un nodo cuyo efecto no existe no se dibuja ni se puede comprar).
 - Cada nodo nuevo añade una **entrada de datos** y, si trae un comportamiento nuevo, **un efecto genérico implementado una sola vez** en la simulación.
 

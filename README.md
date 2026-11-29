@@ -12,6 +12,8 @@ El tasador paga en **créditos orbitales**. Empieza por Cable reforzado. Al comp
 
 La base se adapta al alto de la ventana. El detalle y los botones de compra permanecen visibles; en pantallas estrechas, el detalle pasa a una hoja inferior. En el árbol, pulsa **0** o **Centrar** para ajustar la vista a las habilidades reveladas.
 
+La versión 0.3.3 integra el estado y el aviso de cambios pendientes en la cabecera. El alcance inicial del gancho es 150 px y Desguace profundo puede generar piezas adicionales al romper trozos o satélites.
+
 ## Guardar y cargar
 
 Usa **Guardar partida** en la base o en Opciones. Si el navegador permite elegir un archivo, el juego seguirá escribiendo ahí durante la sesión. En los demás navegadores se descarga un JSON. También puedes copiar o pegar un código de partida, revisar su resumen y deshacer una importación.

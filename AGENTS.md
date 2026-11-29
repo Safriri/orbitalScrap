@@ -8,6 +8,7 @@ Guía de trabajo para agentes de código (Codex y similares). Léela entera **an
 - `docs/ROADMAP.md` no existe todavía: créalo en el hito H1 con los hitos de este documento y una línea final "v0.4+: pulido y 1.0".
 - La base cabe en la ventana: solo el lienzo del árbol se desplaza o amplía. Ningún control esencial queda fuera de la vista.
 - El hito H1.2 · Base compacta (v0.3.2) se especifica en [`docs/UI_BASE_0.3.2.md`](docs/UI_BASE_0.3.2.md).
+- El hotfix H1.3 · Estabilidad y ajustes (v0.3.3) se especifica en [`docs/HOTFIX_0.3.3.md`](docs/HOTFIX_0.3.3.md).
 
 ---
 
@@ -50,7 +51,7 @@ El rediseño de la base H1.2 se rige por [UI_BASE_0.3.2.md](docs/UI_BASE_0.3.2.m
 6. **Desacoplar el audio:** la simulación emite **eventos** (`hit`, `crit`, `break`, `pickup`, `buy`…) en una cola y la capa de audio los consume. `game/` no importa nada de `audio/`.
 7. **`core/rng`** con semilla; prohibido `Math.random()` en `game/` (se tolera solo en efectos puramente visuales de `render/`, por ejemplo la posición de las estrellas).
 8. **Release solo con Node:** sustituir `scripts/package_release.py` por `scripts/package-release.mjs` para que `npm run release` no necesite Python. Mantener la misma salida (`release/index.html` y zip con `index.html` en la raíz) y volver a generar los archivos en el repo.
-9. **Prueba jugada:** si no puedes abrir el navegador local, propón en `DECISIONS.md` añadir un *smoke test* con Playwright (dependencia de desarrollo; **espera aprobación del autor** antes de instalarla) o documenta cómo verificarlo a mano. No cierres hitos sin haber comprobado el juego.
+9. **Prueba jugada:** el contrato HTML-código y `scripts/smoke.mjs` son obligatorios. El smoke usa `jsdom` (solo desarrollo); aprobación registrada para v0.3.3 en `docs/DECISIONS.md`. No cierres hitos sin comprobación manual en navegador real. Si está bloqueada, marca la parte visual pendiente y documenta pasos de reproducción.
 
 ---
 
@@ -187,6 +188,7 @@ Trabaja por hitos, en orden. Cada hito termina con `npm run lint`, `npm test` y 
 | **H1** | Quick wins: 3.1 (marca y versión), 3.2 (tasación y día lunar), 3.3 (chatarra más resistente), corrección 2.1, crear `docs/ROADMAP.md` | No queda la palabra "gachapón" ni "SALVAMENTO ESPACIAL" en la interfaz; versión visible en todas las pantallas y leída de `package.json`; el cálculo de créditos da 23 en el caso del ejemplo; tests actualizados. |
 | **H1.1 · Hotfix 0.3.1** | Guardado en archivo, alcance visible, vuelo suavizado, densidad por pantalla, jefe en expedición, puntero sobre el HUD y árbol v2 | Comprobar jugando las nueve peticiones de H1.1. |
 | **H1.2 · Base compacta (v0.3.2)** | Rediseño de base según `docs/UI_BASE_0.3.2.md` | Sin scroll de página ni panel en 1280 × 720 y 1024 × 600; compra visible; estado en una línea. |
+| **H1.3 · Estabilidad y ajustes (v0.3.3)** | Contrato DOM/HTML, smoke test, bucle y errores robustos, correcciones de la base, alcance del gancho y Desguace profundo | Menú → base → expedición → tasación → segunda expedición sin errores en navegador real; alcance nuevo; nodo temprano y piezas adicionales correctas. |
 | **H2** | Fundaciones: 2.2 a 2.9 (persistencia de tasación, sanitizer, rng, audio por eventos, objetivo al cursor, saltar animación, release con Node); datos fuera de `CONFIG`; fragmentación y *spawn* por datos; separar `main.ts`; guardado v2 con migración y copia de seguridad; validación de tablas | Una partida v1 migra sin perder nada; recargar en cualquier punto de la tasación no permite cobrar dos veces ni perder la carga; añadir un tipo de chatarra nuevo = solo datos (demuéstralo). |
 | **H3** | 3.5 y 3.7: opciones ampliadas, mezclador, modo daltónico y accesibilidad | Tres volúmenes independientes; los cuatro modos de color funcionan; el juego es comprensible sin color. |
 | **H4** | 3.6: música lo-fi con tres ambientes | Se oye música distinta en base, expedición y jefe con *crossfade*; los deslizadores la controlan; sin fugas ni cortes. |
@@ -262,13 +264,19 @@ Mantén `docs/CONTENT.md` con el catálogo y estas recetas.
 - Prettier y ESLint mandan. Sin `any`, sin `@ts-ignore` sin motivo, sin `console.log` de depuración en commits finales.
 - Código en inglés; interfaz y documentación en español. Archivos de ~300 líneas como máximo (divide si pasan). Comenta el porqué.
 - **Tests obligatorios:** daño/crítico/área, fragmentación por datos, costes (incluida compra en bloque), tasación con RNG sembrado y pity, cobro único y recarga en cada punto, stats derivadas y todos los nodos del árbol, fases de jefe, eventos, contratos y logros, offline con tope, prestigio, migraciones, sanitizer de importación, validación de tablas, música (teoría y patrones) y contraste de paletas.
+- **Contrato DOM/código:** `src/ui/dom-contract.test.ts` valida cada id estático buscado en la interfaz y la estructura de la base.
+- **Smoke:** `npm run smoke` compila y ejecuta `scripts/smoke.mjs` contra `dist/` en jsdom; recorre dos expediciones y una tasación.
+- **Errores globales:** registra `error` y `unhandledrejection`, avisa una sola vez con acceso a Guardar partida. Un error de fotograma no debe detener `requestAnimationFrame`.
+- **Release:** `npm run release` ejecuta lint, tests, smoke y build antes de empaquetar. Debe usar Node, no Python.
+- `STATUS.md` distingue las pruebas automatizadas de la verificación en navegador real. Si la revisión visual no se hizo, el hito queda pendiente de verificación visual.
 - Un bug corregido añade el test que lo habría detectado. Sin tiempos reales en tests: `dt` simulado y RNG sembrado.
 
 ## 11. Dependencias, Git y documentación
 
 - Mantén el proyecto ligero. Cualquier dependencia nueva (runtime o de desarrollo, incluida Playwright o una librería de números grandes) se justifica en `DECISIONS.md` y **espera aprobación del autor**. Sin imágenes, fuentes ni audios externos.
+- `jsdom` es una dependencia de desarrollo autorizada para el smoke de H1.3; decisión y tamaño aproximado en `docs/DECISIONS.md`.
 - Commits pequeños en imperativo e inglés con prefijo `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`, `perf:`. Los cambios de formato masivos y los refactors grandes van en commits aparte. Una rama por hito si se usan ramas. Sin secretos en el repo.
-- Documentación al día: `README.md`, `STATUS.md`, `DECISIONS.md` (con "Propuestas"), `BALANCE.md`, `CONTENT.md`, `ROADMAP.md`, `ACCESSIBILITY.md`, `ITCH.md`, `CHANGELOG.md` y especificaciones de hito como `UI_BASE_0.3.2.md`. Si una decisión del autor se pierde, quedó en `chat.md`: léelo al empezar cada hito.
+- Documentación al día: `README.md`, `STATUS.md`, `DECISIONS.md` (con "Propuestas"), `BALANCE.md`, `CONTENT.md`, `ROADMAP.md`, `ACCESSIBILITY.md`, `ITCH.md`, `CHANGELOG.md` y especificaciones de hito como `UI_BASE_0.3.2.md` y `HOTFIX_0.3.3.md`. Si una decisión del autor se pierde, quedó en `chat.md`: léelo al empezar cada hito.
 
 ## 12. Cómo comunicarte
 
@@ -288,6 +296,7 @@ Mantén `docs/CONTENT.md` con el catálogo y estas recetas.
 
 - [ ] `npm run lint`, `npm test` y `npm run build` pasan sin errores ni *warnings*.
 - [ ] Comprobado jugando; criterios del hito cumplidos.
+- [ ] Abierto y jugado en un navegador real. Si no fue posible, el hito se marca como *pendiente de verificación visual*.
 - [ ] Tests de la lógica nueva y validación de tablas en verde.
 - [ ] Sin números mágicos, colores sueltos ni `Math.random` en `game/`.
 - [ ] Guardado compatible (migración probada si cambió el esquema).

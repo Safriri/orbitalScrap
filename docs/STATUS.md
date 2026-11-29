@@ -1,5 +1,13 @@
 # Auditoría H0 de Orbital Scrap
 
+## H1.3 · Estabilidad y ajustes (v0.3.3) — pendiente de verificación visual
+
+Corregido el contrato de `credits-chip` entre el HTML y `main.ts`, el bucle de render ahora registra errores, muestra un aviso con opción de guardar y conserva el siguiente fotograma. La base reserva la esquina inferior derecha, muestra la versión abajo a la izquierda y coloca “Sin guardar” en la cabecera. Se redujo el alcance inicial del gancho, se ajustó la densidad para conservar la primera expedición y se incorporó Desguace profundo al árbol.
+
+Verificación automatizada: `npm run release` pasa ESLint, **98 pruebas en 15 archivos**, build y smoke en jsdom. El smoke comprobó que se dibuja el árbol, avanzan dos expediciones, la tasación termina y no se producen errores. El ZIP contiene únicamente `index.html` en la raíz, idéntico a `release/index.html`. El smoke no verifica el diseño visual en un navegador real.
+
+Pendiente: inspección manual a 1280 × 720, 1920 × 1080, 1366 × 768 y 1024 × 600 en Árbol, Tasación y Mundos. El acceso al navegador local mantiene un permiso denegado; por eso H1.3 no se cierra. Pasos: abrir `release/index.html`, iniciar partida, probar las tres pestañas, iniciar y completar una expedición con tasación y entrar en una segunda; comprobar que no hay solapamientos, que la esquina inferior derecha queda libre y que el error ofrece guardar la partida.
+
 ## H1.2 · Base compacta (v0.3.2)
 
 Implementado el rediseño de la base: rejilla que reserva la barra superior, cabecera con tres chips de una línea, pestañas fijas y área central adaptable. El árbol coloca controles flotantes dentro del lienzo, usa `fitView` para centrar y ampliar el contenido, oculta etiquetas a zoom bajo y muestra una ayuda al inicio. El panel de detalle se mantiene visible con requisitos, motivo de bloqueo, Comprar y Comprar máx.; en ventanas estrechas baja a una hoja fija. Tasación y Mundos usan la misma zona central. No se añadieron dependencias.

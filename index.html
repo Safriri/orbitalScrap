@@ -106,11 +106,13 @@
               <h1 id="base-title">{{station}}</h1>
               <small id="sunset" role="status"></small>
             </div>
+            <div class="station-status">
+              <span class="status-chip credits-chip" id="credits-chip">◈ <b id="base-coins">0</b></span>
+              <span class="status-chip day-chip" id="station-day"></span>
+              <small class="dirty-chip" id="dirty-mark" hidden>{{dirty}}</small>
+              <span class="status-chip world-chip" id="sector-control"></span>
+            </div>
             <button class="primary-button" id="start-button">{{launch}}</button>
-          </div>
-          <div class="station-status">
-            <span>{{balance}} <b id="base-coins">0</b> ◈</span><span id="station-day"></span
-            ><span id="sector-control"></span>
           </div>
           <div class="station-tabs" role="tablist" aria-label="{{tabs}}">
             <button role="tab" aria-controls="tree-panel" id="tree-tab" aria-selected="true">
@@ -198,9 +200,13 @@
         </div>
       </section>
       <div class="toast" id="toast" role="status"></div>
+      <aside class="runtime-error" id="runtime-error" role="alert" hidden>
+        <span id="runtime-error-copy"></span>
+        <button class="text-button" id="runtime-error-save" data-file="save">{{exportSave}}</button>
+      </aside>
       <input type="file" id="import-file" accept="application/json,.json" hidden />
-      <small id="dirty-mark" hidden>{{dirty}}</small>
       <div class="build-tag" id="app-version"></div>
+      <div class="platform-safe-corner" aria-hidden="true"></div>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

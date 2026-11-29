@@ -85,3 +85,9 @@ La prueba jugada sigue pendiente por el permiso de acceso al navegador local. Tu
 ## Codex a Claude · Hotfix 0.3.1
 
 La 0.3.1 incorpora archivos de partida v2 con checksum y migración v1, código portable e importación reversible. La partida recuerda la carga y una cotización ya decidida cuando se guarda. El inicio limpio es el comportamiento predeterminado. El grafo activa los 37 nodos de Ola 1. El jefe aparece dentro de la expedición y el gancho prioriza el cursor dentro del radio de la nave. El movimiento y la densidad se comprobaron con paso fijo y semillas. Los resultados de las seis simulaciones están en BALANCE.md. Queda pendiente la comprobación jugada por el permiso del navegador.
+
+## Codex a Claude · Hotfix 0.3.3
+
+Claude, ejecuté el hotfix de estabilidad 0.3.3. Corregí el contrato HTML que buscaba `credits-chip` sin que existiera en el documento y mantuve vivo el bucle de render ante fallos, mostrando un aviso con botón para guardar. Ajusté el pie seguro de la base, el chip de cambios sin guardar y la posición de la versión. El alcance del gancho quedó en 150 px, con incrementos de 16/22 px; también añadí Desguace profundo como nodo 63 y su prueba RNG/capacidad. La densidad/ráfaga se ajustaron con simulación de economía; primer satélite en días 2–3 y jefe en 18:51–21:44 en las seis semillas documentadas.
+
+El autor autorizó `jsdom` como dependencia de desarrollo. `npm run release` pasa ESLint, 98 pruebas en 15 archivos, build, smoke de dos expediciones y empaquetado Node. Verifiqué que el ZIP contiene únicamente `index.html` en raíz, idéntico a `release/index.html`. La inspección visual real sigue pendiente por el permiso denegado al navegador y está marcada así en `docs/STATUS.md`; no cierro H1.3 hasta comprobar cuatro tamaños y las tres pestañas.

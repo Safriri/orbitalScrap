@@ -297,7 +297,7 @@ body.in-menu .side-rail {
 /* H1.2: keep station chrome fixed and give the graph the remaining viewport. */
 #base-screen {
   overflow: hidden;
-  padding: calc(var(--topbar-h, 68px) + 8px) 12px 10px;
+  padding: calc(var(--topbar-h, 68px) + 8px) 12px 64px;
   place-items: stretch;
 }
 .base-panel {
@@ -514,7 +514,7 @@ body.in-menu .side-rail {
 }
 @media (max-width: 900px) {
   #base-screen {
-    padding: calc(var(--topbar-h, 58px) + 6px) 8px 8px;
+    padding: calc(var(--topbar-h, 58px) + 6px) 8px 64px;
   }
   .base-panel {
     gap: 6px;
@@ -543,6 +543,61 @@ body.in-menu .side-rail {
   .skill-detail > div:last-child {
     align-content: center;
   }
+}
+
+#app-version {
+  left: 18px;
+  right: auto;
+  bottom: 12px;
+}
+@media (max-width: 760px) {
+  #app-version {
+    left: 11px;
+    right: auto;
+    bottom: 10px;
+    font-size: 8px;
+  }
+}
+.dirty-chip {
+  flex: 0 0 auto;
+  color: var(--gold);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 8px;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+.platform-safe-corner {
+  position: absolute;
+  z-index: 19;
+  right: 0;
+  bottom: 0;
+  width: 64px;
+  height: 64px;
+  pointer-events: none;
+}
+.runtime-error {
+  position: absolute;
+  z-index: 30;
+  left: 50%;
+  bottom: 76px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(620px, calc(100% - 32px));
+  padding: 10px 14px;
+  transform: translateX(-50%);
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  background: var(--panel-dark, #121a38);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .35);
+  color: var(--ink);
+  font-size: .86rem;
+}
+.runtime-error[hidden] { display: none !important; }
+.runtime-error .text-button { white-space: nowrap; color: var(--mint); }
+@media (max-width: 600px) {
+  .runtime-error { flex-direction: column; align-items: stretch; bottom: 72px; }
 }
 @media (max-width: 520px) {
   .station-header {

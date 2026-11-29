@@ -29,7 +29,7 @@ describe('tablas de contenido activas', () => {
   it('vincula cada mejora al árbol y aumenta su coste hasta el último nivel', () => {
     const ids = CONFIG.upgrades.map((upgrade) => upgrade.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toHaveLength(37);
+    expect(ids).toHaveLength(38);
     for (const { id, baseCost, max } of CONFIG.upgrades) {
       for (const parent of requirements[id].requires) expect(ids).toContain(parent);
       expect(baseCost).toBeGreaterThan(0);

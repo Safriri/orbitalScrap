@@ -599,7 +599,7 @@ function startRound(): void {
   updateHud();
 }
 
-function renderFrame(now: number): void {
+function frame(now: number): void {
   const frameDelta = Math.min(CONFIG.maxFrameDelta, (now - previous) / 1000);
   previous = now;
   if (!document.hidden && state.mode === 'round') {
@@ -638,7 +638,25 @@ function renderFrame(now: number): void {
   }
   renderWorld(now);
   if (state.mode === 'base') drawAmbientShip(now);
-  requestAnimationFrame(renderFrame);
+}
+
+let fatalShown = false;
+function showRuntimeError(error: unknown): void {
+  console.error(error);
+  if (fatalShown) return;
+  fatalShown = true;
+  el('runtime-error-copy').textContent = appraisalText.internalError;
+  el('runtime-error').hidden = false;
+}
+/** El bucle nunca debe morir: un error en un fotograma se registra y el siguiente se programa igualmente. */
+function renderFrame(now: number): void {
+  try {
+    frame(now);
+  } catch (error) {
+    showRuntimeError(error);
+  } finally {
+    requestAnimationFrame(renderFrame);
+  }
 }
 
 const isBaseMode = (): boolean => state.mode === 'base';
@@ -803,6 +821,8 @@ const saves = setupSaves(
   showToast,
   () => !appraisalBusy && state.mode === 'base',
 );
+window.addEventListener('error', (event) => showRuntimeError(event.error ?? event.message));
+window.addEventListener('unhandledrejection', (event) => showRuntimeError(event.reason));
 el('reset-button').onclick = () => {
   if (!appraisalBusy && window.confirm(gameText.confirmReset)) saves.reset();
 };

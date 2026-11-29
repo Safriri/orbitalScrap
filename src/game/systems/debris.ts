@@ -51,19 +51,25 @@ export const breakDebris = (state: GameState, item: Debris, random: () => number
   if (child) {
     const count = 2 + Math.floor(random() * 2);
     const stats = deriveStats(state.save);
-    const bonus =
+    const expectedDeepPieces = item.boss ? 0 : stats.extraPieces;
+    const deepPieces = expectedDeepPieces
+      ? Math.floor(expectedDeepPieces) +
+        (random() < expectedDeepPieces - Math.floor(expectedDeepPieces) ? 1 : 0)
+      : 0;
+    const fragmentPieces =
       (stats.extraFragment > 0 && random() < stats.extraFragment ? 1 : 0) +
       (stats.recycleChance > 0 && random() < stats.recycleChance ? 3 : 0);
+    const extraPieces = Math.min(CONFIG.maxExtraPieces, deepPieces + fragmentPieces);
     for (
       let index = 0;
-      index < count + bonus && state.debris.length < capacity(state);
+      index < count + extraPieces && state.debris.length < capacity(state);
       index += 1
     ) {
       const shard = createDebris(
         state,
         state.width ?? 1000,
         state.height ?? 700,
-        index < count ? child : 'fragment',
+        index < count + deepPieces ? child : 'fragment',
         random,
       );
       shard.shard = true;

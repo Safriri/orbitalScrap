@@ -45,7 +45,7 @@ export const deriveStats = (save: SaveData, finalSeconds = false) => ({
   ),
   impactRadius: CONFIG.impactRadius * (1 + save.upgrades.area * 0.14),
   splashRatio: Math.min(0.9, CONFIG.splashDamageRatio + save.upgrades.area * 0.025),
-  range: CONFIG.hookRange + save.upgrades.range * 18 + 24 * save.upgrades.range_2,
+  range: CONFIG.hookRange + save.upgrades.range * 16 + 22 * save.upgrades.range_2,
   criticalChance: Math.min(0.6, CONFIG.criticalChance + save.upgrades.crit * 0.035),
   criticalMultiplier:
     CONFIG.criticalMultiplier + save.upgrades.crit * 0.12 + 0.15 * save.upgrades.crit_power,
@@ -69,6 +69,7 @@ export const deriveStats = (save: SaveData, finalSeconds = false) => ({
   fragmentValue: 1 + 0.08 * save.upgrades.compactor,
   netRange: 30 * save.upgrades.net,
   extraFragment: 0.06 * save.upgrades.scavenger,
+  extraPieces: 0.1 * save.upgrades.deep_salvage,
   pulseInterval: save.upgrades.pulse_magnet ? 8 - 0.4 * save.upgrades.pulse_magnet : Infinity,
   lateValue: 0.1 * save.upgrades.golden_hour,
   recycleChance: 0.1 * save.upgrades.recycler,

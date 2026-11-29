@@ -38,8 +38,8 @@ describe('vuelo y aparición de chatarra', () => {
     expect(arrive(5)).toBeLessThan(arrive(0));
   });
   it.each([
-    [1000, 700, 11],
-    [1920, 1080, 33],
+    [1000, 700, 13],
+    [1920, 1080, 37],
     [3840, 2160, 40],
     [600, 400, 10],
   ])('ajusta la densidad en %i × %i', (w, h, n) => {

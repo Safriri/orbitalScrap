@@ -5,6 +5,7 @@
 | H1 | Marca, día lunar, tasación y resistencia inicial | 10 unidades a ×1,18 y ×2 pagan 23 créditos. |
 | H1.1 | Hotfix 0.3.1 | Guardado portátil, vuelo, densidad, jefe en expedición y 37 habilidades activas. |
 | H1.2 | Base compacta 0.3.2 | La base cabe en ventana; panel de compra persistente y árbol ajustado al contenido. |
+| H1.3 | Estabilidad y ajustes 0.3.3 | El árbol vuelve a dibujarse, la simulación continúa tras errores de render y el smoke completa dos expediciones. |
 | H2 | Guardado v2, cobro atómico, RNG, eventos de audio, tablas y empaquetado Node | Recargar antes, durante y después de tasar conserva la carga o un único recibo. |
 | H3 | Opciones, mezclador y accesibilidad visual | Tres volúmenes y cuatro modos de color aplicados durante el juego. |
 | H4 | Música lo-fi procedural | Base, expedición y jefe suenan distintos con transición gradual. |

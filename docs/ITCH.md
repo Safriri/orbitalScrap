@@ -4,12 +4,13 @@
 
 Desmonta satélites con tu gancho automático, recupera chatarra y mejora tu nave en una estación orbital. Cada expedición es un día lunar y el mercado determina cuánto valdrá tu carga.
 
-## Novedades de la versión 0.3.2
+## Novedades de la versión 0.3.3
 
 - La base se adapta al tamaño de la ventana sin desplazar la pantalla completa.
 - El árbol de habilidades ajusta la vista a las mejoras reveladas.
 - El panel de compra permanece accesible e incluye Comprar máx.
 - Tasación y Mundos caben en la zona central adaptable.
+- El alcance inicial del gancho es 150 px y Desguace profundo añade piezas al romper trozos o satélites.
 
 ## Controles
 
@@ -21,8 +22,8 @@ Desmonta satélites con tu gancho automático, recupera chatarra y mejora tu nav
 ## Capturas pendientes de renovar
 
 1. Menú principal y pantalla de inicio.
-2. Base a 1280 × 720, con el panel de detalle y ambos botones de compra visibles.
-3. Base a 1024 × 600, mostrando la disposición compacta.
+2. Base a 1280 × 720, con la cabecera, el panel de detalle y ambos botones de compra visibles.
+3. Base a 1024 × 600, con la etiqueta de versión abajo a la izquierda y la esquina de itch.io libre.
 4. Pestañas Tasación y Mundos.
 
 Capturar estas imágenes tras completar la comprobación visual manual descrita en [STATUS.md](STATUS.md).
