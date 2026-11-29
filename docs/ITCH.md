@@ -4,7 +4,7 @@
 
 Desmonta satélites con tu gancho automático, recupera chatarra y mejora tu nave en una estación orbital. Cada expedición es un día lunar y el mercado determina cuánto valdrá tu carga.
 
-## Novedades de la versión 0.3.4
+## Novedades de la versión 0.3.5
 
 - La base se adapta al tamaño de la ventana sin desplazar la pantalla completa.
 - El árbol de habilidades ajusta la vista a las mejoras reveladas.
@@ -15,10 +15,14 @@ Desmonta satélites con tu gancho automático, recupera chatarra y mejora tu nav
 - Asteroides hostiles aparecen desde el segundo mundo, se anuncian en el borde y dejan carbón de doble valor al destruirlos.
 - Elige daño normal, reducido o desactivado en Opciones.
 - Reduce movimiento y efectos en Opciones o activa la preferencia correspondiente del sistema.
+- Desbloquea el pulso de energía: clic izquierdo lo activa y Espacio puede configurarse como alternativa.
+- Las rachas hacen saltar rayos entre piezas; una racha larga puede provocar una Tormenta.
+- Rompe chatarra dorada para obtener valor ×10 y la posibilidad de recoger una de 24 reliquias temporales.
 
 ## Controles
 
 - Mueve el ratón para pilotar.
+- Tras desbloquearlo, clic izquierdo: pulso; Espacio: alternativa opcional en Opciones.
 - En el árbol, arrastra para mover y usa la rueda para ampliar o reducir.
 - Pulsa **0** o **Centrar** para ajustar el árbol.
 - Usa **Mayús + clic** para comprar todos los niveles asequibles.

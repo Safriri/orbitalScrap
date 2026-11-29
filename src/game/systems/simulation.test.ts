@@ -130,7 +130,7 @@ describe('ciclo de expedición de la v0.1', () => {
   it('tres días de diez unidades no invocan al jefe y el jefe se retira al acabar', () => {
     const { state, sim } = expedition();
     state.save.upgrades.boss_scout = 4;
-    expect(bossThreshold(state.save)).toBe(30);
+    expect(bossThreshold(state.save)).toBe(36);
     for (let i = 0; i < 3; i++) {
       sim.start(state);
       state.scrap = 10;

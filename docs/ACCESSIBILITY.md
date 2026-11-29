@@ -11,3 +11,11 @@
 ## Comprobación manual
 
 En el navegador, usar DevTools → Rendering → **Emulate vision deficiencies** y probar protanopía, deuteranopía, tritanopía y acromatopsia. Verificar la barra de integridad a plena vida, bajo 30 % y durante invulnerabilidad; distinguir por forma los tres tamaños de hostil, las advertencias de borde y el carbón. Revisar texto y bordes con alto contraste y verificar que los indicadores no dependen de color. La simulación automatizada no reemplaza esta comprobación visual.
+
+## H1.5 · Pulso y reliquias (v0.3.5)
+
+- El pulso indica su estado en texto («LISTO» o cuenta atrás) y con un anillo discontinuo alrededor de la nave.
+- La opción Espacio es voluntaria y aparece en Ajustes. El clic solo responde durante una expedición y fuera de los controles.
+- La racha incluye un contador textual; los rayos usan trazo quebrado y brillo, además de color.
+- Las reliquias se anuncian por nombre y rareza escrita. Si los tres espacios están llenos, el juego pausa mientras se elige un reemplazo o se descarta el hallazgo.
+- «Reducir movimiento y efectos» conserva el pulso y el daño, pero reduce el brillo y evita el temblor del pulso.

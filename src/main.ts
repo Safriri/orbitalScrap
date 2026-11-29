@@ -1,6 +1,6 @@
 import { setupSaves } from './ui/save-controls';
 import { pointerToCanvas, trackPointer, rangeRingStyle } from './ui/flight';
-import { flightText } from './ui/strings';
+import { flightText, pageText } from './ui/strings';
 import { drawCover } from './render/menu-art';
 import { drawWorlds } from './ui/worlds';
 import { appraisalText, gameText } from './ui/strings';
@@ -24,6 +24,7 @@ import { Simulation } from './game/systems/simulation';
 import { HAZARDS } from './game/data/hazards';
 import { coinsFromScrap, appraisalResult } from './game/systems/economy';
 import { Synth } from './audio/synth';
+import { relicById } from './game/data/relics';
 
 const el = <T extends HTMLElement>(id: string): T => {
   const found = document.getElementById(id);
@@ -67,7 +68,15 @@ const starSeeds = Array.from({ length: 150 }, () => ({
   speed: randomBetween(0.35, 1.3),
 }));
 const paletteForDebris = (item: Debris): string =>
-  item.kind === 'fragment' ? PALETTE.mint : item.kind === 'chunk' ? PALETTE.coral : PALETTE.metal;
+  item.kind === 'fragment'
+    ? PALETTE.mint
+    : item.kind === 'chunk'
+      ? PALETTE.coral
+      : item.kind === 'golden'
+        ? PALETTE.coin
+        : item.kind === 'relic'
+          ? PALETTE.lilac
+          : PALETTE.metal;
 const persist = () => saves.mark();
 const showToast = (message: string) => {
   const toast = el('toast');
@@ -76,6 +85,36 @@ const showToast = (message: string) => {
   window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => toast.classList.remove('visible'), 2600);
 };
+function showRelicChoice(): void {
+  const offered = state.relicOffer && relicById(state.relicOffer);
+  if (!offered) return;
+  const panel = el('relic-choice');
+  const list = el('relic-choice-list');
+  el('relic-choice-title').textContent = gameText.relicTitle(
+    offered.name,
+    gameText.relicRarity[offered.rarity],
+  );
+  list.replaceChildren();
+  state.relics.forEach((id, index) => {
+    const current = relicById(id);
+    const button = document.createElement('button');
+    button.className = 'text-button';
+    button.textContent = gameText.replaceRelic(current?.name ?? id);
+    button.onclick = () => {
+      sim.resolveRelicOffer(state, index);
+      panel.hidden = true;
+      panel.classList.add('hidden');
+      persist();
+      updateHud();
+    };
+    list.append(button);
+  });
+  panel.hidden = false;
+  panel.classList.remove('hidden');
+  const firstChoice = list.querySelector('button');
+  if (firstChoice) firstChoice.focus();
+  else el('relic-discard').focus();
+}
 const hideBase = () => {
   baseScreen.classList.add('hidden');
   roundHud.classList.remove('hidden');
@@ -204,7 +243,35 @@ function drawDebris(item: Debris): void {
   ctx.shadowBlur = item.boss ? 28 : item.hitFlash > 0 ? 18 : 9;
   ctx.shadowColor = item.boss ? PALETTE.critical : paletteForDebris(item);
   ctx.globalAlpha *= item.collecting ? 0.92 : 1;
-  if (item.kind === 'fragment') {
+  if (item.kind === 'golden') {
+    ctx.fillStyle = item.hitFlash ? PALETTE.white : PALETTE.coin;
+    ctx.strokeStyle = PALETTE.text;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let index = 0; index < 10; index += 1) {
+      const a = (index * Math.PI) / 5;
+      const r = index % 2 ? radius * 0.42 : radius;
+      const x = Math.cos(a) * r;
+      const y = Math.sin(a) * r;
+      if (!index) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (item.kind === 'relic') {
+    ctx.fillStyle = PALETTE.lilac;
+    ctx.strokeStyle = PALETTE.white;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -radius);
+    ctx.lineTo(radius * 0.7, 0);
+    ctx.lineTo(0, radius);
+    ctx.lineTo(-radius * 0.7, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (item.kind === 'fragment') {
     ctx.fillStyle = item.hitFlash ? PALETTE.text : item.coal ? PALETTE.metalShade : PALETTE.mint;
     ctx.strokeStyle = item.coal ? PALETTE.critical : PALETTE.mintShade;
     ctx.lineWidth = 1.5;
@@ -323,7 +390,7 @@ function drawDebris(item: Debris): void {
 
 function drawShip(): void {
   const { x, y, angle } = state.ship;
-  const stats = deriveStats(state.save);
+  const stats = deriveStats(state.save, false, state.relics);
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
@@ -370,6 +437,22 @@ function drawShip(): void {
     -Math.PI / 2 + Math.PI * 2 * (1 - state.cooldown / stats.cooldown),
   );
   ctx.stroke();
+  if (stats.pulseUnlocked > 0) {
+    ctx.strokeStyle = PALETTE.cool;
+    ctx.lineWidth = 3.5;
+    ctx.setLineDash([3, 3]);
+    ctx.globalAlpha = 0.9;
+    ctx.beginPath();
+    ctx.arc(
+      0,
+      0,
+      31,
+      -Math.PI / 2,
+      -Math.PI / 2 + Math.PI * 2 * (1 - state.pulse.cooldown / stats.pulseCooldown),
+    );
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
   ctx.restore();
 }
 
@@ -381,6 +464,23 @@ function renderWorld(time: number): void {
       randomBetween(-state.shake, state.shake),
     );
   drawBackground(time);
+  if (state.mode === 'round' && state.pulse.active >= 0) {
+    const progress = clamp(state.pulse.active / CONFIG.pulse.expandSeconds, 0, 1);
+    ctx.save();
+    ctx.globalAlpha = reducedMotion ? 0.22 : 0.75 * (1 - progress);
+    ctx.strokeStyle = PALETTE.cool;
+    ctx.lineWidth = 4;
+    ctx.shadowColor = PALETTE.cool;
+    ctx.shadowBlur = reducedMotion ? 0 : 18;
+    ctx.beginPath();
+    const pulseRadius = Math.min(
+      deriveStats(state.save, false, state.relics).pulseRadius,
+      0.2 * Math.min(logicalWidth, logicalHeight),
+    );
+    ctx.arc(state.ship.x, state.ship.y, pulseRadius * progress, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
   if (state.mode === 'round') {
     const style = rangeRingStyle(
       deriveStats(state.save).range,
@@ -415,6 +515,48 @@ function renderWorld(time: number): void {
     ctx.save();
     ctx.globalAlpha = Math.min(1, (item.age ?? 1) / CONFIG.spawn.fade);
     drawDebris(item);
+    if (item.kind === 'golden' && state.relics.includes('scrapper_compass')) {
+      ctx.strokeStyle = PALETTE.white;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath();
+      ctx.arc(item.x, item.y, CONFIG.debris.golden.radius * 1.8, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  for (const boss of state.debris) {
+    if (!boss.boss || (boss.bossDashTelegraph ?? 0) <= 0) continue;
+    ctx.save();
+    ctx.strokeStyle = PALETTE.critical;
+    ctx.lineWidth = 3;
+    ctx.setLineDash([10, 8]);
+    ctx.globalAlpha = 0.45 + 0.45 * Math.sin(time * 0.02);
+    ctx.beginPath();
+    ctx.moveTo(boss.x, boss.y);
+    ctx.lineTo(boss.dashTargetX ?? state.ship.x, boss.dashTargetY ?? state.ship.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+  for (const arc of state.arcs) {
+    ctx.save();
+    ctx.globalAlpha = clamp(arc.life / CONFIG.lightning.visualSeconds, 0, 1);
+    ctx.strokeStyle = PALETTE.white;
+    ctx.shadowColor = PALETTE.cool;
+    ctx.shadowBlur = reducedMotion ? 0 : 12;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(arc.fromX, arc.fromY);
+    const dx = arc.toX - arc.fromX;
+    const dy = arc.toY - arc.fromY;
+    for (let point = 1; point < 5; point += 1) {
+      const jitter = (point % 2 ? 1 : -1) * (reducedMotion ? 3 : 7);
+      ctx.lineTo(
+        arc.fromX + (dx * point) / 5 - (dy / Math.max(1, Math.hypot(dx, dy))) * jitter,
+        arc.fromY + (dy * point) / 5 + (dx / Math.max(1, Math.hypot(dx, dy))) * jitter,
+      );
+    }
+    ctx.lineTo(arc.toX, arc.toY);
+    ctx.stroke();
     ctx.restore();
   }
   for (const particle of state.particles) {
@@ -515,6 +657,18 @@ function updateHud(): void {
   const boss = state.debris.find((item) => item.boss);
   el('boss-signal').hidden = !!boss;
   el('round-day').textContent = appraisalText.day(state.save.rounds + 1, !!boss);
+  const stats = deriveStats(state.save, false, state.relics);
+  const hint = roundHint.querySelector('span:last-child');
+  if (hint) hint.textContent = stats.pulseUnlocked > 0 ? pageText.pulseHint : pageText.pilot;
+  const combatStatus = el('combat-status');
+  combatStatus.hidden =
+    stats.pulseUnlocked <= 0 && state.combo.points <= 0 && state.relics.length === 0;
+  el('pulse-status').textContent =
+    stats.pulseUnlocked > 0
+      ? `${state.pulse.cooldown <= 0 ? gameText.pulseReady : gameText.pulseCooling(state.pulse.cooldown.toFixed(1))} · ${gameText.pulseCharges(state.pulse.charges)}`
+      : '';
+  el('combo-status').textContent = state.combo.points ? gameText.streak(state.combo.points) : '';
+  el('relic-status').textContent = state.relics.map((id) => relicById(id)?.name ?? id).join(' · ');
   const hullRatio = state.ship.hull / state.ship.maxHull;
   const integrity = el('integrity-capsule');
   integrity.classList.toggle('critical', hullRatio <= 0.3);
@@ -701,6 +855,12 @@ function frame(now: number): void {
           sound.impact(false);
           impactFlash = Math.max(impactFlash, 0.2);
         } else if (event === 'hostile_destroyed') sound.impact(true);
+        else if (event === 'boss_dash_warning') showToast(flightText.bossDashWarning);
+        else if (event === 'relic_offer') showRelicChoice();
+        else if (event === 'relic_pickup') sound.tone(520, 0.16, 'sine', 840);
+        else if (event === 'pulse') sound.tone(86, 0.22, 'sine', 210);
+        else if (event === 'pulse_denied') sound.tone(170, 0.05, 'sine', 130);
+        else if (event === 'storm') sound.tone(72, 0.35, 'triangle', 150);
         else if (event === 'breakdown') sound.tone(92, 0.5, 'sawtooth', 54);
         else sound.impact(event === 'crit');
       }
@@ -794,6 +954,12 @@ trackPointer(
     state.pointer.inside = false;
   },
 );
+window.addEventListener('pointerdown', (event) => {
+  if (event.button !== 0 || state.mode !== 'round') return;
+  if (event.target instanceof Element && event.target.closest('button,a,input,select,[data-file]'))
+    return;
+  sim.requestPulse(state);
+});
 window.addEventListener(
   'pointerdown',
   () => {
@@ -814,6 +980,11 @@ el('skip-appraisal').onclick = () => {
   skipAppraisal = true;
 };
 el('appraise-button').addEventListener('click', appraiseCargo);
+el('relic-discard').addEventListener('click', () => {
+  sim.resolveRelicOffer(state, null);
+  el('relic-choice').hidden = true;
+  el('relic-choice').classList.add('hidden');
+});
 const menu = el('main-menu');
 function openMenu() {
   menu.hidden = false;
@@ -879,7 +1050,22 @@ el('settings-button').onclick = openSettings;
 el('menu-options').onclick = openSettings;
 el('settings-close').onclick = closeSettings;
 window.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && state.relicOffer) {
+    sim.resolveRelicOffer(state, null);
+    el('relic-choice').hidden = true;
+    el('relic-choice').classList.add('hidden');
+  }
   if (event.key === 'Escape' && !settingsScreen.classList.contains('hidden')) closeSettings();
+  if (event.code === 'Space' && state.save.pulseKey && state.mode === 'round' && !event.repeat) {
+    event.preventDefault();
+    sim.requestPulse(state);
+  }
+});
+const pulseKeyOption = el<HTMLInputElement>('pulse-key');
+pulseKeyOption.checked = state.save.pulseKey;
+pulseKeyOption.addEventListener('change', () => {
+  state.save.pulseKey = pulseKeyOption.checked;
+  persist();
 });
 el('sound-toggle').classList.toggle('muted', sound.muted);
 el('sound-toggle').addEventListener('click', () => {
@@ -925,6 +1111,7 @@ const saves = setupSaves(
     el<HTMLInputElement>('shake-toggle').checked = save.shake;
     collisionDamage.value = save.collisionDamage;
     reduceEffects.checked = save.reduceEffects || systemReducedMotion;
+    pulseKeyOption.checked = save.pulseKey;
     reducedMotion = save.reduceEffects || systemReducedMotion;
     document.documentElement.classList.toggle('reduce-effects', reducedMotion);
     el<HTMLInputElement>('range-option').checked = save.showRange;

@@ -1,5 +1,11 @@
 # Balance de Tasación lunar
 
+## Pulso, cadenas y reliquias · v0.3.5
+
+Los cambios de combate y recompensas se configuran en `src/game/config.ts` y `src/game/data/relics.ts`. El pulso usa cargas recargables, radio limitado por el tamaño de la ventana y niveles para daño, radio, recarga y atracción. La cadena de rayos aplica caída de daño por salto; la tormenta añade saltos y reduce la recarga. El oro otorga diez veces el valor base y puede ofrecer una reliquia.
+
+El inventario temporal se limita a tres reliquias para que reemplazar sea una decisión significativa. La pieza dorada suma una unidad base al progreso del jefe y su valor ×10 se aplica a la tasación, para que una cotización no acelere el jefe de forma desproporcionada. El umbral de señal del primer jefe se mantiene en 44 unidades; `balance.test.ts` simula seis recorridos sembrados, verifica que todos vencen, que el tiempo promedio queda entre 900 y 1500 segundos y que el primer satélite aparece antes del día 4. Por la cotización y recompensas doradas, cada recorrido puede variar entre 720 y 1800 segundos. Los efectos temporales terminan al acabar la expedición; el descubrimiento se conserva en el guardado.
+
 ## Versión 0.3.4
 
 Simulación a 60 pasos por segundo, con tres semillas por estrategia y la misma regla de compra del nivel más barato. La primera estrategia mejora daño, recarga, propulsores, duración e imán. La segunda añade área y crítico. La densidad por megapíxel es 18 y la ráfaga inicial es 1,0. La tabla indica el tiempo activo desde una partida nueva hasta la primera victoria.

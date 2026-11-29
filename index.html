@@ -75,6 +75,10 @@
           ><span><small>{{collected}}</small><b id="haul">0</b></span>
         </div>
       </section>
+      <div class="combat-status" id="combat-status" aria-live="polite" hidden>
+        <span id="pulse-status"></span><span id="combo-status"></span
+        ><span id="relic-status"></span>
+      </div>
       <div class="boss-health hidden" id="boss-health">
         <div class="boss-name"><span>{{hostile}}</span><b id="boss-label"></b></div>
         <div class="boss-track"><div id="boss-fill"></div></div>
@@ -213,6 +217,7 @@
             >{{reduceEffects}}
             <input type="checkbox" id="reduce-effects" />
           </label>
+          <label class="setting-row">{{pulseKey}}<input type="checkbox" id="pulse-key" /></label>
           <label class="setting-row">{{remember}}<input type="checkbox" id="remember-save" /></label
           ><label class="setting-row"
             >{{rangeRing}}<input type="checkbox" id="range-option" checked
@@ -228,6 +233,22 @@
         </div>
       </section>
       <div class="toast" id="toast" role="status"></div>
+      <section
+        class="relic-choice overlay hidden"
+        id="relic-choice"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="relic-choice-title"
+        hidden
+      >
+        <div class="relic-choice-panel">
+          <span class="eyebrow">{{relicNew}}</span>
+          <h2 id="relic-choice-title"></h2>
+          <p>{{relicFull}}</p>
+          <div id="relic-choice-list"></div>
+          <button class="text-button" id="relic-discard">{{relicDiscard}}</button>
+        </div>
+      </section>
       <aside class="runtime-error" id="runtime-error" role="alert" hidden>
         <span id="runtime-error-copy"></span>
         <button class="text-button" id="runtime-error-save" data-file="save">{{exportSave}}</button>

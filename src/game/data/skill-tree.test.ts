@@ -33,15 +33,27 @@ describe('árbol v2', () => {
       skillState('echo', upgrades, { requires: ['range'], requiresAny: ['speed', 'magnet'] }),
     ).toBe('available');
   });
-  it('conecta 66 ids únicos a la raíz sin ciclos y distribuye los nodos sin solapamientos', () => {
+  it('requiere cinco niveles de recarga para desbloquear la carga adicional del pulso', () => {
+    const { upgrades } = defaultSave();
+    upgrades.pulse_power = 1;
+    upgrades.pulse_recharge = 4;
+    expect(skillState('pulse_charge', upgrades)).toBe('revealed');
+    upgrades.pulse_recharge = 5;
+    expect(skillState('pulse_charge', upgrades)).toBe('available');
+  });
+  it('conecta 77 ids únicos a la raíz sin ciclos y distribuye los nodos sin solapamientos', () => {
     const ids = new Set(skills.map((n) => n.id));
-    expect(ids.size).toBe(66);
-    expect(skills).toHaveLength(66);
+    expect(ids.size).toBe(77);
+    expect(skills).toHaveLength(77);
     function visit(id: UpgradeId, path: UpgradeId[]) {
       expect(path).not.toContain(id);
       const parents = requirements[id].requires;
       if (!parents.length) expect(id).toBe('damage');
       for (const p of parents) {
+        expect(ids.has(p)).toBe(true);
+        visit(p, [...path, id]);
+      }
+      for (const p of Object.keys(requirements[id].requiresLevels ?? {}) as UpgradeId[]) {
         expect(ids.has(p)).toBe(true);
         visit(p, [...path, id]);
       }

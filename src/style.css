@@ -209,6 +209,52 @@ select {
 .time-capsule {
   justify-content: center;
 }
+.combat-status {
+  position: absolute;
+  z-index: 2;
+  top: 190px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 9px;
+  color: var(--ink);
+  font:
+    600 12px Consolas,
+    monospace;
+  pointer-events: none;
+}
+.combat-status span {
+  padding: 6px 10px;
+  border: 1px solid rgba(142, 197, 255, 0.32);
+  border-radius: 10px;
+  background: rgba(12, 19, 44, 0.76);
+}
+.combat-status[hidden] {
+  display: none;
+}
+.relic-choice {
+  z-index: 8;
+}
+.relic-choice-panel {
+  width: min(460px, 92vw);
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel-dark);
+  box-shadow: 0 20px 80px rgba(0, 0, 0, 0.55);
+}
+.relic-choice-panel h2 {
+  margin: 10px 0;
+  color: var(--ink);
+}
+#relic-choice-list {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0;
+}
+#relic-choice-list button {
+  text-align: left;
+}
 .hull-capsule {
   gap: 8px;
   min-width: 0;
@@ -883,6 +929,14 @@ select:focus-visible {
     width: calc(100vw - 32px);
     grid-template-columns: 0.95fr 0.8fr 1.5fr 0.95fr;
     gap: 7px;
+  }
+  .combat-status {
+    top: 147px;
+    font-size: 10px;
+    gap: 4px;
+  }
+  .combat-status span {
+    padding: 4px 6px;
   }
   .hud-capsule {
     min-height: 48px;

@@ -3,6 +3,7 @@ import type { SaveData } from '../state';
 export interface Requirements {
   requires: readonly UpgradeId[];
   requiresAny?: readonly UpgradeId[];
+  requiresLevels?: Partial<Record<UpgradeId, number>>;
 }
 export const requirements = Object.fromEntries<Requirements>(
   skills.map((node) => [node.id, node]),
@@ -10,7 +11,12 @@ export const requirements = Object.fromEntries<Requirements>(
 export function skillState(id: UpgradeId, levels: SaveData['upgrades'], rule = requirements[id]) {
   if (levels[id] > 0) return 'owned';
   const owned = (key: UpgradeId) => levels[key] > 0;
-  if (rule.requires.every(owned) && (!rule.requiresAny?.length || rule.requiresAny.some(owned)))
+  const levelRequirements = Object.entries(rule.requiresLevels ?? {}) as [UpgradeId, number][];
+  if (
+    rule.requires.every(owned) &&
+    levelRequirements.every(([key, level]) => levels[key] >= level) &&
+    (!rule.requiresAny?.length || rule.requiresAny.some(owned))
+  )
     return 'available';
   return rule.requires.some(owned) || rule.requiresAny?.some(owned) ? 'revealed' : 'hidden';
 }

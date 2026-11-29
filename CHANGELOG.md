@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## 0.3.5
+
+- Añadido el pulso de energía con clic izquierdo, anillo de recarga, buffer de 150 ms, empuje y opción de Espacio.
+- Los golpes activan rayos en cadena; la racha decae por pasos y al llegar a 20 puede desatar una Tormenta.
+- Añadidas chatarra dorada ×10 y reliquias aleatorias en 3 rarezas, con 24 objetos, 3 espacios por expedición y reemplazo pausado al llenarlos.
+- El jefe telegrafía una embestida; un pulso la pausa 0,4 s una vez por ataque.
+- El guardado sube a v4 y conserva la colección de reliquias descubiertas; los efectos de reliquia solo duran un día lunar.
+- Ampliado el árbol a 77 nodos y ajustado el umbral inicial de señal a 44 para mantener el ritmo con el valor de la chatarra dorada.
+
 ## 0.3.4
 
 - Añadida la barra de integridad; la nave se repara al regresar a la base y las mejoras defensivas aumentan casco, resistencia y tiempo de invulnerabilidad.

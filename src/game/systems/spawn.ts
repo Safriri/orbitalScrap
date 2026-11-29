@@ -2,6 +2,7 @@ import { CONFIG, type DebrisKind } from '../config';
 import type { Debris, GameState } from '../state';
 import { clamp, distance, randomBetween } from '../../core/math';
 import { HAZARDS } from '../data/hazards';
+import { deriveStats } from '../data/upgrades';
 export const density = (width: number, height: number) =>
   clamp(
     Math.round(((width * height) / 1e6) * CONFIG.spawn.densityPerMP),
@@ -30,6 +31,7 @@ export const createDebris = (
   const definition = CONFIG.debris[kind];
   const map = CONFIG.maps[state.save.selectedMap]!;
   const hp = definition.hp * map.hp;
+  const value = definition.value * map.value;
   return {
     id: state.nextId++,
     age: 0,
@@ -42,7 +44,7 @@ export const createDebris = (
     spin: randomBetween(-0.55, 0.55, random),
     hp,
     maxHp: hp,
-    value: definition.value * map.value,
+    value,
     hitFlash: 0,
     damaged: false,
     collecting: false,
@@ -52,11 +54,26 @@ export const createDebris = (
 export function spawnField(state: GameState, count: number, random: () => number) {
   const weights = CONFIG.spawn.mix;
   for (let i = 0; i < count && state.debris.length < capacity(state); i++) {
-    let roll = random() * weights.reduce((sum, row) => sum + row.weight, 0);
-    const kind = (weights.find((row) => (roll -= row.weight) < 0) ?? weights[0]).kind;
+    const canSpawnGolden = !state.debris.some((item) => item.kind === 'golden');
+    const roll = random();
+    const goldenChance = canSpawnGolden
+      ? deriveStats(state.save, false, state.relics).goldenChance
+      : 0;
+    let kind: DebrisKind;
+    if (roll < goldenChance) kind = 'golden';
+    else {
+      let kindRoll =
+        ((roll - goldenChance) / (1 - goldenChance)) *
+        weights.reduce((sum, row) => sum + row.weight, 0);
+      kind = (weights.find((row) => (kindRoll -= row.weight) < 0) ?? weights[0]).kind;
+    }
     const radius = CONFIG.debris[kind].radius;
     for (let attempt = 0; attempt < 48; attempt++) {
       const piece = createDebris(state, state.width, state.height, kind, random);
+      if (kind === 'golden') {
+        piece.vx *= 2.5;
+        piece.vy *= 2.5;
+      }
       if (
         distance(piece, state.ship) < CONFIG.spawn.clearance ||
         state.debris.some(

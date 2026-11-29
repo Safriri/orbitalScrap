@@ -82,6 +82,10 @@ export const pageText = {
   hostile: '⚠ SEÑAL HOSTIL',
   mouse: 'RATÓN',
   pilot: 'Desliza para pilotar · el gancho trabaja solo',
+  pulseHint: 'Desliza para pilotar · clic: pulso de energía',
+  relicNew: 'NUEVO HALLAZGO',
+  relicFull: 'La bandeja está llena. Elige una reliquia para sustituir o descarta la nueva.',
+  relicDiscard: 'Descartar hallazgo',
   safeOrbit: 'ÓRBITA<br />SEGURA',
   menu: 'Menú principal',
   play: 'Nueva partida',
@@ -108,6 +112,7 @@ export const pageText = {
   collisionReduced: 'Reducido (−50 %)',
   collisionOff: 'Desactivado',
   reduceEffects: 'Reducir movimiento y efectos',
+  pulseKey: 'Pulso alternativo con Espacio',
   audioHint: 'El audio se activa después de tu primer movimiento.',
   integrity: 'INTEGRIDAD',
 };
@@ -128,6 +133,13 @@ export const gameText = {
   exported: 'Guardado exportado.',
   imported: 'Partida importada.',
   invalidSave: 'El archivo no tiene un guardado válido de Orbital Scrap.',
+  pulseReady: 'Pulso LISTO',
+  pulseCooling: (seconds: string) => `Pulso ${seconds} s`,
+  pulseCharges: (count: number) => `${count} carga${count === 1 ? '' : 's'}`,
+  streak: (count: number) => `Racha ×${count}`,
+  replaceRelic: (name: string) => `Sustituir ${name}`,
+  relicTitle: (name: string, rarity: string) => `${name} · ${rarity}`,
+  relicRarity: { common: 'Común', rare: 'Rara', epic: 'Épica' },
 };
 
 export const treeText = {
@@ -182,6 +194,7 @@ export const flightText = {
   retreat: 'El jefe se retira.',
   integrity: 'Integridad de la nave',
   hostileIncoming: 'Asteroide entrante · esquiva la marca del borde.',
+  bossDashWarning: 'El jefe prepara una embestida. Usa el pulso para interrumpirla.',
   breakdown: (day: number, units: number, retainedPercent: number) =>
     `Avería en el día lunar ${day}. La nave vuelve remolcada; conservas el ${retainedPercent} % de la carga (${big.format(units)} unidades).`,
   damageTaken: 'Daño por choque recibido',

@@ -19,3 +19,6 @@ Los datos de aparición, velocidad, daño, pesos por mundo, tamaño de silueta y
 - **Añadir hostil:** añadir un id y datos a `HAZARDS`; registrar su forma y valores en la tabla de configuración. Debe tener trayectoria determinista a partir del RNG, aviso previo, límites de spawn, vida y recompensa.
 - **Añadir una mejora:** agregar id, rama, requisitos, coste, máximo y efecto a `src/game/data/skills.ts`; derivar estadísticas en `deriveStats` y cubrir requisitos, coste y efecto con tests.
 - **Añadir un mapa:** añadir multiplicadores, tabla de aparición, paleta, jefe y mecánica por parámetros. La ampliación a mapas 3–4 debe activar los pesos futuros de hostiles.
+- **Añadir una reliquia:** agregar id estable, nombre, rareza, descripción, modificadores y hooks a `src/game/data/relics.ts`; aplicar los modificadores en `deriveStats` o en el sistema del hook, y añadir prueba de efecto/expiración.
+
+El catálogo inicial de H1.5 contiene 24 reliquias. No se guardan como mejoras permanentes: `state.relics` se reinicia al comenzar un día lunar; `save.relicsSeen` conserva el registro de colección.

@@ -54,24 +54,28 @@ describe('partida portátil', () => {
     expect(s.coins).toBe(0);
     expect(s.selectedMap).toBe(0);
     expect(s.bestRunScrap).toEqual([0, 0]);
-    expect(s.version).toBe(3);
+    expect(s.version).toBe(4);
     expect(s.collisionDamage).toBe('normal');
     expect(s.reduceEffects).toBe(false);
     expect(s.statistics).toEqual({ damageTaken: 0, breakdowns: 0 });
   });
-  it('migra v2 a v3 sin perder niveles y sanea las nuevas opciones y estadísticas', () => {
+  it('migra versiones anteriores a v4 sin perder niveles ni colección', () => {
     const v2 = { ...defaultSave(), version: 2 };
     v2.upgrades.damage = 7;
     const imported = sanitize(v2);
-    expect(imported.version).toBe(3);
+    expect(imported.version).toBe(4);
     expect(imported.upgrades.damage).toBe(7);
     expect(imported.collisionDamage).toBe('normal');
     expect(imported.statistics).toEqual({ damageTaken: 0, breakdowns: 0 });
+    expect(imported.relicsSeen).toEqual([]);
 
-    const v3 = defaultSave();
+    const v3 = { ...defaultSave(), version: 3 as const };
     v3.collisionDamage = 'off';
     v3.statistics = { damageTaken: 42.5, breakdowns: 3 };
-    expect(importSave(exportSave(v3))).toEqual(v3);
+    expect(sanitize(v3).version).toBe(4);
+    const v4 = defaultSave();
+    v4.relicsSeen = ['hourglass'];
+    expect(importSave(exportSave(v4))).toEqual(v4);
   });
   it('decide el inicio y respalda la ranura antigua una vez', () => {
     expect(startupDecision(false, false, false)).toBe('new');
@@ -105,7 +109,7 @@ describe('partida portátil', () => {
     );
     session.mark(defaultSave());
     expect(storage.getItem(slots.migrationBackup)).toBe(old);
-    expect(importSave(storage.getItem(slots.save)!).version).toBe(3);
+    expect(importSave(storage.getItem(slots.save)!).version).toBe(4);
   });
   it('mantiene el aviso si falla la escritura y reutiliza el archivo al cambiar progreso', async () => {
     const session = new SaveSession(

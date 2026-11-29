@@ -12,7 +12,7 @@ El tasador paga en **créditos orbitales**. Empieza por Cable reforzado. Al comp
 
 La base se adapta al alto de la ventana. El detalle y los botones de compra permanecen visibles; en pantallas estrechas, el detalle pasa a una hoja inferior. En el árbol, pulsa **0** o **Centrar** para ajustar la vista a las habilidades reveladas.
 
-La versión 0.3.4 añade integridad de nave, colisiones, averías y asteroides hostiles telegráficos desde el segundo mundo. Puedes elegir daño normal, reducido o desactivado y reducir movimiento/efectos en Opciones. Al regresar a la base, el casco se repara; el blindaje, el aterrizaje suave y los propulsores evasivos se compran en el árbol.
+La versión 0.3.5 añade un pulso manual que empuja y daña piezas, una cadena de rayos que crece con la racha, chatarra dorada y reliquias temporales. El jefe avisa de sus embestidas y el pulso puede interrumpir el aviso. El Espacio puede activarse como tecla alternativa en Opciones. La versión anterior añadió integridad, colisiones, averías y asteroides hostiles desde el segundo mundo.
 
 ## Guardar y cargar
 
@@ -27,11 +27,12 @@ npm install
 npm run dev
 ```
 
-Mueve el ratón dentro de la ventana para guiar la nave. No se necesitan clics durante la ronda. Al terminar, tasa la carga, compra mejoras y prepara otra expedición. El jefe entra durante la expedición al alcanzar el umbral que indica la cabecera de la base.
+Mueve el ratón dentro de la ventana para guiar la nave. Desbloquea Pulso de energía en el árbol y usa clic izquierdo; también puedes activar Espacio en Opciones. Al terminar, tasa la carga, compra mejoras y prepara otra expedición. El jefe entra durante la expedición al alcanzar el umbral que indica la cabecera de la base.
 
 ## Controles y opciones
 
 - Ratón: pilotar la nave durante una ronda.
+- Clic izquierdo: activar el pulso (después de desbloquearlo). Espacio: alternativa opcional en Opciones.
 - Botones de la base: tasar la carga, comprar mejoras y cambiar de sector.
 - Mayús + clic en Comprar: comprar todos los niveles asequibles.
 - Opciones: controlar el sonido procedural y el temblor.
@@ -53,4 +54,4 @@ Canvas 2D, TypeScript estricto y Vite. Los menús usan HTML/CSS; los fondos, nav
 
 Consulta [docs/DECISIONS.md](docs/DECISIONS.md) para las decisiones de implementación, [docs/BALANCE.md](docs/BALANCE.md) para los valores iniciales y [docs/ORBITAL_SCRAP_BRIEF.md](docs/ORBITAL_SCRAP_BRIEF.md) para la especificación original.
 
-El estado de aceptación de la v0.3.4 y las verificaciones visuales pendientes se registran en [STATUS.md](docs/STATUS.md).
+El estado de aceptación de la v0.3.5 y las verificaciones visuales pendientes se registran en [STATUS.md](docs/STATUS.md).

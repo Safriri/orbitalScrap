@@ -1,7 +1,8 @@
 import { CONFIG, type DebrisKind, type UpgradeId } from './config';
+import { skills } from './data/skills';
 
 export interface SaveData {
-  version: 3;
+  version: 4;
   coins: number;
   upgrades: Record<UpgradeId, number>;
   unlockedMaps: number;
@@ -17,6 +18,8 @@ export interface SaveData {
   collisionDamage: 'normal' | 'reduced' | 'off';
   reduceEffects: boolean;
   statistics: { damageTaken: number; breakdowns: number };
+  relicsSeen: string[];
+  pulseKey: boolean;
 }
 
 export interface Debris {
@@ -42,6 +45,16 @@ export interface Debris {
   bossPhase?: number;
   entryDelay?: number;
   coal?: boolean;
+  relicId?: string;
+  chargedUntil?: number;
+  parentKind?: DebrisKind;
+  bossDashCooldown?: number;
+  bossDashTelegraph?: number;
+  bossDashPause?: number;
+  bossDashRemaining?: number;
+  bossDashInterrupted?: boolean;
+  dashTargetX?: number;
+  dashTargetY?: number;
 }
 export interface FloatText {
   x: number;
@@ -111,16 +124,23 @@ export interface GameState {
   lastBanked: number;
   shake: number;
   settlementDone: boolean;
+  pulse: { cooldown: number; charges: number; active: number; buffered: number };
+  combo: { points: number; timer: number; decay: number; stormCooldown: number };
+  arcs: { fromX: number; fromY: number; toX: number; toY: number; life: number }[];
+  relics: string[];
+  relicOffer: string | null;
+  pulseSecond: number;
+  patchTimer: number;
+  shieldTimer: number;
+  secondChanceUsed: boolean;
+  pickupCount: number;
 }
 
 const emptyUpgrades = () =>
-  Object.fromEntries(CONFIG.upgrades.map((upgrade) => [upgrade.id, 0])) as Record<
-    UpgradeId,
-    number
-  >;
+  Object.fromEntries(skills.map((upgrade) => [upgrade.id, 0])) as Record<UpgradeId, number>;
 
 export const defaultSave = (): SaveData => ({
-  version: 3,
+  version: 4,
   coins: 0,
   upgrades: emptyUpgrades(),
   unlockedMaps: 1,
@@ -136,6 +156,8 @@ export const defaultSave = (): SaveData => ({
   collisionDamage: 'normal',
   reduceEffects: false,
   statistics: { damageTaken: 0, breakdowns: 0 },
+  relicsSeen: [],
+  pulseKey: false,
 });
 export const newGameState = (save = defaultSave()): GameState => ({
   width: 1000,
@@ -185,4 +207,14 @@ export const newGameState = (save = defaultSave()): GameState => ({
   lastBanked: save.pending?.units ?? 0,
   shake: 0,
   settlementDone: !save.pending,
+  pulse: { cooldown: 0, charges: 0, active: 0, buffered: 0 },
+  combo: { points: 0, timer: 0, decay: 0, stormCooldown: 0 },
+  arcs: [],
+  relics: [],
+  relicOffer: null,
+  pulseSecond: -1,
+  patchTimer: 10,
+  shieldTimer: 0,
+  secondChanceUsed: false,
+  pickupCount: 0,
 });

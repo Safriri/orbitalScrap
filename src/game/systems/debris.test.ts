@@ -4,6 +4,32 @@ import { seededRandom } from '../../core/rng';
 import { defaultSave, newGameState, type Debris } from '../state';
 import { breakDebris } from './debris';
 
+describe('reliquias doradas', () => {
+  it('una dorada siempre añade su tasación y puede soltar una reliquia temporal', () => {
+    const state = newGameState();
+    const golden: Debris = {
+      id: 99,
+      kind: 'golden',
+      x: 300,
+      y: 250,
+      vx: 0,
+      vy: 0,
+      rotation: 0,
+      spin: 0,
+      hp: 1,
+      maxHp: 1,
+      value: 1,
+      hitFlash: 0,
+      damaged: true,
+      collecting: false,
+    };
+    breakDebris(state, golden, () => 0);
+    expect(state.scrap).toBe(1);
+    expect(state.assessedUnits).toBe(10);
+    expect(state.debris.some((item) => item.kind === 'relic' && item.relicId)).toBe(true);
+  });
+});
+
 function breakSatellite(
   seed: number,
   deepLevel: number,

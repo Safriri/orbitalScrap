@@ -19,12 +19,14 @@ export function collideShip(
   ship.invulnerable = Math.max(0, ship.invulnerable - dt);
   const activeContacts = new Set<number>();
   const results: CollisionResult[] = [];
-  const stats = deriveStats(state.save);
+  const stats = deriveStats(state.save, false, state.relics);
   const mapDamage = CONFIG.maps[state.save.selectedMap]?.damageMultiplier ?? 1;
 
   for (const item of state.debris) {
-    if (item.collecting || item.boss || (item.entryDelay ?? 0) > 0) continue;
+    if (item.collecting || item.boss || item.kind === 'relic' || (item.entryDelay ?? 0) > 0)
+      continue;
     const hostile = isHostileKind(item.kind);
+    if (!hostile && !(item.kind in CONFIG.collision.peacefulDamage)) continue;
     if (!hostile && item.kind === 'fragment' && item.hp <= 0) continue;
     const radius = CONFIG.shipRadius + CONFIG.debris[item.kind].radius;
     if (distance(ship, item) >= radius) continue;
@@ -50,7 +52,16 @@ export function collideShip(
     const settingMultiplier = setting === 'reduced' ? 0.5 : setting === 'off' ? 0 : 1;
     const damage = baseDamage * (1 - stats.collisionResist) * mapDamage * settingMultiplier;
     if (damage > 0 && ship.invulnerable <= 0) {
+      if (state.relics.includes('ice_shield') && state.shieldTimer <= 0) {
+        state.shieldTimer = 12;
+        results.push({ damage: 0, hostile, breakdown: false });
+        continue;
+      }
       ship.hull = Math.max(0, ship.hull - damage);
+      if (ship.hull <= 0 && state.relics.includes('second_chance') && !state.secondChanceUsed) {
+        state.secondChanceUsed = true;
+        ship.hull = Math.ceil(ship.maxHull * 0.3);
+      }
       ship.invulnerable = stats.invulnerableSeconds;
       state.shake = Math.max(state.shake, CONFIG.collision.hitShake);
       state.save.statistics.damageTaken += damage;
@@ -77,6 +88,7 @@ export function finishBreakdown(state: GameState): void {
   state.debris = state.debris.filter((item) => !item.boss);
   state.bossId = null;
   state.mode = 'base';
+  state.relics = [];
   const stats = deriveStats(state.save);
   state.ship.maxHull = stats.maxHull;
   state.ship.hull = stats.maxHull;

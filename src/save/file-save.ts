@@ -1,5 +1,7 @@
 import { CONFIG } from '../game/config';
 import { defaultSave, type SaveData } from '../game/state';
+import { skills } from '../game/data/skills';
+import { RELICS } from '../game/data/relics';
 
 const object = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === 'object' && !Array.isArray(v);
@@ -9,14 +11,13 @@ const integer = (v: unknown, max?: number) => Math.floor(finite(v, max));
 export function sanitize(data: unknown): SaveData {
   if (
     !object(data) ||
-    ![1, 2, 3].includes(Number(data.version)) ||
+    ![1, 2, 3, 4].includes(Number(data.version)) ||
     typeof data.version !== 'number' ||
     !object(data.upgrades)
   )
     throw new Error('save');
   const save = defaultSave();
-  for (const node of CONFIG.upgrades)
-    save.upgrades[node.id] = integer(data.upgrades[node.id], node.max);
+  for (const node of skills) save.upgrades[node.id] = integer(data.upgrades[node.id], node.max);
   save.unlockedMaps = Math.max(1, integer(data.unlockedMaps, CONFIG.maps.length));
   save.selectedMap = integer(data.selectedMap, save.unlockedMaps - 1);
   save.coins = integer(data.coins);
@@ -53,6 +54,24 @@ export function sanitize(data: unknown): SaveData {
       damageTaken: finite(data.statistics.damageTaken),
       breakdowns: integer(data.statistics.breakdowns),
     };
+  if (data.version === 4) {
+    save.relicsSeen = Array.isArray(data.relicsSeen)
+      ? [
+          ...new Set(
+            data.relicsSeen.filter(
+              (id): id is string =>
+                typeof id === 'string' && RELICS.some((relic) => relic.id === id),
+            ),
+          ),
+        ].slice(0, 64)
+      : [];
+    if (typeof data.pulseKey === 'boolean') save.pulseKey = data.pulseKey;
+    if (object(data.statistics))
+      save.statistics = {
+        damageTaken: finite(data.statistics.damageTaken),
+        breakdowns: integer(data.statistics.breakdowns),
+      };
+  }
   return save;
 }
 // FNV-1a detects accidental edits. The file is deliberately portable and player-owned.
@@ -66,7 +85,7 @@ export function exportSave(data: SaveData, savedAt = new Date().toISOString()) {
     {
       game: 'orbital-scrap',
       format: 1,
-      saveVersion: 3,
+      saveVersion: 4,
       savedAt,
       checksum: checksum(JSON.stringify(data)),
       data,
@@ -82,7 +101,10 @@ export function importSave(text: string) {
   if (file.game !== 'orbital-scrap') throw new Error('game');
   if (file.format !== 1) throw new Error('format');
   if (
-    (file.saveVersion !== 1 && file.saveVersion !== 2 && file.saveVersion !== 3) ||
+    (file.saveVersion !== 1 &&
+      file.saveVersion !== 2 &&
+      file.saveVersion !== 3 &&
+      file.saveVersion !== 4) ||
     !object(file.data) ||
     file.data.version !== file.saveVersion
   )

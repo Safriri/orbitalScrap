@@ -11,10 +11,12 @@ import { applyAreaDamage, rollDamage } from './damage';
 import { type Debris, type GameState } from '../state';
 
 import { PALETTE } from '../../render/palette';
+import { addCombo, fireStorm, resolveArcChain, updateCombo } from './lightning';
+import { firePulse } from './pulse';
 
 const mapFor = (state: GameState): MapDefinition =>
   CONFIG.maps[state.save.selectedMap] ?? CONFIG.maps[0]!;
-const statsFor = (state: GameState) => deriveStats(state.save, state.time <= 5);
+const statsFor = (state: GameState) => deriveStats(state.save, state.time <= 5, state.relics);
 export class Simulation {
   width = 1000;
   height = 700;
@@ -29,8 +31,16 @@ export class Simulation {
     | 'breakdown'
     | 'hostile_destroyed'
     | 'hazard_warning'
+    | 'pulse'
+    | 'pulse_denied'
+    | 'storm'
+    | 'relic_offer'
+    | 'relic_pickup'
+    | 'boss_dash_warning'
   )[] = [];
+  private readonly pendingEvents: ('pulse' | 'pulse_denied')[] = [];
   private readonly contacts = new Set<number>();
+  private pendingPulse = false;
   resize(width: number, height: number): void {
     this.width = width;
     this.height = height;
@@ -46,6 +56,21 @@ export class Simulation {
     state.debris = [];
     state.texts = [];
     state.particles = [];
+    state.relics = [];
+    state.relicOffer = null;
+    state.pulseSecond = -1;
+    state.patchTimer = 10;
+    state.shieldTimer = 0;
+    state.secondChanceUsed = false;
+    state.pickupCount = 0;
+    state.arcs = [];
+    state.pulse = {
+      cooldown: 0,
+      charges: deriveStats(state.save).pulseCharges,
+      active: -1,
+      buffered: 0,
+    };
+    state.combo = { points: 0, timer: 0, decay: 0, stormCooldown: 0 };
     state.scrap = 0;
     state.time = deriveStats(state.save).roundSeconds;
     state.roundDuration = state.time;
@@ -99,6 +124,11 @@ export class Simulation {
       age: 0,
       boss: true,
       bossPhase: 0,
+      bossDashCooldown: CONFIG.bossDash.cooldown,
+      bossDashTelegraph: 0,
+      bossDashPause: 0,
+      bossDashRemaining: 0,
+      bossDashInterrupted: false,
     };
     state.debris.push(boss);
     state.bossId = boss.id;
@@ -106,12 +136,24 @@ export class Simulation {
 
   tick(state: GameState, dt: number): void {
     this.events.length = 0;
+    this.events.push(...this.pendingEvents.splice(0));
+    if (this.pendingPulse) {
+      this.pendingPulse = false;
+      this.activatePulse(state, false);
+    }
     if (state.mode !== 'round') return;
+    if (state.relicOffer) return;
+    state.arcs = state.arcs.filter((arc) => (arc.life -= dt) > 0);
     const stats = statsFor(state);
     state.time = Math.max(0, state.time - dt);
     state.width = this.width;
     state.height = this.height;
     followPointer(state, stats, dt);
+    this.updatePulse(state, dt, stats);
+    this.updateRelics(state, dt, stats);
+    updateCombo(state, dt);
+    const stormHits = fireStorm(state, stats, (item) => breakDebris(state, item, this.random));
+    if (stormHits) this.events.push('storm');
     state.spawnTimer -= dt;
     const target = Math.round(
       density(this.width, this.height) * (state.bossId !== null ? CONFIG.spawn.escort : 1),
@@ -126,7 +168,11 @@ export class Simulation {
       state.spawnTimer = CONFIG.spawn.interval;
     }
     this.updateDebris(state, dt, stats);
-    if (!state.bossSpawned && state.scrap >= bossThreshold(state.save)) this.summon(state);
+    if (
+      !state.bossSpawned &&
+      state.scrap >= bossThreshold(state.save, state.save.selectedMap, state.relics)
+    )
+      this.summon(state);
     this.updateHook(state, dt, stats);
     if (collideShip(state, dt, this.contacts).length) this.events.push('hit_taken');
     state.texts = state.texts.filter((text) => {
@@ -163,11 +209,120 @@ export class Simulation {
       state.debris = state.debris.filter((item) => !item.boss);
       state.bossId = null;
       state.mode = 'base';
+      state.relics = [];
       state.save.rounds += 1;
       state.ship.maxHull = deriveStats(state.save).maxHull;
       state.ship.hull = state.ship.maxHull;
       state.ship.invulnerable = 0;
     }
+  }
+
+  requestPulse(state: GameState): boolean {
+    if (state.mode !== 'round' || deriveStats(state.save).pulseUnlocked <= 0) return false;
+    if (state.pulse.cooldown > 0) {
+      state.pulse.buffered = CONFIG.pulse.buffer;
+      this.pendingEvents.push('pulse_denied');
+      return false;
+    }
+    this.pendingPulse = true;
+    this.pendingEvents.push('pulse');
+    return true;
+  }
+
+  resolveRelicOffer(state: GameState, replaceIndex: number | null): boolean {
+    const offered = state.relicOffer;
+    if (!offered) return false;
+    if (replaceIndex !== null && replaceIndex >= 0 && replaceIndex < state.relics.length)
+      state.relics.splice(replaceIndex, 1, offered);
+    state.relicOffer = null;
+    state.ship.maxHull = statsFor(state).maxHull;
+    state.ship.hull = Math.min(state.ship.hull, state.ship.maxHull);
+    if (replaceIndex !== null && !state.save.relicsSeen.includes(offered))
+      state.save.relicsSeen.push(offered);
+    return true;
+  }
+
+  private activatePulse(state: GameState, emit = true): void {
+    const stats = statsFor(state);
+    if (state.pulse.charges <= 0) return;
+    state.pulse.charges -= 1;
+    state.pulse.cooldown = stats.pulseCooldown;
+    state.pulse.active = 0;
+    state.pulseSecond = state.relics.includes('double_pulse') ? 0.2 : -1;
+    if (emit) this.events.push('pulse');
+    const hitIds = firePulse(state, stats, (item) => breakDebris(state, item, this.random));
+    if (stats.arcJumps || stats.pulseConductor) addCombo(state, hitIds.length);
+    for (const id of hitIds) {
+      const hitItem = state.debris.find((item) => item.id === id);
+      if (hitItem) addParticles(state, hitItem.x, hitItem.y, PALETTE.cool, 6, this.random);
+    }
+    if (!state.save.reduceEffects) state.shake = Math.max(state.shake, 2);
+    for (const id of hitIds) {
+      const target = state.debris.find((item) => item.id === id);
+      if (target)
+        resolveArcChain(
+          state,
+          target,
+          stats.pulseDamage,
+          stats,
+          this.random,
+          (item) => breakDebris(state, item, this.random),
+          stats.pulseConductor,
+        );
+    }
+  }
+
+  private updatePulse(state: GameState, dt: number, stats: ReturnType<typeof deriveStats>): void {
+    state.pulse.cooldown = Math.max(0, state.pulse.cooldown - dt);
+    state.pulse.active = state.pulse.active < 0 ? -1 : state.pulse.active + dt;
+    if (state.pulse.active >= CONFIG.pulse.expandSeconds) state.pulse.active = -1;
+    state.pulse.buffered = Math.max(0, state.pulse.buffered - dt);
+    if (state.pulseSecond > 0) state.pulseSecond = Math.max(0, state.pulseSecond - dt);
+    if (state.pulseSecond === 0 && state.relics.includes('double_pulse')) {
+      state.pulseSecond = -1;
+      state.pulse.active = 0;
+      const hits = firePulse(state, stats, (item) => breakDebris(state, item, this.random));
+      if (stats.arcJumps || stats.pulseConductor) addCombo(state, hits.length);
+      for (const id of hits) {
+        const hitItem = state.debris.find((item) => item.id === id);
+        if (hitItem) addParticles(state, hitItem.x, hitItem.y, PALETTE.cool, 4, this.random);
+      }
+      for (const id of hits) {
+        const target = state.debris.find((item) => item.id === id);
+        if (target)
+          resolveArcChain(
+            state,
+            target,
+            stats.pulseDamage,
+            stats,
+            this.random,
+            (item) => breakDebris(state, item, this.random),
+            stats.pulseConductor,
+          );
+      }
+    }
+    if (
+      state.pulse.buffered > 0 &&
+      state.pulse.cooldown <= CONFIG.pulse.buffer &&
+      state.pulse.charges > 0
+    ) {
+      state.pulse.buffered = 0;
+      this.activatePulse(state);
+    }
+    if (state.pulse.cooldown <= 0)
+      state.pulse.charges = Math.min(stats.pulseCharges, state.pulse.charges + 1);
+  }
+
+  private updateRelics(state: GameState, dt: number, stats: ReturnType<typeof deriveStats>): void {
+    state.shieldTimer = Math.max(0, state.shieldTimer - dt);
+    if (state.relics.includes('patch_bag')) {
+      state.patchTimer -= dt;
+      if (state.patchTimer <= 0) {
+        state.ship.hull = Math.min(state.ship.maxHull, state.ship.hull + 5);
+        state.patchTimer = 10;
+      }
+    }
+    state.ship.maxHull = stats.maxHull;
   }
 
   private updateDebris(state: GameState, dt: number, stats: ReturnType<typeof statsFor>): void {
@@ -177,6 +332,10 @@ export class Simulation {
     for (const item of [...state.debris]) {
       item.hitFlash = Math.max(0, item.hitFlash - dt * 3.5);
       item.age = (item.age ?? 1) + dt;
+      item.chargedUntil = Math.max(0, (item.chargedUntil ?? 0) - dt);
+      if (item.kind === 'golden' && item.age >= CONFIG.relics.goldenLifetime) item.hp = 0;
+      if (item.kind === 'relic' && item.age >= CONFIG.relics.pickupSeconds) item.hp = 0;
+      const dashing = this.updateBossDash(state, item, dt);
       if ((item.entryDelay ?? 0) > 0) {
         item.entryDelay = Math.max(0, (item.entryDelay ?? 0) - dt);
         continue;
@@ -197,7 +356,7 @@ export class Simulation {
       item.rotation += item.spin * dt;
       if (
         item.collecting ||
-        (item.kind === 'fragment' &&
+        ((item.kind === 'fragment' || item.kind === 'relic') &&
           (pulse ||
             distance(item, state.ship) < stats.magnetRadius + (item.shard ? stats.netRange : 0)) &&
           !item.boss)
@@ -217,11 +376,52 @@ export class Simulation {
         item.x += item.vx * dt;
         item.y += item.vy * dt;
         if (distance(item, state.ship) < CONFIG.shipRadius + 9) {
-          state.scrap += item.value;
-          state.assessedUnits +=
-            item.value *
-            stats.fragmentValue *
-            (state.time <= state.roundDuration * 0.2 ? 1 + stats.lateValue : 1);
+          if (item.kind === 'relic') {
+            if (item.relicId) {
+              if (state.relics.length < CONFIG.relics.slots) {
+                state.relics.push(item.relicId);
+                if (!state.save.relicsSeen.includes(item.relicId))
+                  state.save.relicsSeen.push(item.relicId);
+                state.ship.maxHull = statsFor(state).maxHull;
+                state.ship.hull = Math.min(state.ship.hull, state.ship.maxHull);
+                if (item.relicId === 'comet_helmet')
+                  state.ship.invulnerable = Math.max(state.ship.invulnerable, 2);
+                if (item.relicId === 'hourglass') {
+                  state.time += 4;
+                  state.roundDuration += 4;
+                }
+                this.events.push('relic_pickup');
+              } else {
+                state.relicOffer = item.relicId;
+                this.events.push('relic_offer');
+              }
+            }
+          } else {
+            const relicValue = state.relics.includes('double_or_nothing')
+              ? item.parentKind
+                ? 0.75
+                : 2
+              : 1;
+            state.scrap += item.value;
+            state.assessedUnits +=
+              item.value *
+              stats.fragmentValue *
+              (1 + stats.appraisalBonus) *
+              relicValue *
+              (state.time <= state.roundDuration * 0.2 ? 1 + stats.lateValue : 1);
+            state.pickupCount += 1;
+            if (
+              state.relics.includes('alchemy') &&
+              state.pickupCount % 20 === 0 &&
+              !state.debris.some((debris) => debris.kind === 'golden')
+            ) {
+              const golden = createDebris(state, state.width, state.height, 'golden', this.random);
+              golden.x = state.ship.x;
+              golden.y = state.ship.y;
+              golden.age = 1;
+              state.debris.push(golden);
+            }
+          }
           addParticles(state, item.x, item.y, PALETTE.coin, 5, this.random);
           this.events.push('pickup');
           item.y = this.height + 500;
@@ -231,10 +431,49 @@ export class Simulation {
         item.x += item.vx * dt;
         item.y += item.vy * dt;
         if (item.boss && item.age < CONFIG.bossEntry) continue;
-        item.vx *= CONFIG.debrisFriction;
-        item.vy *= CONFIG.debrisFriction;
+        if (!dashing) {
+          item.vx *= CONFIG.debrisFriction;
+          item.vy *= CONFIG.debrisFriction;
+        }
       }
     }
+  }
+
+  private updateBossDash(state: GameState, item: Debris, dt: number): boolean {
+    if (!item.boss || (item.age ?? 0) < CONFIG.bossEntry) return false;
+    item.bossDashPause = Math.max(0, (item.bossDashPause ?? 0) - dt);
+    if (item.bossDashPause > 0) return false;
+    if ((item.bossDashTelegraph ?? 0) > 0) {
+      item.bossDashTelegraph = Math.max(0, item.bossDashTelegraph! - dt);
+      if (item.bossDashTelegraph === 0) {
+        const dx = (item.dashTargetX ?? state.ship.x) - item.x;
+        const dy = (item.dashTargetY ?? state.ship.y) - item.y;
+        const length = Math.max(1, Math.hypot(dx, dy));
+        item.vx = (dx / length) * CONFIG.bossDash.speed;
+        item.vy = (dy / length) * CONFIG.bossDash.speed;
+        item.bossDashRemaining = CONFIG.bossDash.duration;
+      }
+      return true;
+    }
+    if ((item.bossDashRemaining ?? 0) > 0) {
+      item.bossDashRemaining = Math.max(0, item.bossDashRemaining! - dt);
+      if (item.bossDashRemaining === 0) {
+        item.vx = 0;
+        item.vy = 0;
+        item.bossDashCooldown = CONFIG.bossDash.cooldown;
+        item.bossDashInterrupted = false;
+      }
+      return true;
+    }
+    item.bossDashCooldown = Math.max(0, (item.bossDashCooldown ?? CONFIG.bossDash.cooldown) - dt);
+    if (item.bossDashCooldown <= 0) {
+      item.bossDashTelegraph = CONFIG.bossDash.telegraph;
+      item.bossDashInterrupted = false;
+      item.dashTargetX = state.ship.x;
+      item.dashTargetY = state.ship.y;
+      this.events.push('boss_dash_warning');
+    }
+    return false;
   }
 
   private updateHook(state: GameState, dt: number, stats: ReturnType<typeof statsFor>): void {
@@ -246,6 +485,7 @@ export class Simulation {
       for (const item of state.debris) {
         if (
           item.collecting ||
+          item.kind === 'relic' ||
           item.hp <= 0 ||
           (item.entryDelay ?? 0) > 0 ||
           distance(state.ship, item) > stats.range
@@ -361,6 +601,10 @@ export class Simulation {
       state.debris = state.debris.filter((item) => item.hp > 0 || item.collecting);
       state.shake = Math.max(state.shake, hit.critical ? 6 : 1.5);
       this.events.push(hit.critical ? 'crit' : 'hit');
+      if (stats.arcJumps) addCombo(state);
+      resolveArcChain(state, target, hit.amount, stats, this.random, (item) =>
+        breakDebris(state, item, this.random),
+      );
       hook.phase = 'back';
       hook.elapsed = 0;
       hook.targetX = target.x;

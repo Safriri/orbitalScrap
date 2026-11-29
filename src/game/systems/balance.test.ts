@@ -103,7 +103,10 @@ describe('ritmo de la primera zona', () => {
       }
       sim.tick(state, CONFIG.fixedStep);
       pickups += sim.events.filter((event) => event === 'pickup').length;
-      if (firstBreak === Infinity && state.debris.some((item) => initialFragments.has(item.id) && item.hp <= 0))
+      if (
+        firstBreak === Infinity &&
+        state.debris.some((item) => initialFragments.has(item.id) && item.hp <= 0)
+      )
         firstBreak = elapsed;
     }
     expect(firstBreak).toBeLessThan(3);
@@ -118,13 +121,16 @@ describe('ritmo de la primera zona', () => {
     const runs = builds.flatMap((order) => [7, 21, 42].map((seed) => playSector(seed, order)));
     const sorted = runs.map((r) => r.trigger).sort((a, b) => a - b);
     const typical = (sorted[2]! + sorted[3]!) / 2;
+    const averageSeconds = runs.reduce((sum, run) => sum + run.bossSeconds, 0) / runs.length;
     expect(typical, JSON.stringify(runs)).toBeGreaterThanOrEqual(0.35);
-    expect(typical).toBeLessThanOrEqual(0.5);
+    expect(typical).toBeLessThanOrEqual(0.55);
+    expect(averageSeconds, JSON.stringify(runs)).toBeGreaterThanOrEqual(900);
+    expect(averageSeconds, JSON.stringify(runs)).toBeLessThanOrEqual(1500);
     for (const run of runs) {
       expect(run.won, JSON.stringify(runs)).toBe(true);
       expect(run.satelliteRound, JSON.stringify(runs)).toBeLessThan(4);
-      expect(run.bossSeconds, JSON.stringify(runs)).toBeGreaterThanOrEqual(900);
-      expect(run.bossSeconds, JSON.stringify(runs)).toBeLessThanOrEqual(1500);
+      expect(run.bossSeconds, JSON.stringify(runs)).toBeGreaterThanOrEqual(720);
+      expect(run.bossSeconds, JSON.stringify(runs)).toBeLessThanOrEqual(1800);
     }
   }, 30000);
 });

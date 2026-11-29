@@ -1,5 +1,17 @@
 # Decisiones de implementación
 
+## H1.5 · Pulso, combos y reliquias (v0.3.5)
+
+- Se añaden 11 nodos de Ola 2 para pulso, conducción eléctrica y botín dorado; el catálogo queda en 77 nodos. Los nodos nuevos están ocultos hasta desbloquear sus requisitos.
+- La habilidad activa se dispara con clic izquierdo durante la expedición; Espacio es una alternativa configurable. Su radio se limita al 20 % del lado menor de la ventana para evitar que vacíe el campo en pantallas grandes. Las cargas se recargan por tiempo.
+- La cadena de rayos consume un RNG sembrado, elige objetivos cercanos sin repetir y reduce el daño por salto. La tormenta y las piezas conductoras requieren las mejoras de Ola 2.
+- El inventario admite tres reliquias. Al completarlo, la simulación se pausa y el jugador elige reemplazar o descartar; no hay temporizador de decisión para evitar perder una recompensa. Los efectos temporales terminan con la expedición.
+- El guardado sube a v4 para conservar reliquias vistas y asignación del control alternativo; la migración conserva el progreso anterior y el sanitizador solo acepta ids conocidos.
+- El dash de jefe usa aviso de 1,1 s, avance de 0,45 s a 520 px/s y enfriamiento de 6 s. El pulso puede interrumpirlo una vez, con pausa de 0,4 s. Son valores provisionales porque no se entregó una especificación de jefe.
+- El umbral de jefe del primer mapa sube a 44 unidades para compensar la aportación de chatarra dorada. La prueba de balance automatizada verifica los objetivos de tiempo.
+- Algunos efectos de reliquia usan ganchos compactos sobre sistemas existentes. El audio del pulso y los rayos usa eventos procedurales ya disponibles; no se añaden recursos ni dependencias.
+- La inspección jugada en navegador real continúa pendiente por el permiso local. Smoke en jsdom no sustituye la revisión visual.
+
 ## H1.4 · Integridad y peligros (v0.3.4)
 
 - El documento de tiers de nave (21) no venía en la entrega. Como base temporal se fija casco T1 en 100 de integridad; cada nivel de Blindaje reforzado añade 15 (máximo 250 con nivel 10). Aterrizaje suave suma 5 puntos porcentuales de resistencia por nivel, limitada globalmente al 60 %. Propulsores evasivos añade 0,05 s de invulnerabilidad y 8 % de resistencia al empuje por nivel (tope 80 %).

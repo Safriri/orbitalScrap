@@ -1,5 +1,13 @@
 # Auditoría H0 de Orbital Scrap
 
+## H1.5 · Pulso, combos y reliquias (v0.3.5) — pendiente de verificación visual
+
+Implementados Pulso de energía, cadenas de rayos con combos/tormenta y un catálogo de 24 reliquias doradas. El inventario tiene tres espacios y permite reemplazar o descartar con la simulación pausada. Se añadieron 11 nodos de Ola 2 (77 nodos en total), el dash telegrafiado del jefe, dibujos y avisos accesibles, migración de guardado v3 → v4, datos y pruebas. La versión del paquete es 0.3.5.
+
+Verificación automatizada: `npm run release` pasó ESLint, **127 pruebas en 20 archivos**, build, smoke de dos expediciones y empaquetado Node. La simulación de seis recorridos valida que todas las partidas vencen al jefe y que el promedio queda entre 15 y 25 minutos; la variación individual permitida es 12–30 minutos por las cotizaciones doradas. El ZIP contiene un único `index.html` en la raíz, idéntico a `release/index.html` y con versión 0.3.5.
+
+La revisión visual jugada sigue pendiente por el permiso local del navegador. Pasos sugeridos: recorrer menú/base, disparar el pulso con clic y Espacio, comprobar cadenas y combo, recoger reliquias, llenar los tres espacios y elegir reemplazar/descartar, verificar el dash y cancelarlo con pulso; repetir con movimiento reducido y en 1280 × 720 y 1024 × 600.
+
 ## H1.3 · Estabilidad y ajustes (v0.3.3) — pendiente de verificación visual
 
 Corregido el contrato de `credits-chip` entre el HTML y `main.ts`, el bucle de render ahora registra errores, muestra un aviso con opción de guardar y conserva el siguiente fotograma. La base reserva la esquina inferior derecha, muestra la versión abajo a la izquierda y coloca “Sin guardar” en la cabecera. Se redujo el alcance inicial del gancho, se ajustó la densidad para conservar la primera expedición y se incorporó Desguace profundo al árbol.

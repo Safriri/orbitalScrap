@@ -5,6 +5,7 @@ import { PALETTE } from '../../render/palette';
 import { createDebris, capacity } from './spawn';
 import { deriveStats } from '../data/upgrades';
 import { HAZARDS, isHostileKind } from '../data/hazards';
+import { chooseRelic } from '../data/relics';
 export const addParticles = (
   state: GameState,
   x: number,
@@ -34,8 +35,47 @@ export const breakDebris = (state: GameState, item: Debris, random: () => number
   const child: DebrisKind | null =
     item.kind === 'satellite' ? 'chunk' : item.kind === 'chunk' ? 'fragment' : null;
   const tone =
-    item.kind === 'satellite' ? PALETTE.coin : item.kind === 'chunk' ? PALETTE.coral : PALETTE.mint;
+    item.kind === 'golden' || item.kind === 'satellite'
+      ? PALETTE.coin
+      : item.kind === 'chunk'
+        ? PALETTE.coral
+        : PALETTE.mint;
   addParticles(state, item.x, item.y, tone, item.kind === 'satellite' ? 24 : 12, random);
+  if (item.kind === 'golden') {
+    const stats = deriveStats(state.save, false, state.relics);
+    state.scrap += item.value;
+    state.assessedUnits += item.value * stats.fragmentValue * CONFIG.relics.goldenValueMultiplier;
+  }
+  if (state.relics.includes('embers')) {
+    for (const nearby of state.debris) {
+      if (
+        nearby.id !== item.id &&
+        Math.hypot(nearby.x - item.x, nearby.y - item.y) <= CONFIG.impactRadius
+      ) {
+        nearby.corrosion = Math.max(nearby.corrosion ?? 0, 1);
+        nearby.corrosionTime = Math.max(nearby.corrosionTime ?? 0, 4);
+      }
+    }
+  }
+  if (
+    item.kind === 'golden' &&
+    random() < deriveStats(state.save, false, state.relics).relicDropChance
+  ) {
+    const relic = chooseRelic(
+      state.relics,
+      random,
+      state.save.upgrades.compactor > 0 ? ['double_or_nothing'] : [],
+    );
+    if (relic) {
+      const drop = createDebris(state, state.width, state.height, 'relic', random);
+      drop.x = item.x;
+      drop.y = item.y;
+      drop.vx = randomBetween(-28, 28, random);
+      drop.vy = randomBetween(-38, 12, random);
+      drop.relicId = relic.id;
+      state.debris.push(drop);
+    }
+  }
   if (item.boss) {
     state.bossId = null;
     const map = CONFIG.maps[state.save.selectedMap]!;
@@ -71,8 +111,10 @@ export const breakDebris = (state: GameState, item: Debris, random: () => number
   }
   if (child) {
     const count = 2 + Math.floor(random() * 2);
-    const stats = deriveStats(state.save);
-    const expectedDeepPieces = item.boss ? 0 : stats.extraPieces;
+    const stats = deriveStats(state.save, false, state.relics);
+    const expectedDeepPieces = item.boss
+      ? 0
+      : stats.extraPieces + (state.relics.includes('fission') ? 1 : 0);
     const deepPieces = expectedDeepPieces
       ? Math.floor(expectedDeepPieces) +
         (random() < expectedDeepPieces - Math.floor(expectedDeepPieces) ? 1 : 0)
@@ -94,6 +136,7 @@ export const breakDebris = (state: GameState, item: Debris, random: () => number
         random,
       );
       shard.shard = true;
+      shard.parentKind = item.kind;
       shard.age = 1;
       const angle = random() * Math.PI * 2;
       const impulse = randomBetween(60, 170, random);

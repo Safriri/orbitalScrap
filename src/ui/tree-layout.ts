@@ -53,7 +53,7 @@ export function layoutTree(nodes: readonly (typeof skills)[number][]) {
       const angle =
         ((branches.indexOf(branch) + (peers.indexOf(node) + 0.5) / peers.length - 0.5) * Math.PI) /
         4;
-      const radius = d === 0 ? 0 : d * 145 + 55;
+      const radius = d === 0 ? 0 : d * 300 + 400 + peers.indexOf(node) * 45;
       positions.set(node.id, { x: radius * Math.cos(angle), y: radius * Math.sin(angle) });
     }
   }

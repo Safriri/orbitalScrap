@@ -70,19 +70,30 @@ isRevealed(id) =
 | `chain` ⛓       | Gancho en cadena     | `pierce` + `crit`      | +8 % de prob. de rebotar a otro objeto cercano con el 50 % del daño                   |   520 |  1,55 |  10 | O2        |
 | `double_hook` ⛓ | Doble gancho         | `chain` + `cooldown_2` | Un segundo gancho golpea al 2.º objetivo más cercano (40 % del daño, +10 % por nivel) |  2500 |  2,00 |   5 | O2        |
 
-### Rama 2 — Impacto (9)
+### Rama 2 — Impacto (20)
 
-| id            | Nombre           | Requiere                  | Efecto por nivel                                                                              | Coste | Crec. | Máx | Ola       |
-| ------------- | ---------------- | ------------------------- | --------------------------------------------------------------------------------------------- | ----: | ----: | --: | --------- |
-| `area`        | Pulso de impacto | `cooldown`                | +14 % de radio y +2,5 pp de daño en área                                                      |    28 |  1,40 |  20 | existente |
-| `crit`        | Núcleo brillante | `area`                    | +3,5 pp de prob. crítica (máx 60 %) y +0,12 al multiplicador                                  |    35 |  1,45 |  15 | existente |
-| `crit_power`  | Lente focal      | `crit`                    | +0,15 al multiplicador crítico                                                                |   120 |  1,42 |  20 | O1        |
-| `finisher`    | Golpe de gracia  | `area`                    | +12 % de daño contra objetos con < 30 % de vida                                               |   180 |  1,45 |  12 | O1        |
-| `overdrive` ⛓ | Sobrecarga       | `crit_power` + `finisher` | Cada 12 golpes, el siguiente hace +60 % de daño (+10 % por nivel)                             |   650 |  1,60 |   8 | O1        |
-| `corrosion` ⛓ | Óxido corrosivo  | `finisher` + `range_2`    | Los golpes aplican corrosión: 8 % del daño del golpe por segundo durante 3 s (+1 % por nivel) |   450 |  1,50 |  10 | O1        |
-| `echo`        | Eco              | `crit_power`              | 6 % de prob. de que el golpe se repita al 50 %                                                |   700 |  1,60 |  10 | O1        |
-| `shockwave` ⛓ | Onda expansiva   | `crit_power` + `magnet_2` | Los críticos emiten una onda que empuja las piezas hacia la nave y daña al 30 % en radio ×2   |  1200 |  1,60 |   8 | O1        |
-| `armor_break` | Rompe-blindajes  | `finisher`                | Ignora un 10 % más de la reducción del blindaje                                               |   300 |  1,50 |   6 | O2        |
+| id                    | Nombre              | Requiere                     | Efecto por nivel                                                                              | Coste | Crec. | Máx | Ola       |
+| --------------------- | ------------------- | ---------------------------- | --------------------------------------------------------------------------------------------- | ----: | ----: | --: | --------- |
+| `area`                | Pulso de impacto    | `cooldown`                   | +14 % de radio y +2,5 pp de daño en área                                                      |    28 |  1,40 |  20 | existente |
+| `crit`                | Núcleo brillante    | `area`                       | +3,5 pp de prob. crítica (máx 60 %) y +0,12 al multiplicador                                  |    35 |  1,45 |  15 | existente |
+| `crit_power`          | Lente focal         | `crit`                       | +0,15 al multiplicador crítico                                                                |   120 |  1,42 |  20 | O1        |
+| `finisher`            | Golpe de gracia     | `area`                       | +12 % de daño contra objetos con < 30 % de vida                                               |   180 |  1,45 |  12 | O1        |
+| `overdrive` ⛓         | Sobrecarga          | `crit_power` + `finisher`    | Cada 12 golpes, el siguiente hace +60 % de daño (+10 % por nivel)                             |   650 |  1,60 |   8 | O1        |
+| `corrosion` ⛓         | Óxido corrosivo     | `finisher` + `range_2`       | Los golpes aplican corrosión: 8 % del daño del golpe por segundo durante 3 s (+1 % por nivel) |   450 |  1,50 |  10 | O1        |
+| `echo`                | Eco                 | `crit_power`                 | 6 % de prob. de que el golpe se repita al 50 %                                                |   700 |  1,60 |  10 | O1        |
+| `shockwave` ⛓         | Onda expansiva      | `crit_power` + `magnet_2`    | Los críticos emiten una onda que empuja las piezas hacia la nave y daña al 30 % en radio ×2   |  1200 |  1,60 |   8 | O1        |
+| `armor_break`         | Rompe-blindajes     | `finisher`                   | Ignora un 10 % más de la reducción del blindaje                                               |   300 |  1,50 |   6 | O2        |
+| `pulse_power`         | Pulso de energía    | `crit_power`                 | Desbloquea el pulso manual; +12 % de daño del pulso por nivel                                 |   900 |  1,65 |  15 | H1.5      |
+| `pulse_radius`        | Onda expansiva      | `pulse_power`                | +10 % de radio por nivel                                                                      |  1100 |  1,55 |  12 | H1.5      |
+| `pulse_recharge`      | Condensador rápido  | `pulse_power`                | −5 % de recarga por nivel, suelo 4 s                                                          |  1200 |  1,55 |  14 | H1.5      |
+| `pulse_charge`        | Doble condensador   | `pulse_recharge` (nivel 5)   | +1 carga acumulable                                                                           |  9000 |  1,00 |   1 | H1.5      |
+| `pulse_conductor` ⛓   | Conductor de pulso  | `pulse_power` + `crit_power` | +1 salto de rayo del pulso por nivel                                                          |  2200 |  1,70 |   4 | H1.5      |
+| `pulse_pull`          | Vórtice de pulso    | `pulse_radius`               | El pulso atrae fragmentos pequeños                                                            |  3000 |  1,70 |   6 | H1.5      |
+| `arc_chance`          | Carga estática      | `chain`                      | +3 pp de probabilidad de arco por nivel                                                       |  1100 |  1,50 |  15 | H1.5      |
+| `arc_jumps`           | Salto voltaico      | `chain`                      | +1 salto de arco cada 3 niveles                                                               |  1400 |  1,55 |  12 | H1.5      |
+| `arc_power`           | Conductor de cobre  | `arc_chance`                 | +8 % de daño de arco por nivel                                                                |  1300 |  1,55 |  15 | H1.5      |
+| `storm_cooldown`      | Tormenta contenida  | `arc_jumps`                  | −0,4 s de recarga de Tormenta por nivel                                                       |  1800 |  1,60 |   8 | H1.5      |
+| `conductive_debris` ⛓ | Chatarra conductora | `arc_jumps` + `armor_break`  | Objetivos alcanzados quedan cargados 2 s y atraen arcos                                       |  2800 |  1,70 |   1 | H1.5      |
 
 ### Rama 3 — Nave (10)
 
@@ -168,10 +179,10 @@ Mejoran el combate contra el jefe, que ahora aparece **dentro de la expedición*
 
 ## 3. Resumen
 
-- **66 nodos** en 8 ramas: 9 + 9 + 10 + 10 + 10 + 6 + 7 + 5.
-- **10 existentes** (ids sin cambios), **41 activos** (incluyen los 10 existentes) y **25 de Ola 2**.
+- **77 nodos** en 8 ramas: 9 + 20 + 10 + 10 + 10 + 6 + 7 + 5.
+- **10 existentes** (ids sin cambios), **41 activos** (incluyen los 10 existentes) y **36 de Ola 2**; 11 nodos de Impacto se añadieron en H1.5.
 - **31 nodos convergentes** (⛓), muchos entre ramas distintas (Impacto + Recolección en `shockwave`, Gancho + Impacto en `chain`, Nave + Impacto en `abrasive_trail`, Recolección + Nave en `golden_hour`, Cazador + Tasación en `boss_bounty`, etc.).
-- Mecánicas nuevas más allá de subir estadísticas: tensión de cable, corrosión, eco, onda expansiva, estela abrasiva, pulso imantado, hora dorada, reciclador, doble gancho, almanaque, mercado negro, sonda y cebo de jefe, drones imantadores.
+- Mecánicas nuevas más allá de subir estadísticas: tensión de cable, corrosión, eco, onda expansiva, estela abrasiva, pulso imantado, hora dorada, reciclador, doble gancho, almanaque, mercado negro, sonda y cebo de jefe, drones imantadores, pulso activo, rayos y tormenta.
 - Los **costes de nodos convergentes** son más altos a propósito: dan una decisión real sobre qué camino abrir antes. La simulación de economía debe confirmar que ningún camino es obviamente dominante.
 
 ### Fórmulas nuevas para `deriveStats` (Ola 1)
