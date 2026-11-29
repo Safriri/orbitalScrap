@@ -1,7 +1,11 @@
 # Historial de cambios
 
-## 0.3.7
+## 0.3.8
 
+- El arrastre del árbol ya no selecciona el texto de niveles e iconos; se puede seguir desplazando el lienzo sin que la selección del navegador interfiera.
+- La smoke comprueba que el artefacto publicado conserva esta regla.
+
+## 0.3.7
 - Centrada horizontalmente la base en pantallas anchas y fullscreen. Antes el panel llegaba al ancho máximo y quedaba pegado al borde izquierdo, dejando el espacio libre solo a la derecha.
 - Añadida una comprobación del layout que conserva el centrado del panel al cambiar los estilos.
 

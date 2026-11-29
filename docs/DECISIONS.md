@@ -94,3 +94,7 @@ El arranque ofrece Nueva partida y Cargar partida. El archivo JSON v2 contiene l
 La velocidad inicial es 240 px/s, la ganancia 3,2 y la aceleración 900 px/s². Propulsores añade 34 px/s por nivel. El HUD deja pasar los eventos de puntero y la última posición válida sigue siendo el objetivo al abandonar la ventana.
 
 La primera prueba del mundo inicial usó 30 unidades por expedición. Tras medir seis recorridos se fijó el umbral en 37. El segundo mundo comienza en 60. El eclipse añade 10 s, más 4 s por nivel de Cebo, una sola vez por expedición. El primer nivel de Cable reforzado cuesta un crédito para que baste la primera pieza recuperada. La curva posterior usa el factor 1,67. La muestra y los tiempos figuran en BALANCE.md.
+
+## H1.8 · Arrastre del árbol (v0.3.8)
+
+El lienzo del árbol desactiva la selección de texto mediante `user-select: none`; la selección accidental de números de nivel interrumpía el gesto de arrastre en navegadores de escritorio. Se conserva la interacción de botones y la prueba smoke asegura que la regla llega al HTML autocontenido.

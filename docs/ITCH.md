@@ -4,6 +4,10 @@
 
 Desmonta satélites con tu gancho automático, recupera chatarra y mejora tu nave en una estación orbital. Cada expedición es un día lunar y el mercado determina cuánto valdrá tu carga.
 
+## Novedades de la versión 0.3.8
+
+El arrastre del árbol de habilidades ya no selecciona los números de nivel ni bloquea el desplazamiento.
+
 ## Novedades de la versión 0.3.7
 
 La base queda centrada al jugar en fullscreen o en una ventana panorámica.

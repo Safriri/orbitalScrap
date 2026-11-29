@@ -1,5 +1,9 @@
 # Auditoría H0 de Orbital Scrap
 
+## H1.8 · Arrastre del árbol (v0.3.8) — verificado
+
+El lienzo del árbol desactiva la selección de texto, incluida la regla prefijada para WebKit. La smoke verifica el CSS en el HTML autocontenido. `npm run release` pasó ESLint, **127 pruebas en 20 archivos**, build, smoke y empaquetado Node. Abrí el HTML publicado en Chrome, inicié una partida y arrastré el lienzo cruzando la etiqueta Cable reforzado: el árbol se desplazó sin resaltar el texto y el nodo mantuvo su interacción. El ZIP contiene el HTML autocontenido v0.3.8.
+
 ## H1.7 · Centrado de fullscreen (v0.3.7) — verificado
 
 La captura del autor mostraba el panel máximo de 1440 px pegado al borde izquierdo, con el espacio sobrante entero a la derecha. `#base-screen` anulaba el centrado heredado con `place-items: stretch`. Se conserva el estiramiento vertical y se centra el panel horizontalmente. El smoke comprueba también que el CSS de centrado llega al HTML autocontenido.

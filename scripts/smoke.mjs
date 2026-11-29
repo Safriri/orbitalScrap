@@ -26,6 +26,9 @@ if (!/<div class="build-tag" id="app-version"><\/div>/.test(html))
 check(
   /#base-screen\{[^}]*justify-items:center/.test(html),
   'el panel de la base conserva el centrado horizontal en fullscreen',
+);check(
+  /\.graph-view\{[^}]*user-select:none/.test(html),
+  'el lienzo del árbol evita seleccionar texto al arrastrarlo',
 );
 const bundle = module[1];
 html = html.replace(module[0], '').replace(/<style>[\s\S]*?<\/style>/, '');

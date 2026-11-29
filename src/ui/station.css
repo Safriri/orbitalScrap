@@ -725,6 +725,8 @@ body.in-menu .side-rail {
   border-radius: 12px;
   background: radial-gradient(ellipse at center, var(--panel-dark), transparent);
   touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
   cursor: grab;
 }
 .graph-stage {
