@@ -12,7 +12,7 @@ El tasador paga en **créditos orbitales**. Empieza por Cable reforzado. Al comp
 
 La base se adapta al alto de la ventana. El detalle y los botones de compra permanecen visibles; en pantallas estrechas, el detalle pasa a una hoja inferior. En el árbol, pulsa **0** o **Centrar** para ajustar la vista a las habilidades reveladas.
 
-La versión 0.3.5 añade un pulso manual que empuja y daña piezas, una cadena de rayos que crece con la racha, chatarra dorada y reliquias temporales. El jefe avisa de sus embestidas y el pulso puede interrumpir el aviso. El Espacio puede activarse como tecla alternativa en Opciones. La versión anterior añadió integridad, colisiones, averías y asteroides hostiles desde el segundo mundo.
+La versión 0.3.6 corrige el orden de carga del juego autocontenido para que los botones respondan también dentro del visor de itch.io. La smoke comprueba ahora el artefacto empaquetado. La versión 0.3.5 añadió un pulso manual que empuja y daña piezas, cadenas de rayos, chatarra dorada y reliquias temporales. El jefe avisa de sus embestidas y el pulso puede interrumpir el aviso. El Espacio puede activarse como tecla alternativa en Opciones.
 
 ## Guardar y cargar
 
@@ -54,4 +54,4 @@ Canvas 2D, TypeScript estricto y Vite. Los menús usan HTML/CSS; los fondos, nav
 
 Consulta [docs/DECISIONS.md](docs/DECISIONS.md) para las decisiones de implementación, [docs/BALANCE.md](docs/BALANCE.md) para los valores iniciales y [docs/ORBITAL_SCRAP_BRIEF.md](docs/ORBITAL_SCRAP_BRIEF.md) para la especificación original.
 
-El estado de aceptación de la v0.3.5 y las verificaciones visuales pendientes se registran en [STATUS.md](docs/STATUS.md).
+El estado de aceptación de la v0.3.6 y las verificaciones visuales pendientes se registran en [STATUS.md](docs/STATUS.md).

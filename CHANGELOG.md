@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 0.3.6
+
+- Corregido el empaquetado autocontenido para conservar `<script type="module">`; el JavaScript espera a que el navegador haya leído el HTML antes de buscar los controles y registrar sus eventos.
+- `npm run smoke` ahora prueba el mismo HTML autocontenido que se publica en itch.io y falla si el módulo, el indicador de versión o la interacción de los botones no están disponibles.
+
 ## 0.3.5
 
 - Añadido el pulso de energía con clic izquierdo, anillo de recarga, buffer de 150 ms, empuje y opción de Espacio.

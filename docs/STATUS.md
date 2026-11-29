@@ -1,5 +1,11 @@
 # Auditoría H0 de Orbital Scrap
 
+## H1.6 · Hotfix de empaquetado (v0.3.6) — corregido, pendiente de subir a itch.io
+
+Reproduje que el menú de itch.io no respondía. La consola identificó `Falta el elemento #app-version`; comprobé que el HTML publicado sí incluye el nodo, pero el empaquetador había convertido el script de módulo en un script clásico síncrono dentro de `<head>`. Al ejecutarse antes de parsear el body, el arranque abortaba antes de asociar los botones. El empaquetador conserva `type="module"` y valida el nodo en el release. Probé `release/index.html` en Chrome: «Nueva partida» abrió la base y «Tasación» cambió de pestaña correctamente.
+
+`npm run release` pasó ESLint, **127 pruebas en 20 archivos**, TypeScript/Vite build y smoke del HTML autocontenido: inició la base, avanzó y terminó dos expediciones, tasó la carga y no registró errores. La página pública todavía sirve el build 0.3.5; queda pendiente reemplazar allí el ZIP y confirmar los controles después de la actualización. El archivo nuevo debe subirse manualmente a itch.io.
+
 ## H1.5 · Pulso, combos y reliquias (v0.3.5) — pendiente de verificación visual
 
 Implementados Pulso de energía, cadenas de rayos con combos/tormenta y un catálogo de 24 reliquias doradas. El inventario tiene tres espacios y permite reemplazar o descartar con la simulación pausada. Se añadieron 11 nodos de Ola 2 (77 nodos en total), el dash telegrafiado del jefe, dibujos y avisos accesibles, migración de guardado v3 → v4, datos y pruebas. La versión del paquete es 0.3.5.

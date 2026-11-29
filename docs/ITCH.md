@@ -4,6 +4,10 @@
 
 Desmonta satélites con tu gancho automático, recupera chatarra y mejora tu nave en una estación orbital. Cada expedición es un día lunar y el mercado determina cuánto valdrá tu carga.
 
+## Novedades de la versión 0.3.6
+
+Corrección del arranque del ZIP autocontenido para que los botones respondan dentro del visor de itch.io. La nueva smoke recorre la copia empaquetada.
+
 ## Novedades de la versión 0.3.5
 
 - La base se adapta al tamaño de la ventana sin desplazar la pantalla completa.

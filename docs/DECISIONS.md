@@ -1,5 +1,12 @@
 # Decisiones de implementación
 
+## H1.6 · Arranque del release autocontenido (v0.3.6)
+
+- La revisión de la página de itch.io encontró que el menú se dibujaba, pero ningún control respondía. La consola mostraba `Falta el elemento #app-version`.
+- El HTML publicado sí contenía el elemento; la causa era el empaquetador: reemplazaba el módulo externo por un `<script>` clásico en el `<head>`, eliminando `type="module"` y ejecutándolo antes de que el parser alcanzase el `<body>`.
+- El empaquetador conserva ahora `type="module"`, por lo que el módulo diferido accede al DOM ya construido. La smoke lee `release/index.html`, exige el tipo de script y el indicador de versión, y simula las dos expediciones sobre el mismo paquete.
+- Esta corrección produce un ZIP nuevo. Itch.io no se actualiza automáticamente al hacer push a GitHub; hay que sustituir en la página el archivo por `release/orbital-scrap-itch.zip` de v0.3.6.
+
 ## H1.5 · Pulso, combos y reliquias (v0.3.5)
 
 - Se añaden 11 nodos de Ola 2 para pulso, conducción eléctrica y botín dorado; el catálogo queda en 77 nodos. Los nodos nuevos están ocultos hasta desbloquear sus requisitos.

@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { JSDOM, VirtualConsole } from 'jsdom';
 
-const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+const release = fileURLToPath(new URL('../release/', import.meta.url));
 const errors = [];
 const failures = [];
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -18,14 +18,17 @@ const check = (condition, message) => {
   console.log(`${condition ? 'OK  ' : 'FALLO'} ${message}`);
 };
 
-let html = readFileSync(dist + 'index.html', 'utf8');
-let bundle = '';
-html = html.replace(/<script type="module"[^>]*src="([^"]+)"[^>]*><\/script>/, (_, src) => {
-  bundle = readFileSync(dist + src.replace(/^\.\//, ''), 'utf8');
-  return '';
-});
-html = html.replace(/<link rel="stylesheet"[^>]*>/, '');
-html = html.replace('</body>', () => `<script>${bundle.replace(/<\/script/g, '<\\/script')}</script></body>`);
+let html = readFileSync(release + 'index.html', 'utf8');
+const module = html.match(/<script type="module">([\s\S]*?)<\/script>/);
+if (!module) throw new Error('El release debe conservar un script module diferido.');
+if (!/<div class="build-tag" id="app-version"><\/div>/.test(html))
+  throw new Error('El release debe incluir el nodo de versión #app-version.');
+const bundle = module[1];
+html = html.replace(module[0], '').replace(/<style>[\s\S]*?<\/style>/, '');
+html = html.replace(
+  '</body>',
+  () => `<script>${bundle.replace(/<\/script/g, '<\\/script')}</script></body>`,
+);
 
 const virtualConsole = new VirtualConsole();
 virtualConsole.on('jsdomError', (error) => errors.push(error.detail?.stack ?? error.message));
@@ -51,8 +54,18 @@ const audioNode = () => ({
   start() {},
   stop() {},
   disconnect() {},
-  gain: { value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} },
-  frequency: { value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} },
+  gain: {
+    value: 0,
+    setValueAtTime() {},
+    linearRampToValueAtTime() {},
+    exponentialRampToValueAtTime() {},
+  },
+  frequency: {
+    value: 0,
+    setValueAtTime() {},
+    linearRampToValueAtTime() {},
+    exponentialRampToValueAtTime() {},
+  },
   Q: { value: 0 },
 });
 
@@ -87,7 +100,9 @@ const dom = new JSDOM(html, {
       observe() {}
       disconnect() {}
     };
-    window.addEventListener('error', (event) => errors.push(`${event.message} ${event.error?.stack ?? ''}`));
+    window.addEventListener('error', (event) =>
+      errors.push(`${event.message} ${event.error?.stack ?? ''}`),
+    );
   },
 });
 
@@ -136,8 +151,14 @@ if (!appraise.disabled) {
 
 byId('start-button').click();
 await sleep(1500);
-check(timer() < 15, `la segunda expedición avanza (reloj ${timer()} s): el bucle de render sigue vivo`);
-check(errors.length === 0, `sin errores en la consola (${[...new Set(errors)].join(' | ') || 'ninguno'})`);
+check(
+  timer() < 15,
+  `la segunda expedición avanza (reloj ${timer()} s): el bucle de render sigue vivo`,
+);
+check(
+  errors.length === 0,
+  `sin errores en la consola (${[...new Set(errors)].join(' | ') || 'ninguno'})`,
+);
 
 dom.window.close();
 if (failures.length) {
