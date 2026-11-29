@@ -5,12 +5,24 @@ export const slots = {
   save: 'orbital-scrap/save/v2',
   legacy: 'orbital-scrap/save/v1',
   backup: 'orbital-scrap/save/v1/backup',
+  migrationBackup: 'orbital-scrap/save/migration-backup',
   handled: 'orbital-scrap/save/v1/handled',
   remember: 'orbital-scrap/remember',
 };
 export function startupDecision(remember: boolean, hasSlot: boolean, hasLegacy: boolean) {
   if (remember && hasSlot) return 'continue';
   return hasLegacy ? 'legacy' : 'new';
+}
+function storedVersion(raw: string): number | null {
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== 'object') return null;
+    const row = value as { saveVersion?: unknown; data?: { version?: unknown }; version?: unknown };
+    const version = row.saveVersion ?? row.data?.version ?? row.version;
+    return typeof version === 'number' && Number.isFinite(version) ? version : null;
+  } catch {
+    return null;
+  }
 }
 export function browserStorage() {
   try {
@@ -46,6 +58,11 @@ export class SaveSession {
     if (!this.storage) throw new Error('storage');
     this.storage.setItem(key, value);
   }
+  private backupBeforeMigration(data: SaveData) {
+    const raw = this.read(slots.save);
+    const version = raw ? storedVersion(raw) : null;
+    if (raw && version !== null && version < data.version) this.store(slots.migrationBackup, raw);
+  }
   get legacy() {
     return this.read(slots.handled) ? null : this.read(slots.legacy);
   }
@@ -64,7 +81,10 @@ export class SaveSession {
     }
   }
   setRemember(enabled: boolean, data: SaveData | null) {
-    if (enabled && data) this.store(slots.save, exportSave(data));
+    if (enabled && data) {
+      this.backupBeforeMigration(data);
+      this.store(slots.save, exportSave(data));
+    }
     this.store(slots.remember, String(enabled));
     this.remember = enabled;
     this.changed();
@@ -82,6 +102,7 @@ export class SaveSession {
     const text = exportSave(data);
     if (this.remember) {
       try {
+        this.backupBeforeMigration(data);
         this.store(slots.save, text);
       } catch {
         this.remember = false;

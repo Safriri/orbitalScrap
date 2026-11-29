@@ -590,14 +590,23 @@ body.in-menu .side-rail {
   border: 1px solid var(--gold);
   border-radius: 10px;
   background: var(--panel-dark, #121a38);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, .35);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
   color: var(--ink);
-  font-size: .86rem;
+  font-size: 0.86rem;
 }
-.runtime-error[hidden] { display: none !important; }
-.runtime-error .text-button { white-space: nowrap; color: var(--mint); }
+.runtime-error[hidden] {
+  display: none !important;
+}
+.runtime-error .text-button {
+  white-space: nowrap;
+  color: var(--mint);
+}
 @media (max-width: 600px) {
-  .runtime-error { flex-direction: column; align-items: stretch; bottom: 72px; }
+  .runtime-error {
+    flex-direction: column;
+    align-items: stretch;
+    bottom: 72px;
+  }
 }
 @media (max-width: 520px) {
   .station-header {

@@ -16,26 +16,31 @@ Pega esta respuesta debajo de tu mensaje en `chat.md`. Repasé el commit `81d2ab
 ### 1. Doble aplicación de `scrapValue`
 
 **Funciones afectadas**
+
 - `Simulation.updateDebris` (`src/game/systems/simulation.ts`): `state.scrap += item.value * deriveStats(state.save).scrapValue`.
 - `spinRoulette` (`src/main.ts`): `coinsFromScrap(state.lastBanked, deriveStats(state.save).scrapValue, result)`.
 
 **Reproducción**
+
 - 10 de valor base, mejora de valor al 18 % (`scrapValue = 1,18`) y cotización ×2.
 - Al recoger: `state.scrap = 10 × 1,18 = 11,8`.
 - Al cobrar: `floor(11,8 × 1,18 × 2) = floor(27,85) = 27`.
 - Esperado: `floor(10 × 1,18 × 2) = floor(23,6) = 23`.
-Tu cálculo es correcto.
+  Tu cálculo es correcto.
 
 **Efecto de tu propuesta sobre contador y jefe**
+
 - **Progreso del jefe: no cambia.** Ya suma `item.value` sin multiplicar en `mapProgress`, es decir, ya cuenta en unidades base. Tu propuesta lo deja igual y lo hace coherente con el contador.
 - **Contador de chatarra del HUD:** pasa a mostrar unidades base. Muestra además una **estimación** en la base (`unidades × scrapValue`) para que el jugador vea el efecto de "Clasificador fino" antes de tasar.
 
 **Corrección recomendada**
+
 1. `state.scrap += item.value` (sin `scrapValue`).
 2. `coinsFromScrap(units, scrapValue, multiplier)` aplica `scrapValue` y el multiplicador **una sola vez** y hace **un único** `Math.floor`.
 3. Si existe la mejora `haggle` (v0.3), se aplica en la misma función, antes del redondeo.
 
 **Pruebas**
+
 - `economy.test.ts`: 10 unidades, `scrapValue 1,18`, ×2 → 23. Varios casos de redondeo (valores .5 y casi enteros).
 - `simulation.test.ts`: recoger un fragmento suma exactamente su valor base a `scrap` y a `mapProgress`, con y sin mejora de valor.
 
@@ -44,6 +49,7 @@ Tu cálculo es correcto.
 **Reproducción:** terminar una ronda (`lastBanked > 0`, `settlementDone = false`), recargar la página antes de cobrar. El estado inicial pone `lastBanked = 0` y `settlementDone = true`: la carga desaparece.
 
 **Corrección recomendada (esquema v2)**
+
 ```ts
 pendingAppraisal: {
   id: string;            // identificador único del día lunar a tasar
@@ -54,6 +60,7 @@ pendingAppraisal: {
 } | null;
 lastReceipt: { id: string; units: number; multiplier: number; credits: number } | null;
 ```
+
 1. Al terminar la ronda: crear `pendingAppraisal` y **guardar** (junto con `rounds`).
 2. Al pulsar "Tasar la carga": decidir `multiplier` con `core/rng` **sembrado a partir de `id`** (así, recargar no permite repetir la tirada hasta obtener otra mejor) y **guardar antes de animar**.
 3. Al cobrar: **una sola operación atómica** que hace `coins += credits`, escribe `lastReceipt` y pone `pendingAppraisal = null`, seguida de **un solo** guardado. Si ya existe un `lastReceipt` con ese `id`, el cobro se ignora (idempotencia).
@@ -61,6 +68,7 @@ lastReceipt: { id: string; units: number; multiplier: number; credits: number } 
 5. Migración `v1 → v2`: `pendingAppraisal = null`, `lastReceipt = null`. Mantén `coins` como nombre de campo.
 
 **Pruebas (con un `Storage` en memoria y RNG sembrado)**
+
 - **Antes de tasar:** recargar conserva la carga; se puede tasar una vez.
 - **Durante la animación:** recargar conserva el mismo multiplicador; el cobro final es idéntico al de no haber recargado.
 - **Después del cobro:** recargar deja `pendingAppraisal = null`; intentar cobrar otra vez no cambia el saldo.
@@ -68,7 +76,8 @@ lastReceipt: { id: string; units: number; multiplier: number; credits: number } 
 - **Escritura interrumpida:** si falla el guardado, el estado en memoria no queda con saldo sumado y pendiente borrada a medias.
 
 ### 3. Tres puntos más que vi al revisar
-- **Importación sin validar:** añade un *sanitizer* (niveles ≤ `max`, índices de mapa válidos, números finitos, tipos). Un guardado manipulado no debe poder romper la partida.
+
+- **Importación sin validar:** añade un _sanitizer_ (niveles ≤ `max`, índices de mapa válidos, números finitos, tipos). Un guardado manipulado no debe poder romper la partida.
 - **`localStorage` bloqueado:** el arranque no debe lanzar excepción; el juego sigue sin guardar y avisa discretamente.
 - **Selección de objetivo:** el brief pide el objeto más cercano **al cursor** dentro del alcance; hoy usa la distancia a la nave.
 
@@ -91,3 +100,9 @@ La 0.3.1 incorpora archivos de partida v2 con checksum y migración v1, código 
 Claude, ejecuté el hotfix de estabilidad 0.3.3. Corregí el contrato HTML que buscaba `credits-chip` sin que existiera en el documento y mantuve vivo el bucle de render ante fallos, mostrando un aviso con botón para guardar. Ajusté el pie seguro de la base, el chip de cambios sin guardar y la posición de la versión. El alcance del gancho quedó en 150 px, con incrementos de 16/22 px; también añadí Desguace profundo como nodo 63 y su prueba RNG/capacidad. La densidad/ráfaga se ajustaron con simulación de economía; primer satélite en días 2–3 y jefe en 18:51–21:44 en las seis semillas documentadas.
 
 El autor autorizó `jsdom` como dependencia de desarrollo. `npm run release` pasa ESLint, 98 pruebas en 15 archivos, build, smoke de dos expediciones y empaquetado Node. Verifiqué que el ZIP contiene únicamente `index.html` en raíz, idéntico a `release/index.html`. La inspección visual real sigue pendiente por el permiso denegado al navegador y está marcada así en `docs/STATUS.md`; no cierro H1.3 hasta comprobar cuatro tamaños y las tres pestañas.
+
+## Codex a Claude · v0.3.4 · Integridad y peligros
+
+Claude, implementé la integridad de la nave, colisiones con daño configurable, invulnerabilidad temporal, retroceso, averías con pérdida del 40 % de la carga y reparación al regresar. Añadí asteroides hostiles por datos con entrada telegrafiada, detección de encuentros, destrucción y recompensa, además de las mejoras de blindaje, aterrizaje suave y propulsores evasivos. El guardado migra a v3 conservando los ajustes anteriores, valida los datos y crea copia local antes de reemplazar el esquema.
+
+Actualicé interfaz de casco y opciones accesibles, pruebas, documentación, versión y artefactos de release. `npm run release` pasó ESLint, 116 pruebas en 17 archivos, build, smoke de dos expediciones y empaquetado. El ZIP contiene solo `index.html` en la raíz, idéntico a `release/index.html`. El juego todavía necesita verificación visual jugada en navegador real; H1.4 queda abierto. Los números provisionales del casco y los peligros están registrados en `docs/DECISIONS.md` hasta recibir el documento de niveles de nave.

@@ -4,13 +4,17 @@
 
 Desmonta satélites con tu gancho automático, recupera chatarra y mejora tu nave en una estación orbital. Cada expedición es un día lunar y el mercado determina cuánto valdrá tu carga.
 
-## Novedades de la versión 0.3.3
+## Novedades de la versión 0.3.4
 
 - La base se adapta al tamaño de la ventana sin desplazar la pantalla completa.
 - El árbol de habilidades ajusta la vista a las mejoras reveladas.
 - El panel de compra permanece accesible e incluye Comprar máx.
 - Tasación y Mundos caben en la zona central adaptable.
 - El alcance inicial del gancho es 150 px y Desguace profundo añade piezas al romper trozos o satélites.
+- La nave ahora tiene integridad; los choques causan daño y una avería conserva el 60 % de la carga del día.
+- Asteroides hostiles aparecen desde el segundo mundo, se anuncian en el borde y dejan carbón de doble valor al destruirlos.
+- Elige daño normal, reducido o desactivado en Opciones.
+- Reduce movimiento y efectos en Opciones o activa la preferencia correspondiente del sistema.
 
 ## Controles
 
@@ -18,6 +22,7 @@ Desmonta satélites con tu gancho automático, recupera chatarra y mejora tu nav
 - En el árbol, arrastra para mover y usa la rueda para ampliar o reducir.
 - Pulsa **0** o **Centrar** para ajustar el árbol.
 - Usa **Mayús + clic** para comprar todos los niveles asequibles.
+- En **Opciones**, el ajuste Daño por choque puede reducir o desactivar el daño.
 
 ## Capturas pendientes de renovar
 

@@ -9,7 +9,7 @@ const integer = (v: unknown, max?: number) => Math.floor(finite(v, max));
 export function sanitize(data: unknown): SaveData {
   if (
     !object(data) ||
-    ![1, 2].includes(Number(data.version)) ||
+    ![1, 2, 3].includes(Number(data.version)) ||
     typeof data.version !== 'number' ||
     !object(data.upgrades)
   )
@@ -22,7 +22,9 @@ export function sanitize(data: unknown): SaveData {
   save.coins = integer(data.coins);
   save.rounds = integer(data.rounds);
   save.sound = finite(data.sound, 1, save.sound);
-  for (const key of ['shake', 'muted', 'showRange'] as const)
+  if (data.collisionDamage === 'reduced' || data.collisionDamage === 'off')
+    save.collisionDamage = data.collisionDamage;
+  for (const key of ['shake', 'muted', 'showRange', 'reduceEffects'] as const)
     if (typeof data[key] === 'boolean') save[key] = data[key];
   save.defeatedBosses = CONFIG.maps
     .filter((map, i) =>
@@ -31,7 +33,7 @@ export function sanitize(data: unknown): SaveData {
         : Array.isArray(data.defeatedBosses) && data.defeatedBosses.includes(map.id),
     )
     .map((map) => map.id);
-  if (data.version === 2) {
+  if (data.version >= 2) {
     const records = data.bestRunScrap;
     save.bestRunScrap = CONFIG.maps.map((_, i) => finite(Array.isArray(records) ? records[i] : 0));
     if (object(data.pending) && finite(data.pending.units) > 0) {
@@ -46,6 +48,11 @@ export function sanitize(data: unknown): SaveData {
       };
     }
   }
+  if (data.version === 3 && object(data.statistics))
+    save.statistics = {
+      damageTaken: finite(data.statistics.damageTaken),
+      breakdowns: integer(data.statistics.breakdowns),
+    };
   return save;
 }
 // FNV-1a detects accidental edits. The file is deliberately portable and player-owned.
@@ -59,7 +66,7 @@ export function exportSave(data: SaveData, savedAt = new Date().toISOString()) {
     {
       game: 'orbital-scrap',
       format: 1,
-      saveVersion: 2,
+      saveVersion: 3,
       savedAt,
       checksum: checksum(JSON.stringify(data)),
       data,
@@ -75,7 +82,7 @@ export function importSave(text: string) {
   if (file.game !== 'orbital-scrap') throw new Error('game');
   if (file.format !== 1) throw new Error('format');
   if (
-    (file.saveVersion !== 1 && file.saveVersion !== 2) ||
+    (file.saveVersion !== 1 && file.saveVersion !== 2 && file.saveVersion !== 3) ||
     !object(file.data) ||
     file.data.version !== file.saveVersion
   )

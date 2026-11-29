@@ -54,6 +54,24 @@ describe('partida portátil', () => {
     expect(s.coins).toBe(0);
     expect(s.selectedMap).toBe(0);
     expect(s.bestRunScrap).toEqual([0, 0]);
+    expect(s.version).toBe(3);
+    expect(s.collisionDamage).toBe('normal');
+    expect(s.reduceEffects).toBe(false);
+    expect(s.statistics).toEqual({ damageTaken: 0, breakdowns: 0 });
+  });
+  it('migra v2 a v3 sin perder niveles y sanea las nuevas opciones y estadísticas', () => {
+    const v2 = { ...defaultSave(), version: 2 };
+    v2.upgrades.damage = 7;
+    const imported = sanitize(v2);
+    expect(imported.version).toBe(3);
+    expect(imported.upgrades.damage).toBe(7);
+    expect(imported.collisionDamage).toBe('normal');
+    expect(imported.statistics).toEqual({ damageTaken: 0, breakdowns: 0 });
+
+    const v3 = defaultSave();
+    v3.collisionDamage = 'off';
+    v3.statistics = { damageTaken: 42.5, breakdowns: 3 };
+    expect(importSave(exportSave(v3))).toEqual(v3);
   });
   it('decide el inicio y respalda la ranura antigua una vez', () => {
     expect(startupDecision(false, false, false)).toBe('new');
@@ -69,6 +87,25 @@ describe('partida portátil', () => {
     session.handleLegacy();
     expect(session.startup).toBe('new');
     expect(storage.getItem(slots.backup)).toBe('datos antiguos');
+  });
+  it('respalda una ranura anterior antes de reemplazarla con el esquema nuevo', () => {
+    const storage = memoryStorage();
+    const old = JSON.stringify({
+      game: 'orbital-scrap',
+      format: 1,
+      saveVersion: 2,
+      data: { version: 2 },
+    });
+    storage.setItem(slots.save, old);
+    storage.setItem(slots.remember, 'true');
+    const session = new SaveSession(
+      storage,
+      () => {},
+      () => {},
+    );
+    session.mark(defaultSave());
+    expect(storage.getItem(slots.migrationBackup)).toBe(old);
+    expect(importSave(storage.getItem(slots.save)!).version).toBe(3);
   });
   it('mantiene el aviso si falla la escritura y reutiliza el archivo al cambiar progreso', async () => {
     const session = new SaveSession(

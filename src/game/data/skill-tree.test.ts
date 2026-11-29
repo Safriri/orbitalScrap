@@ -33,10 +33,10 @@ describe('árbol v2', () => {
       skillState('echo', upgrades, { requires: ['range'], requiresAny: ['speed', 'magnet'] }),
     ).toBe('available');
   });
-  it('conecta 63 ids únicos a la raíz sin ciclos y distribuye los nodos sin solapamientos', () => {
+  it('conecta 66 ids únicos a la raíz sin ciclos y distribuye los nodos sin solapamientos', () => {
     const ids = new Set(skills.map((n) => n.id));
-    expect(ids.size).toBe(63);
-    expect(skills).toHaveLength(63);
+    expect(ids.size).toBe(66);
+    expect(skills).toHaveLength(66);
     function visit(id: UpgradeId, path: UpgradeId[]) {
       expect(path).not.toContain(id);
       const parents = requirements[id].requires;
@@ -61,5 +61,17 @@ describe('árbol v2', () => {
     upgrades.magnet = 1;
     expect(isRevealed('deep_salvage', upgrades)).toBe(true);
     expect(isUnlocked('deep_salvage', upgrades)).toBe(true);
+  });
+  it('desbloquea las defensas de nave por sus requisitos de árbol', () => {
+    const { upgrades } = defaultSave();
+    upgrades.damage = 1;
+    upgrades.speed = 1;
+    upgrades.agility = 1;
+    expect(isUnlocked('hull_plating', upgrades)).toBe(true);
+    upgrades.hull_plating = 1;
+    expect(isUnlocked('soft_landing', upgrades)).toBe(true);
+    upgrades.soft_landing = 1;
+    upgrades.agility = 1;
+    expect(isUnlocked('evasive_thrusters', upgrades)).toBe(true);
   });
 });

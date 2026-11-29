@@ -41,6 +41,20 @@
         </div>
       </header>
       <section class="game-hud hidden" id="round-hud" aria-live="polite">
+        <div
+          class="hud-capsule hull-capsule"
+          id="integrity-capsule"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="100"
+        >
+          <span class="hull-icon" aria-hidden="true">⛨</span>
+          <div class="hull-copy">
+            <div><small>{{integrity}}</small><b id="hull-value">100 / 100</b></div>
+            <div class="integrity-track"><div id="hull-fill"></div></div>
+          </div>
+        </div>
         <div class="hud-capsule time-capsule">
           <span class="pulse"></span
           ><span
@@ -107,7 +121,9 @@
               <small id="sunset" role="status"></small>
             </div>
             <div class="station-status">
-              <span class="status-chip credits-chip" id="credits-chip">◈ <b id="base-coins">0</b></span>
+              <span class="status-chip credits-chip" id="credits-chip"
+                >◈ <b id="base-coins">0</b></span
+              >
               <span class="status-chip day-chip" id="station-day"></span>
               <small class="dirty-chip" id="dirty-mark" hidden>{{dirty}}</small>
               <span class="status-chip world-chip" id="sector-control"></span>
@@ -185,6 +201,18 @@
           ><label class="setting-row"
             >{{shake}} <input type="checkbox" id="shake-toggle" checked
           /></label>
+          <label class="setting-row" for="collision-damage"
+            >{{collisionDamage}}
+            <select id="collision-damage">
+              <option value="normal">{{collisionNormal}}</option>
+              <option value="reduced">{{collisionReduced}}</option>
+              <option value="off">{{collisionOff}}</option>
+            </select>
+          </label>
+          <label class="setting-row"
+            >{{reduceEffects}}
+            <input type="checkbox" id="reduce-effects" />
+          </label>
           <label class="setting-row">{{remember}}<input type="checkbox" id="remember-save" /></label
           ><label class="setting-row"
             >{{rangeRing}}<input type="checkbox" id="range-option" checked

@@ -1,7 +1,7 @@
 import { CONFIG, type DebrisKind, type UpgradeId } from './config';
 
 export interface SaveData {
-  version: 2;
+  version: 3;
   coins: number;
   upgrades: Record<UpgradeId, number>;
   unlockedMaps: number;
@@ -14,6 +14,9 @@ export interface SaveData {
   muted: boolean;
   shake: boolean;
   rounds: number;
+  collisionDamage: 'normal' | 'reduced' | 'off';
+  reduceEffects: boolean;
+  statistics: { damageTaken: number; breakdowns: number };
 }
 
 export interface Debris {
@@ -37,6 +40,8 @@ export interface Debris {
   corrosionTime?: number;
   boss?: boolean;
   bossPhase?: number;
+  entryDelay?: number;
+  coal?: boolean;
 }
 export interface FloatText {
   x: number;
@@ -74,6 +79,9 @@ export interface GameState {
     angle: number;
     xTarget: number;
     yTarget: number;
+    hull: number;
+    maxHull: number;
+    invulnerable: number;
   };
   shipSlots: Weapon[];
   pointer: { x: number; y: number; moved?: boolean; inside: boolean };
@@ -112,7 +120,7 @@ const emptyUpgrades = () =>
   >;
 
 export const defaultSave = (): SaveData => ({
-  version: 2,
+  version: 3,
   coins: 0,
   upgrades: emptyUpgrades(),
   unlockedMaps: 1,
@@ -125,6 +133,9 @@ export const defaultSave = (): SaveData => ({
   muted: false,
   shake: true,
   rounds: 0,
+  collisionDamage: 'normal',
+  reduceEffects: false,
+  statistics: { damageTaken: 0, breakdowns: 0 },
 });
 export const newGameState = (save = defaultSave()): GameState => ({
   width: 1000,
@@ -134,7 +145,18 @@ export const newGameState = (save = defaultSave()): GameState => ({
   debris: [],
   texts: [],
   particles: [],
-  ship: { vx: 0, vy: 0, x: 0, y: 0, angle: 0, xTarget: 0, yTarget: 0 },
+  ship: {
+    vx: 0,
+    vy: 0,
+    x: 0,
+    y: 0,
+    angle: 0,
+    xTarget: 0,
+    yTarget: 0,
+    hull: CONFIG.collision.baseHull,
+    maxHull: CONFIG.collision.baseHull,
+    invulnerable: 0,
+  },
   shipSlots: [],
   pointer: { x: 0, y: 0, inside: false },
   time: 0,

@@ -10,7 +10,13 @@ describe('tablas de contenido activas', () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const map of CONFIG.maps) {
       expect(map.boss.trim()).not.toBe('');
-      for (const value of [map.hp, map.value, map.bossRunThreshold, map.bossHp]) {
+      for (const value of [
+        map.hp,
+        map.value,
+        map.damageMultiplier,
+        map.bossRunThreshold,
+        map.bossHp,
+      ]) {
         expect(Number.isFinite(value) && value > 0).toBe(true);
       }
     }
@@ -29,7 +35,7 @@ describe('tablas de contenido activas', () => {
   it('vincula cada mejora al árbol y aumenta su coste hasta el último nivel', () => {
     const ids = CONFIG.upgrades.map((upgrade) => upgrade.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toHaveLength(38);
+    expect(ids).toHaveLength(41);
     for (const { id, baseCost, max } of CONFIG.upgrades) {
       for (const parent of requirements[id].requires) expect(ids).toContain(parent);
       expect(baseCost).toBeGreaterThan(0);

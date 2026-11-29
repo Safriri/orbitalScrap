@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## 0.3.4
+
+- Añadida la barra de integridad; la nave se repara al regresar a la base y las mejoras defensivas aumentan casco, resistencia y tiempo de invulnerabilidad.
+- Los contactos con piezas pacíficas causan daño. La nueva opción permite daño normal, reducido o desactivado.
+- Añadido «Reducir movimiento y efectos», guardado y combinado con la preferencia del sistema operativo.
+- Desde el segundo mundo aparecen asteroides hostiles telegrafiados; se pueden destruir y sueltan carbón de doble valor.
+- La integridad a cero provoca una avería: termina el día lunar y se conserva el 60 % de la carga.
+- El guardado sube a v3, migra partidas v2 y conserva una copia antes de reemplazar un guardado local.
+- Cable reforzado cuesta 4 créditos al inicio; la simulación mantiene el primer jefe dentro del intervalo de 15–25 minutos.
+
 ## 0.3.3
 
 - Corregido el contrato entre el HTML de la base y los elementos que espera el código; ahora el bucle de dibujo se recupera de errores y muestra un aviso con acceso para guardar.

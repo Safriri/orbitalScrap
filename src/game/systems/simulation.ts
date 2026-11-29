@@ -1,5 +1,7 @@
-import { spawnField, density, createDebris } from './spawn';
+import { spawnField, density, createDebris, spawnHostile } from './spawn';
 import { addParticles, breakDebris } from './debris';
+import { collideShip, finishBreakdown } from './collision';
+import { isHostileKind } from '../data/hazards';
 import { followPointer } from './flight';
 import { newRandom } from '../../core/rng';
 import { CONFIG, type MapDefinition } from '../config';
@@ -17,7 +19,18 @@ export class Simulation {
   width = 1000;
   height = 700;
   private random = newRandom();
-  readonly events: ('eclipse' | 'pickup' | 'launch' | 'crit' | 'hit')[] = [];
+  readonly events: (
+    | 'eclipse'
+    | 'pickup'
+    | 'launch'
+    | 'crit'
+    | 'hit'
+    | 'hit_taken'
+    | 'breakdown'
+    | 'hostile_destroyed'
+    | 'hazard_warning'
+  )[] = [];
+  private readonly contacts = new Set<number>();
   resize(width: number, height: number): void {
     this.width = width;
     this.height = height;
@@ -46,6 +59,10 @@ export class Simulation {
     state.ship.x = this.width * 0.5;
     state.ship.y = this.height * 0.85;
     state.ship.vx = state.ship.vy = 0;
+    state.ship.maxHull = deriveStats(state.save).maxHull;
+    state.ship.hull = state.ship.maxHull;
+    state.ship.invulnerable = 0;
+    this.contacts.clear();
     if (!state.pointer.moved && !state.pointer.inside) {
       state.pointer.x = this.width / 2;
       state.pointer.y = this.height / 2;
@@ -101,12 +118,17 @@ export class Simulation {
     );
     const population = state.debris.filter((item) => !item.collecting && !item.boss).length;
     if (state.spawnTimer <= 0 && population < target) {
-      spawnField(state, population < target * 0.8 ? 2 : 1, this.random);
+      const additions = population < target * 0.8 ? 2 : 1;
+      for (let index = 0; index < additions; index += 1) {
+        if (spawnHostile(state, this.random)) this.events.push('hazard_warning');
+        else spawnField(state, 1, this.random);
+      }
       state.spawnTimer = CONFIG.spawn.interval;
     }
     this.updateDebris(state, dt, stats);
     if (!state.bossSpawned && state.scrap >= bossThreshold(state.save)) this.summon(state);
     this.updateHook(state, dt, stats);
+    if (collideShip(state, dt, this.contacts).length) this.events.push('hit_taken');
     state.texts = state.texts.filter((text) => {
       text.life -= dt;
       text.y -= 34 * dt;
@@ -130,7 +152,10 @@ export class Simulation {
             item.y < this.height + 100)),
     );
     state.shake = Math.max(0, state.shake - dt * 22);
-    if (state.time <= 0) {
+    if (state.ship.hull <= 0) {
+      finishBreakdown(state);
+      this.events.push('breakdown');
+    } else if (state.time <= 0) {
       state.save.bestRunScrap[state.save.selectedMap] = Math.max(
         state.save.bestRunScrap[state.save.selectedMap] ?? 0,
         state.scrap,
@@ -139,6 +164,9 @@ export class Simulation {
       state.bossId = null;
       state.mode = 'base';
       state.save.rounds += 1;
+      state.ship.maxHull = deriveStats(state.save).maxHull;
+      state.ship.hull = state.ship.maxHull;
+      state.ship.invulnerable = 0;
     }
   }
 
@@ -149,6 +177,10 @@ export class Simulation {
     for (const item of [...state.debris]) {
       item.hitFlash = Math.max(0, item.hitFlash - dt * 3.5);
       item.age = (item.age ?? 1) + dt;
+      if ((item.entryDelay ?? 0) > 0) {
+        item.entryDelay = Math.max(0, (item.entryDelay ?? 0) - dt);
+        continue;
+      }
       if (!item.collecting && item.hp > 0) {
         if ((item.corrosionTime ?? 0) > 0) {
           item.hp -= (item.corrosion ?? 0) * Math.min(dt, item.corrosionTime!);
@@ -156,7 +188,10 @@ export class Simulation {
         }
         if (stats.trailDps && distance(state.ship, item) < 40)
           item.hp -= stats.damage * stats.trailDps * dt;
-        if (item.hp <= 0) breakDebris(state, item, this.random);
+        if (item.hp <= 0) {
+          if (isHostileKind(item.kind)) this.events.push('hostile_destroyed');
+          breakDebris(state, item, this.random);
+        }
       }
       if (item.hp <= 0 && !item.collecting) continue;
       item.rotation += item.spin * dt;
@@ -209,7 +244,13 @@ export class Simulation {
       let target: Debris | undefined;
       let nearest = Infinity;
       for (const item of state.debris) {
-        if (item.collecting || item.hp <= 0 || distance(state.ship, item) > stats.range) continue;
+        if (
+          item.collecting ||
+          item.hp <= 0 ||
+          (item.entryDelay ?? 0) > 0 ||
+          distance(state.ship, item) > stats.range
+        )
+          continue;
         const d = distance(state.pointer, item);
         if (d < nearest) {
           nearest = d;
@@ -312,7 +353,10 @@ export class Simulation {
           item.kind === 'fragment' ? 5 : 9,
           this.random,
         );
-        if (item.hp <= 0) breakDebris(state, item, this.random);
+        if (item.hp <= 0) {
+          if (isHostileKind(item.kind)) this.events.push('hostile_destroyed');
+          breakDebris(state, item, this.random);
+        }
       }
       state.debris = state.debris.filter((item) => item.hp > 0 || item.collecting);
       state.shake = Math.max(state.shake, hit.critical ? 6 : 1.5);

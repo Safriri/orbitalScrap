@@ -1,0 +1,21 @@
+# Catálogo de contenido
+
+## Chatarra y peligros actuales
+
+| id               | Aparición    | Integridad |                   Daño de contacto | Recompensa                         |
+| ---------------- | ------------ | ---------: | ---------------------------------: | ---------------------------------- |
+| `fragment`       | Ambos mundos |          3 | 2 si flota libre; 0 al ser atraído | Valor base 1                       |
+| `chunk`          | Ambos mundos |         10 |                                  6 | Se divide en 2–3 fragmentos        |
+| `satellite`      | Ambos mundos |         40 |                                 10 | Se divide en 2–3 trozos            |
+| `hostile_small`  | Mundo 2+     |         24 |                                 12 | 2–3 fragmentos de carbón, valor ×2 |
+| `hostile_medium` | Mundo 2+     |         48 |                                 20 | 2–3 fragmentos de carbón, valor ×2 |
+| `hostile_large`  | Mundo 2+     |         84 |                                 35 | 2–3 fragmentos de carbón, valor ×2 |
+
+Los datos de aparición, velocidad, daño, pesos por mundo, tamaño de silueta y recompensa viven en `src/game/data/hazards.ts`; la vida, valor, radio y color se definen en `src/game/config.ts`. Para cambiar un hostil, modifica la fila de datos y añade cobertura RNG sembrada. Los pesos actuales suman 8 % en mundo 2, 14 % en mundo 3 y 20 % en mundo 4; hoy solo está desbloqueado el mundo 2.
+
+## Recetas
+
+- **Añadir chatarra:** definir vida, valor, radio, forma, color de `PALETTE` y tipo de pieza hija en `CONFIG.debris`; incorporar su peso a la tabla del mapa y probar fragmentación, colisión y render.
+- **Añadir hostil:** añadir un id y datos a `HAZARDS`; registrar su forma y valores en la tabla de configuración. Debe tener trayectoria determinista a partir del RNG, aviso previo, límites de spawn, vida y recompensa.
+- **Añadir una mejora:** agregar id, rama, requisitos, coste, máximo y efecto a `src/game/data/skills.ts`; derivar estadísticas en `deriveStats` y cubrir requisitos, coste y efecto con tests.
+- **Añadir un mapa:** añadir multiplicadores, tabla de aparición, paleta, jefe y mecánica por parámetros. La ampliación a mapas 3–4 debe activar los pesos futuros de hostiles.

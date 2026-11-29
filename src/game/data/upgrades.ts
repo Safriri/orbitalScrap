@@ -35,6 +35,19 @@ export const buyMaxCost = (id: UpgradeId, level: number, count: number, discount
 };
 
 export const deriveStats = (save: SaveData, finalSeconds = false) => ({
+  maxHull:
+    CONFIG.collision.baseHull + CONFIG.collision.hullPerPlatingLevel * save.upgrades.hull_plating,
+  collisionResist: Math.min(
+    CONFIG.collision.resistanceCap,
+    CONFIG.collision.resistancePerSoftLandingLevel * save.upgrades.soft_landing,
+  ),
+  invulnerableSeconds:
+    CONFIG.collision.invulnerableSeconds +
+    CONFIG.collision.invulnerablePerThrusterLevel * save.upgrades.evasive_thrusters,
+  knockbackResist: Math.min(
+    CONFIG.collision.maxKnockbackResistance,
+    CONFIG.collision.knockbackResistancePerThrusterLevel * save.upgrades.evasive_thrusters,
+  ),
   damage: CONFIG.hookDamage * (1 + save.upgrades.damage * 0.38),
   cooldown: Math.max(
     CONFIG.hookCooldownFloor,

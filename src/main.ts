@@ -21,6 +21,7 @@ import {
 } from './game/data/upgrades';
 import { newGameState, type Debris } from './game/state';
 import { Simulation } from './game/systems/simulation';
+import { HAZARDS } from './game/data/hazards';
 import { coinsFromScrap, appraisalResult } from './game/systems/economy';
 import { Synth } from './audio/synth';
 
@@ -46,7 +47,8 @@ const settingsScreen = el('settings-screen');
 const roundHud = el('round-hud');
 const roundHint = el('round-hint');
 const upgradeGrid = el('upgrade-grid');
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const systemReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reducedMotion = state.save.reduceEffects || systemReducedMotion;
 let logicalWidth = window.innerWidth;
 let logicalHeight = window.innerHeight;
 let accumulator = 0;
@@ -55,6 +57,7 @@ let appraisalBusy = false;
 let skipAppraisal = false;
 let toastTimer = 0;
 let audioStarted = false;
+let impactFlash = 0;
 
 const starSeeds = Array.from({ length: 150 }, () => ({
   x: Math.random(),
@@ -202,8 +205,8 @@ function drawDebris(item: Debris): void {
   ctx.shadowColor = item.boss ? PALETTE.critical : paletteForDebris(item);
   ctx.globalAlpha *= item.collecting ? 0.92 : 1;
   if (item.kind === 'fragment') {
-    ctx.fillStyle = item.hitFlash ? PALETTE.text : PALETTE.mint;
-    ctx.strokeStyle = PALETTE.mintShade;
+    ctx.fillStyle = item.hitFlash ? PALETTE.text : item.coal ? PALETTE.metalShade : PALETTE.mint;
+    ctx.strokeStyle = item.coal ? PALETTE.critical : PALETTE.mintShade;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(-radius * 0.75, -radius * 0.25);
@@ -211,6 +214,14 @@ function drawDebris(item: Debris): void {
     ctx.quadraticCurveTo(radius * 0.25, radius * 0.7, -radius * 0.75, -radius * 0.25);
     ctx.fill();
     ctx.stroke();
+    if (item.coal) {
+      ctx.strokeStyle = PALETTE.text;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-radius * 0.3, -radius * 0.2);
+      ctx.lineTo(radius * 0.3, radius * 0.2);
+      ctx.stroke();
+    }
   } else if (item.kind === 'chunk') {
     ctx.fillStyle = item.hitFlash ? PALETTE.text : PALETTE.coral;
     ctx.strokeStyle = PALETTE.coralShade;
@@ -230,6 +241,30 @@ function drawDebris(item: Debris): void {
     ctx.beginPath();
     ctx.arc(radius * 0.12, -radius * 0.04, radius * 0.13, 0, Math.PI * 2);
     ctx.fill();
+  } else if (item.kind.startsWith('hostile_')) {
+    const spikes = HAZARDS.find((hazard) => hazard.kind === item.kind)!.spikes;
+    ctx.fillStyle = item.hitFlash ? PALETTE.text : PALETTE.metalShade;
+    ctx.strokeStyle = PALETTE.critical;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([3, 2]);
+    ctx.beginPath();
+    for (let index = 0; index < spikes * 2; index += 1) {
+      const angle = (index * Math.PI) / spikes;
+      const pointRadius = index % 2 ? radius * 0.72 : radius;
+      const x = Math.cos(angle) * pointRadius;
+      const y = Math.sin(angle) * pointRadius;
+      if (index === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = PALETTE.text;
+    ctx.font = `700 ${radius}px Consolas, monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('!', 0, 1);
   } else {
     const body = item.boss ? PALETTE.critical : PALETTE.metal;
     ctx.fillStyle = item.hitFlash > 0 ? PALETTE.text : body;
@@ -292,16 +327,20 @@ function drawShip(): void {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
+  const blinking =
+    !reducedMotion && state.ship.invulnerable > 0 && Math.floor(performance.now() / 90) % 2 === 0;
+  const blinkAlpha = blinking ? 0.22 : 1;
+  ctx.globalAlpha = blinkAlpha;
   const flame = 8 + Math.sin(performance.now() * 0.018) * 3;
   ctx.fillStyle = PALETTE.coral;
-  ctx.globalAlpha = 0.8;
+  ctx.globalAlpha = 0.8 * blinkAlpha;
   ctx.beginPath();
   ctx.moveTo(-10, 0);
   ctx.lineTo(-22 - flame, -5);
   ctx.quadraticCurveTo(-18, 0, -22 - flame, 5);
   ctx.closePath();
   ctx.fill();
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = blinkAlpha;
   ctx.shadowBlur = 24;
   ctx.shadowColor = PALETTE.cool;
   ctx.fillStyle = PALETTE.ship;
@@ -336,7 +375,7 @@ function drawShip(): void {
 
 function renderWorld(time: number): void {
   ctx.save();
-  if (state.save.shake && state.shake > 0)
+  if (!reducedMotion && state.save.shake && state.shake > 0)
     ctx.translate(
       randomBetween(-state.shake, state.shake),
       randomBetween(-state.shake, state.shake),
@@ -424,8 +463,42 @@ function renderWorld(time: number): void {
     ctx.shadowColor = PALETTE.shadow;
     ctx.fillText(floating.text, floating.x, floating.y);
   }
+  if (state.mode === 'round' && impactFlash > 0 && !reducedMotion) {
+    ctx.globalAlpha = clamp(impactFlash / 0.2, 0, 0.14);
+    ctx.fillStyle = PALETTE.critical;
+    ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+  }
+  if (state.mode === 'round')
+    for (const item of state.debris) if ((item.entryDelay ?? 0) > 0) drawHazardWarning(item);
+  ctx.globalAlpha = 1;
   ctx.restore();
   ctx.globalAlpha = 1;
+}
+
+function drawHazardWarning(item: Debris): void {
+  const radius = CONFIG.debris[item.kind].radius;
+  const x = clamp(item.x, 18, logicalWidth - 18);
+  const y = clamp(item.y, 18, logicalHeight - 18);
+  const angle = Math.atan2(item.y - y, item.x - x);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.fillStyle = PALETTE.critical;
+  ctx.strokeStyle = PALETTE.text;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(12, 0);
+  ctx.lineTo(-7, -7);
+  ctx.lineTo(-5, 0);
+  ctx.lineTo(-7, 7);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = PALETTE.text;
+  ctx.font = '700 10px Consolas, monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('!', x, y - 12 - radius * 0.25);
 }
 
 function updateHud(): void {
@@ -442,6 +515,17 @@ function updateHud(): void {
   const boss = state.debris.find((item) => item.boss);
   el('boss-signal').hidden = !!boss;
   el('round-day').textContent = appraisalText.day(state.save.rounds + 1, !!boss);
+  const hullRatio = state.ship.hull / state.ship.maxHull;
+  const integrity = el('integrity-capsule');
+  integrity.classList.toggle('critical', hullRatio <= 0.3);
+  el('hull-value').textContent = `${Math.ceil(state.ship.hull)} / ${state.ship.maxHull}`;
+  el<HTMLElement>('hull-fill').style.width = `${clamp(hullRatio, 0, 1) * 100}%`;
+  integrity.setAttribute(
+    'aria-label',
+    `${flightText.integrity}: ${Math.ceil(state.ship.hull)} de ${state.ship.maxHull}`,
+  );
+  integrity.setAttribute('aria-valuemax', String(state.ship.maxHull));
+  integrity.setAttribute('aria-valuenow', String(Math.ceil(state.ship.hull)));
   const bossHealth = el('boss-health');
   bossHealth.classList.toggle('hidden', !boss);
   if (boss) {
@@ -604,7 +688,7 @@ function frame(now: number): void {
   previous = now;
   if (!document.hidden && state.mode === 'round') {
     accumulator += frameDelta;
-    while (accumulator >= CONFIG.fixedStep) {
+    while (accumulator >= CONFIG.fixedStep && state.mode === 'round') {
       const alreadySpawned = state.bossSpawned;
       const fighting = state.bossId !== null;
       sim.tick(state, CONFIG.fixedStep);
@@ -612,6 +696,12 @@ function frame(now: number): void {
         if (event === 'eclipse') sound.tone(110, 0.4, 'sine', 330);
         else if (event === 'pickup') sound.pickup();
         else if (event === 'launch') sound.tone(340, 0.1, 'triangle', 530);
+        else if (event === 'hazard_warning') showToast(flightText.hostileIncoming);
+        else if (event === 'hit_taken') {
+          sound.impact(false);
+          impactFlash = Math.max(impactFlash, 0.2);
+        } else if (event === 'hostile_destroyed') sound.impact(true);
+        else if (event === 'breakdown') sound.tone(92, 0.5, 'sawtooth', 54);
         else sound.impact(event === 'crit');
       }
       if (!alreadySpawned && state.bossSpawned)
@@ -620,6 +710,7 @@ function frame(now: number): void {
         showToast(flightText.retreat);
       accumulator -= CONFIG.fixedStep;
     }
+    impactFlash = Math.max(0, impactFlash - frameDelta);
     updateHud();
     if (isBaseMode()) {
       state.lastBanked = state.scrap;
@@ -631,9 +722,15 @@ function frame(now: number): void {
       state.appraisalRate = 1;
       persist();
       selectTab(state.scrap > 0 ? 'capsule' : 'tree');
-      el('earned-line').textContent = appraisalText.intro;
+      const breakdown = sim.events.includes('breakdown');
+      const retainedPercent = Math.round(CONFIG.collision.breakdownKeep * 100);
+      el('earned-line').textContent = breakdown
+        ? flightText.breakdown(state.save.rounds, state.lastBanked, retainedPercent)
+        : appraisalText.intro;
       showBase();
-      el('sunset').textContent = appraisalText.sunset(state.save.rounds);
+      el('sunset').textContent = breakdown
+        ? flightText.breakdown(state.save.rounds, state.lastBanked, retainedPercent)
+        : appraisalText.sunset(state.save.rounds);
     }
   }
   renderWorld(now);
@@ -803,6 +900,21 @@ el<HTMLInputElement>('shake-toggle').addEventListener('change', (event) => {
   state.save.shake = (event.target as HTMLInputElement).checked;
   persist();
 });
+const collisionDamage = el<HTMLSelectElement>('collision-damage');
+collisionDamage.value = state.save.collisionDamage;
+collisionDamage.addEventListener('change', () => {
+  state.save.collisionDamage = collisionDamage.value as typeof state.save.collisionDamage;
+  persist();
+});
+const reduceEffects = el<HTMLInputElement>('reduce-effects');
+reduceEffects.checked = state.save.reduceEffects || systemReducedMotion;
+document.documentElement.classList.toggle('reduce-effects', reducedMotion);
+reduceEffects.addEventListener('change', () => {
+  state.save.reduceEffects = reduceEffects.checked;
+  reducedMotion = state.save.reduceEffects || systemReducedMotion;
+  document.documentElement.classList.toggle('reduce-effects', reducedMotion);
+  persist();
+});
 const saves = setupSaves(
   () => state.save,
   (save) => {
@@ -811,6 +923,10 @@ const saves = setupSaves(
     sound.volume = save.sound;
     el<HTMLInputElement>('sound-range').value = String(save.sound);
     el<HTMLInputElement>('shake-toggle').checked = save.shake;
+    collisionDamage.value = save.collisionDamage;
+    reduceEffects.checked = save.reduceEffects || systemReducedMotion;
+    reducedMotion = save.reduceEffects || systemReducedMotion;
+    document.documentElement.classList.toggle('reduce-effects', reducedMotion);
     el<HTMLInputElement>('range-option').checked = save.showRange;
     el('sound-toggle').classList.toggle('muted', save.muted);
     el('sunset').textContent = '';

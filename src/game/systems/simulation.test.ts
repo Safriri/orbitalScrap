@@ -14,6 +14,44 @@ function expedition() {
 }
 
 describe('ciclo de expedición de la v0.1', () => {
+  it('termina la expedición por avería y tasa solo el 60 % de la carga', () => {
+    const { sim, state } = expedition();
+    const shipX = state.ship.x;
+    const shipY = state.ship.y;
+    state.pointer.x = shipX;
+    state.pointer.y = shipY;
+    state.debris = [
+      {
+        id: 99,
+        kind: 'chunk',
+        x: shipX,
+        y: shipY,
+        vx: 0,
+        vy: 0,
+        rotation: 0,
+        spin: 0,
+        hp: 10,
+        maxHp: 10,
+        value: 5,
+        hitFlash: 0,
+        damaged: false,
+        collecting: false,
+      },
+    ];
+    state.scrap = 17;
+    state.assessedUnits = 19;
+    state.ship.hull = 1;
+    state.spawnTimer = 100;
+    sim.tick(state, CONFIG.fixedStep);
+    expect(state.mode).toBe('base');
+    expect(state.scrap).toBe(10);
+    expect(state.assessedUnits).toBe(11);
+    expect(state.save.bestRunScrap[0]).toBe(17);
+    expect(state.save.rounds).toBe(1);
+    expect(state.save.statistics.breakdowns).toBe(1);
+    expect(sim.events).toContain('breakdown');
+  });
+
   it.each([0, 1])('recoge unidades base con Clasificador fino al nivel %i', (level) => {
     const { sim, state } = expedition();
     state.debris = [];

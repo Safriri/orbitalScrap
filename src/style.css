@@ -173,7 +173,7 @@ select {
   transform: translateX(-50%);
   width: min(1050px, 80vw);
   display: grid;
-  grid-template-columns: 200px minmax(240px, 1fr) 210px;
+  grid-template-columns: 178px 160px minmax(200px, 1fr) 190px;
   gap: 25px;
   align-items: center;
 }
@@ -208,6 +208,67 @@ select {
 }
 .time-capsule {
   justify-content: center;
+}
+.hull-capsule {
+  gap: 8px;
+  min-width: 0;
+}
+.hull-icon {
+  flex: 0 0 auto;
+  color: var(--mint);
+  font-size: 23px;
+}
+.hull-copy,
+.hull-copy > div:first-child {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.hull-copy > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.hull-copy small {
+  color: var(--muted);
+}
+.hull-copy b {
+  font:
+    600 11px Consolas,
+    monospace;
+  white-space: nowrap;
+}
+.integrity-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgba(10, 16, 38, 0.8);
+  border: 1px solid var(--line);
+}
+.integrity-track > div {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--gold), var(--mint));
+  transition: width 0.16s ease-out;
+}
+.hull-capsule.critical {
+  border-color: var(--gold);
+}
+.hull-capsule.critical .hull-icon {
+  color: var(--gold);
+}
+.reduce-effects .hull-capsule.critical {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hull-capsule.critical {
+    animation: hull-alert 1.2s ease-in-out infinite;
+  }
+  @keyframes hull-alert {
+    50% {
+      box-shadow: 0 0 14px rgba(255, 210, 122, 0.36);
+    }
+  }
 }
 .pulse,
 .live-dot {
@@ -820,7 +881,7 @@ select:focus-visible {
   .game-hud {
     top: 91px;
     width: calc(100vw - 32px);
-    grid-template-columns: 1fr 1.5fr 1fr;
+    grid-template-columns: 0.95fr 0.8fr 1.5fr 0.95fr;
     gap: 7px;
   }
   .hud-capsule {
@@ -835,6 +896,19 @@ select:focus-visible {
   }
   .hud-capsule b {
     font-size: 15px;
+  }
+  .hull-capsule {
+    padding: 6px;
+    gap: 4px;
+  }
+  .hull-icon {
+    font-size: 17px;
+  }
+  .hull-copy small {
+    font-size: 7px;
+  }
+  .hull-copy b {
+    font-size: 9px;
   }
   .haul-icon {
     font-size: 18px;
@@ -961,6 +1035,21 @@ select:focus-visible {
   }
   .boss-name b {
     font-size: 11px;
+  }
+}
+@media (max-width: 520px) {
+  .game-hud {
+    grid-template-columns: 1fr 1fr;
+    top: 82px;
+    gap: 5px;
+  }
+  .boss-progress,
+  .haul-capsule {
+    grid-column: 1 / -1;
+  }
+  .hull-capsule,
+  .time-capsule {
+    min-height: 44px;
   }
 }
 @media (max-height: 680px) and (min-width: 761px) {

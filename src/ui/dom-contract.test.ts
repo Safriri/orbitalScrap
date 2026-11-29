@@ -56,4 +56,14 @@ describe('contrato entre index.html y el código', () => {
       panel.indexOf('class="station-tabs"'),
     );
   });
+
+  it('la integridad expone progreso accesible y Opciones ofrece todos los ajustes', () => {
+    expect(page).toContain('id="integrity-capsule"');
+    expect(page).toContain('role="progressbar"');
+    expect(page).toContain('id="hull-value"');
+    expect(page).toContain('id="hull-fill"');
+    expect(page).toContain('id="collision-damage"');
+    expect(page).toContain('id="reduce-effects"');
+    for (const value of ['normal', 'reduced', 'off']) expect(page).toContain(`value="${value}"`);
+  });
 });

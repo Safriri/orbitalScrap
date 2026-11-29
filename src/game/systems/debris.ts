@@ -4,6 +4,7 @@ import type { Debris, GameState } from '../state';
 import { PALETTE } from '../../render/palette';
 import { createDebris, capacity } from './spawn';
 import { deriveStats } from '../data/upgrades';
+import { HAZARDS, isHostileKind } from '../data/hazards';
 export const addParticles = (
   state: GameState,
   x: number,
@@ -29,6 +30,7 @@ export const addParticles = (
 };
 
 export const breakDebris = (state: GameState, item: Debris, random: () => number) => {
+  const hostile = isHostileKind(item.kind);
   const child: DebrisKind | null =
     item.kind === 'satellite' ? 'chunk' : item.kind === 'chunk' ? 'fragment' : null;
   const tone =
@@ -47,6 +49,25 @@ export const breakDebris = (state: GameState, item: Debris, random: () => number
         deriveStats(state.save).bossCredits *
         (repeat ? CONFIG.bossRepeatReward : 1),
     );
+  }
+  if (hostile) {
+    const bounty = HAZARDS.find((hazard) => hazard.kind === item.kind)!.bountyMultiplier;
+    const [minimum, maximum] = HAZARDS.find((hazard) => hazard.kind === item.kind)!.fragmentDrops;
+    const count = minimum + Math.floor(random() * (maximum - minimum + 1));
+    for (let index = 0; index < count && state.debris.length < capacity(state); index += 1) {
+      const coal = createDebris(state, state.width, state.height, 'fragment', random);
+      coal.value *= bounty;
+      coal.coal = true;
+      coal.shard = true;
+      coal.age = 1;
+      const angle = random() * Math.PI * 2;
+      const impulse = randomBetween(80, 160, random);
+      coal.x = item.x;
+      coal.y = item.y;
+      coal.vx = Math.cos(angle) * impulse;
+      coal.vy = Math.sin(angle) * impulse;
+      state.debris.push(coal);
+    }
   }
   if (child) {
     const count = 2 + Math.floor(random() * 2);

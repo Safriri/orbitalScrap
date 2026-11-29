@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CONFIG } from '../config';
 import { seededRandom } from '../../core/rng';
 import { defaultSave, newGameState, type Debris } from '../state';
 import { breakDebris } from './debris';
@@ -45,8 +46,9 @@ describe('Desguace profundo', () => {
     [10, 1],
     [15, 1.5],
   ])('genera una media de %i piezas extra por nivel esperado', (level, expected) => {
-    const runs = Array.from({ length: 500 }, (_, index) =>
-      breakSatellite(index + 1, level).filter((item) => item.kind === 'chunk').length,
+    const runs = Array.from(
+      { length: 500 },
+      (_, index) => breakSatellite(index + 1, level).filter((item) => item.kind === 'chunk').length,
     );
     const meanExtra = runs.reduce((sum, count) => sum + count - 2.5, 0) / runs.length;
     expect(meanExtra).toBeCloseTo(expected, 1);
@@ -84,5 +86,35 @@ describe('Desguace profundo', () => {
     };
     breakDebris(state, fragment, seededRandom(11));
     expect(state.debris).toHaveLength(0);
+  });
+});
+
+describe('fragmentos de asteroide hostil', () => {
+  it('suelta carbón distinguible con el doble de valor', () => {
+    const state = newGameState(defaultSave());
+    const hostile: Debris = {
+      id: 9,
+      kind: 'hostile_medium',
+      x: 500,
+      y: 350,
+      vx: 0,
+      vy: 0,
+      rotation: 0,
+      spin: 0,
+      hp: 0,
+      maxHp: CONFIG.debris.hostile_medium.hp,
+      value: 1,
+      hitFlash: 0,
+      damaged: true,
+      collecting: false,
+    };
+    breakDebris(state, hostile, seededRandom(12));
+    expect(state.debris.length).toBeGreaterThanOrEqual(2);
+    expect(state.debris.length).toBeLessThanOrEqual(3);
+    for (const piece of state.debris) {
+      expect(piece.kind).toBe('fragment');
+      expect(piece.value).toBe(CONFIG.debris.fragment.value * 2);
+      expect(piece.coal).toBe(true);
+    }
   });
 });

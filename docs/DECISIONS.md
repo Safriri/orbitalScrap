@@ -1,5 +1,19 @@
 # Decisiones de implementación
 
+## H1.4 · Integridad y peligros (v0.3.4)
+
+- El documento de tiers de nave (21) no venía en la entrega. Como base temporal se fija casco T1 en 100 de integridad; cada nivel de Blindaje reforzado añade 15 (máximo 250 con nivel 10). Aterrizaje suave suma 5 puntos porcentuales de resistencia por nivel, limitada globalmente al 60 %. Propulsores evasivos añade 0,05 s de invulnerabilidad y 8 % de resistencia al empuje por nivel (tope 80 %).
+- El ajuste guardado `collisionDamage` admite `normal`, `reduced` (×0,5) y `off` (×0). Los valores por contacto, la invulnerabilidad de 0,8 s, empujes y retención de carga (60 %) están en `CONFIG.collision`. Se excluyen piezas recogidas y jefes; el dash de jefe espera al diseño 07.
+- `reduceEffects` se guarda como preferencia v3. Se combina con `prefers-reduced-motion`: desactiva temblor, destello y parpadeo, y acorta la tasación. La opción del sistema no se escribe ni puede anularse desde el juego.
+- No se especificó HP de los hostiles, así que se usa 24/48/84 para pequeño/mediano/grande. Velocidades y daños siguen la tabla 01. Los pesos de aparición se reparten por tamaño y suman 8/14/20 % en mundos 2/3/4; la versión tiene dos mundos y solo puede activar el 8 %. El mundo 2 multiplica daño de colisión por 1,25; el factor pertenece a los datos del mapa.
+- Las trayectorias entrantes son rectas y no se orientan al piloto. `entryDelay` de 1 s mantiene el asteroide fuera del campo mientras aparece el indicador periférico; la generación rechaza trayectorias que se aproximen a la posición futura estimada de la nave en 1,2 s. La prueba usa RNG sembrado.
+- La avería guarda el 60 % de la carga base y su valor tasado, con un redondeo en cada contador; el récord conserva el total bruto recogido. La ronda avanza y un jefe en curso se retira. No se pierde progreso permanente.
+- Las partidas suben de esquema v2 a v3. `collisionDamage` inicia en `normal`; las estadísticas nuevas inician en cero. El id de ranura local existente se conserva. Antes de que un autoguardado reemplace un archivo local viejo, se copia literalmente a `orbital-scrap/save/migration-backup`. No se añade dependencia.
+- Cable reforzado pasa de 3 a 4 créditos. La simulación con seis semillas sitúa la primera victoria entre 1049 y 1420 s (17:29–23:40), mantiene el primer satélite en el día 2 o 3 y valida que la integridad no es una barrera económica temprana.
+- Los tres nodos defensivos son H1.4 activos: `hull_plating` (35/1,45/10), `soft_landing` (70/1,50/12) y `evasive_thrusters` (120/1,55/10). Se conectan bajo Agilidad para evitar solapamientos en el grafo radial.
+
+La inspección visual real está pendiente por el permiso local guardado del navegador. Smoke y tests no certifican la barra de vida ni los indicadores de borde a distintos tamaños.
+
 ## H1.3 · Estabilidad y ajustes (v0.3.3)
 
 - El alcance base pasa a 150 px; Línea larga suma 16 px por nivel y Cable telescópico 22 px. El tope teórico queda en 800 px. El imán de recogida conserva su radio. Se adelantó `deep_salvage` justo después de Imán de rescate: coste 60, crecimiento 1,42, máximo 15 y expectativa de 0,1 piezas hijas adicionales por nivel. La tirada fraccionaria usa el RNG de la simulación y todas las fuentes adicionales comparten tope 4.

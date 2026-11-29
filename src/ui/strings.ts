@@ -103,7 +103,13 @@ export const pageText = {
   preferences: 'A tu manera',
   volume: 'Volumen del juego',
   shake: 'Temblor de pantalla',
+  collisionDamage: 'Daño por choque',
+  collisionNormal: 'Normal',
+  collisionReduced: 'Reducido (−50 %)',
+  collisionOff: 'Desactivado',
+  reduceEffects: 'Reducir movimiento y efectos',
   audioHint: 'El audio se activa después de tu primer movimiento.',
+  integrity: 'INTEGRIDAD',
 };
 
 export const gameText = {
@@ -174,6 +180,12 @@ export const flightText = {
   threshold: (n: number) => 'Umbral del jefe por expedición · ' + n,
   arrival: (name: string) => 'Eclipse · Llega ' + name,
   retreat: 'El jefe se retira.',
+  integrity: 'Integridad de la nave',
+  hostileIncoming: 'Asteroide entrante · esquiva la marca del borde.',
+  breakdown: (day: number, units: number, retainedPercent: number) =>
+    `Avería en el día lunar ${day}. La nave vuelve remolcada; conservas el ${retainedPercent} % de la carga (${big.format(units)} unidades).`,
+  damageTaken: 'Daño por choque recibido',
+  breakdowns: 'Averías',
 };
 
 export const statNames: Record<string, string> = {

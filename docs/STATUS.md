@@ -8,6 +8,14 @@ Verificación automatizada: `npm run release` pasa ESLint, **98 pruebas en 15 ar
 
 Pendiente: inspección manual a 1280 × 720, 1920 × 1080, 1366 × 768 y 1024 × 600 en Árbol, Tasación y Mundos. El acceso al navegador local mantiene un permiso denegado; por eso H1.3 no se cierra. Pasos: abrir `release/index.html`, iniciar partida, probar las tres pestañas, iniciar y completar una expedición con tasación y entrar en una segunda; comprobar que no hay solapamientos, que la esquina inferior derecha queda libre y que el error ofrece guardar la partida.
 
+## H1.4 · Integridad y peligros (v0.3.4) — pendiente de verificación visual
+
+La nave empieza con 100 de integridad, se repara al volver a base y muestra una barra accesible durante la ronda. Los choques pacíficos causan daño; desde el segundo mundo aparecen hostiles con entrada recta telegráfica, silueta puntiaguda y recompensa de carbón ×2. Al llegar a cero la expedición termina como Avería, cuenta el día lunar y conserva el 60 % de carga. Opciones añade daño normal/reducido/desactivado y reducción de movimiento/efectos. Se añadieron tres mejoras defensivas y la migración v2 → v3 con copia previa del guardado local.
+
+La simulación económica con coste inicial de Cable reforzado en 4 derrota al primer jefe en 17:29–23:40; el primer satélite cae en día 2–3. `npm run release` pasó ESLint, **116 pruebas en 17 archivos**, build, smoke de dos expediciones y empaquetado Node. La comprobación en jsdom no certifica la legibilidad de la barra ni de los avisos periféricos. Verifiqué que el ZIP contiene un único `index.html` en la raíz, idéntico a `release/index.html` y con versión v0.3.4.
+
+Pendiente de jugar en navegador real: 1280 × 720, 1920 × 1080, 1366 × 768 y 1024 × 600. Revisar la barra, daño con cada ajuste, invulnerabilidad, entrada telegrafiada en mundo 2, destrucción/recompensa hostil, avería con jefe en pantalla y reparación completa en base. Probar «Reducir movimiento y efectos» y la preferencia `prefers-reduced-motion`. El permiso local de navegador sigue denegado, así que no se cierra H1.4.
+
 ## H1.2 · Base compacta (v0.3.2)
 
 Implementado el rediseño de la base: rejilla que reserva la barra superior, cabecera con tres chips de una línea, pestañas fijas y área central adaptable. El árbol coloca controles flotantes dentro del lienzo, usa `fitView` para centrar y ampliar el contenido, oculta etiquetas a zoom bajo y muestra una ayuda al inicio. El panel de detalle se mantiene visible con requisitos, motivo de bloqueo, Comprar y Comprar máx.; en ventanas estrechas baja a una hoja fija. Tasación y Mundos usan la misma zona central. No se añadieron dependencias.
@@ -27,7 +35,6 @@ La aceptación jugada y la apertura por doble clic quedan pendientes. La herrami
 3. Guardar en archivo, cerrar, abrir una partida nueva y cargar el archivo. Comparar día, saldo y árbol. Comprobar el resumen, el código de partida, deshacer importación y el aviso de cambios pendientes.
 4. Alcanzar el umbral de un mundo en una sola expedición. Verificar la entrada por el lateral, el aviso Eclipse, los segundos extra y la retirada o recompensa.
 
-
 ## v0.3 · H1 implementado, pendiente de prueba jugada
 
 Pasaron la compilación, ESLint y las 42 pruebas de H1. Las 15 pruebas añadidas cubren los efectos del primer nivel de las diez mejoras, las referencias y costes del catálogo, las cotizaciones con semilla y las fases del jefe hasta el desbloqueo del segundo mundo. La tasación de 10 unidades a valor 1,18 y cotización ×2 paga 23 créditos.
@@ -43,18 +50,17 @@ Tres partidas simuladas con las reglas reales sitúan la derrota del primer jefe
 
 El acceso de la herramienta de navegador al origen local fue rechazado por un permiso guardado. Está pendiente registrar una prueba humana o una prueba jugada con acceso autorizado. La persistencia de cargas al recargar pertenece a H2. La revisión de Claude sigue abierta hasta completar esas correcciones.
 
-
 **28 de noviembre de 2026.** Versión evaluada: 0.1.0, commit inicial de la auditoría `2d1be1f`. H0 está abierto hasta completar la comprobación jugada.
 
-| Área del brief | Estado | Evidencia |
-| --- | --- | --- |
-| Daño y compras | Verificado con Vitest | Daño principal y crítico, proporción de área, precios crecientes, compra máxima y suelo de recarga. |
-| Expedición y progreso | Verificado en simulación | Un fragmento llega a la nave, suma una unidad al sector y la ronda termina una vez. Al perder contra el jefe, la siguiente ronda permite reintentarlo con toda la vida. |
-| Base y ruleta | Parcial | Hay selección ponderada y conversión a monedas. Falta saltar la animación con un botón. La mejora de valor se aplica en recogida y cobro. |
-| Persistencia | Parcial | Hay pruebas de partida nueva y copia de JSON corrupto. La carga sin cobrar no está en el guardado. La importación admite campos de progreso sin validar rangos o índices y el acceso a almacenamiento bloqueado puede fallar al arrancar. |
-| Contenido | Implementado, pendiente de prueba visual | Dos sectores, tres tamaños de chatarra, fragmentación, dos jefes con umbrales compartidos y diez mejoras planas. Faltan las dependencias del árbol y la pantalla de victoria. |
-| Control y presentación | Parcial | La selección de objetivo prioriza la distancia a la nave. El brief pide prioridad al cursor dentro del alcance. La clase de ocultación solo tiene regla para las superposiciones, aunque se aplica también a la barra del jefe. |
-| Arquitectura y distribución | Pendiente | La simulación invoca audio. El punto de entrada reúne HUD, taller y dibujo. El build genera HTML, JS y CSS separados. No existe la hoja de ruta previa mencionada en la guía adjunta. |
+| Área del brief              | Estado                                   | Evidencia                                                                                                                                                                                                                                 |
+| --------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Daño y compras              | Verificado con Vitest                    | Daño principal y crítico, proporción de área, precios crecientes, compra máxima y suelo de recarga.                                                                                                                                       |
+| Expedición y progreso       | Verificado en simulación                 | Un fragmento llega a la nave, suma una unidad al sector y la ronda termina una vez. Al perder contra el jefe, la siguiente ronda permite reintentarlo con toda la vida.                                                                   |
+| Base y ruleta               | Parcial                                  | Hay selección ponderada y conversión a monedas. Falta saltar la animación con un botón. La mejora de valor se aplica en recogida y cobro.                                                                                                 |
+| Persistencia                | Parcial                                  | Hay pruebas de partida nueva y copia de JSON corrupto. La carga sin cobrar no está en el guardado. La importación admite campos de progreso sin validar rangos o índices y el acceso a almacenamiento bloqueado puede fallar al arrancar. |
+| Contenido                   | Implementado, pendiente de prueba visual | Dos sectores, tres tamaños de chatarra, fragmentación, dos jefes con umbrales compartidos y diez mejoras planas. Faltan las dependencias del árbol y la pantalla de victoria.                                                             |
+| Control y presentación      | Parcial                                  | La selección de objetivo prioriza la distancia a la nave. El brief pide prioridad al cursor dentro del alcance. La clase de ocultación solo tiene regla para las superposiciones, aunque se aplica también a la barra del jefe.           |
+| Arquitectura y distribución | Pendiente                                | La simulación invoca audio. El punto de entrada reúne HUD, taller y dibujo. El build genera HTML, JS y CSS separados. No existe la hoja de ruta previa mencionada en la guía adjunta.                                                     |
 
 ### Verificación
 

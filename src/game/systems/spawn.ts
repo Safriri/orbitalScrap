@@ -1,6 +1,7 @@
 import { CONFIG, type DebrisKind } from '../config';
 import type { Debris, GameState } from '../state';
 import { clamp, distance, randomBetween } from '../../core/math';
+import { HAZARDS } from '../data/hazards';
 export const density = (width: number, height: number) =>
   clamp(
     Math.round(((width * height) / 1e6) * CONFIG.spawn.densityPerMP),
@@ -67,4 +68,85 @@ export function spawnField(state: GameState, count: number, random: () => number
       break;
     }
   }
+}
+
+export function spawnHostile(state: GameState, random: () => number): boolean {
+  if (state.debris.length >= capacity(state)) return false;
+  const weights = HAZARDS.map((hazard) => hazard.weightByWorld[state.save.selectedMap] ?? 0);
+  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+  if (totalWeight <= 0) return false;
+  let roll = random();
+  if (roll >= totalWeight) return false;
+  const index = weights.findIndex((weight) => (roll -= weight) < 0);
+  const hazard = HAZARDS[index < 0 ? 0 : index]!;
+  const radius = CONFIG.debris[hazard.kind].radius;
+  const speed = randomBetween(hazard.speed[0], hazard.speed[1], random);
+  const edge = Math.floor(random() * 4);
+  const sideCoordinate = () =>
+    randomBetween(
+      radius + CONFIG.hazards.edgePadding,
+      (edge < 2 ? state.height : state.width) - radius - CONFIG.hazards.edgePadding,
+      random,
+    );
+  let x =
+    edge === 0
+      ? -radius - CONFIG.hazards.spawnMargin
+      : edge === 1
+        ? state.width + radius + CONFIG.hazards.spawnMargin
+        : sideCoordinate();
+  let y =
+    edge === 2
+      ? -radius - CONFIG.hazards.spawnMargin
+      : edge === 3
+        ? state.height + radius + CONFIG.hazards.spawnMargin
+        : sideCoordinate();
+  let angle = [0, Math.PI, Math.PI / 2, -Math.PI / 2][edge]!;
+  let safe = false;
+  for (let attempt = 0; attempt < CONFIG.hazards.trajectoryAttempts; attempt += 1) {
+    if (attempt > 0) {
+      if (edge < 2) y = sideCoordinate();
+      else x = sideCoordinate();
+    }
+    const inward =
+      angle +
+      randomBetween(-CONFIG.hazards.trajectorySpread, CONFIG.hazards.trajectorySpread, random);
+    const vx = Math.cos(inward) * speed;
+    const vy = Math.sin(inward) * speed;
+    const shipDistance = distance({ x, y }, state.ship);
+    const relativeVx = vx - state.ship.vx;
+    const relativeVy = vy - state.ship.vy;
+    const travelTime = Math.max(
+      0,
+      Math.min(
+        CONFIG.hazards.safeTrajectorySeconds,
+        ((state.ship.x - x) * relativeVx + (state.ship.y - y) * relativeVy) /
+          (relativeVx * relativeVx + relativeVy * relativeVy),
+      ),
+    );
+    const closest = distance(
+      { x: x + vx * travelTime, y: y + vy * travelTime },
+      {
+        x: state.ship.x + state.ship.vx * travelTime,
+        y: state.ship.y + state.ship.vy * travelTime,
+      },
+    );
+    if (
+      shipDistance >= CONFIG.hazards.minimumDistance &&
+      closest >= CONFIG.shipRadius + radius + CONFIG.hazards.trajectoryMargin
+    ) {
+      angle = inward;
+      safe = true;
+      break;
+    }
+  }
+  if (!safe) return false;
+  const hostile = createDebris(state, state.width, state.height, hazard.kind, random);
+  hostile.x = x;
+  hostile.y = y;
+  hostile.vx = Math.cos(angle) * speed;
+  hostile.vy = Math.sin(angle) * speed;
+  hostile.entryDelay = CONFIG.hazards.telegraphSeconds;
+  hostile.age = CONFIG.spawn.fade;
+  state.debris.push(hostile);
+  return true;
 }
