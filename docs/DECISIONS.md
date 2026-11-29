@@ -98,3 +98,6 @@ La primera prueba del mundo inicial usó 30 unidades por expedición. Tras medir
 ## H1.8 · Arrastre del árbol (v0.3.8)
 
 El lienzo del árbol desactiva la selección de texto mediante `user-select: none`; la selección accidental de números de nivel interrumpía el gesto de arrastre en navegadores de escritorio. Se conserva la interacción de botones y la prueba smoke asegura que la regla llega al HTML autocontenido.
+## H1.9 · Zoom persistente del árbol (v0.3.9)
+
+El autoencuadre se aplica al primer render del árbol y cuando solo queda visible el nodo inicial. Revelar nodos tras una compra ya no desplaza ni cambia el zoom de la cámara; los controles de zoom manual cuentan como interacción del jugador. Esto evita que el árbol salte atrás a una escala más pequeña durante la progresión.

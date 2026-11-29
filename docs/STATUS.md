@@ -1,5 +1,9 @@
 # Auditoría H0 de Orbital Scrap
 
+## H1.9 · Zoom persistente del árbol (v0.3.9) — verificado
+
+El autoencuadre deja de ejecutarse al revelarse nodos por una compra; solo encuadra en el primer render. Zoom con rueda y botones se conserva al redibujar. `tree-layout.test.ts` valida el ajuste inicial y que compras posteriores no reajusten la vista. `npm run release` pasó ESLint, **130 pruebas en 20 archivos**, build, smoke y empaquetado Node. En Chrome, con una partida limpia, reuní créditos, ajusté el zoom, compré Cable reforzado y comprobé que el nodo conservó el mismo tamaño y posición mientras aparecían cuatro mejoras nuevas. El ZIP contiene el HTML autocontenido v0.3.9.
+
 ## H1.8 · Arrastre del árbol (v0.3.8) — verificado
 
 El lienzo del árbol desactiva la selección de texto, incluida la regla prefijada para WebKit. La smoke verifica el CSS en el HTML autocontenido. `npm run release` pasó ESLint, **127 pruebas en 20 archivos**, build, smoke y empaquetado Node. Abrí el HTML publicado en Chrome, inicié una partida y arrastré el lienzo cruzando la etiqueta Cable reforzado: el árbol se desplazó sin resaltar el texto y el nodo mantuvo su interacción. El ZIP contiene el HTML autocontenido v0.3.8.

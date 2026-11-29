@@ -12,7 +12,7 @@ El tasador paga en **créditos orbitales**. Empieza por Cable reforzado. Al comp
 
 La base se adapta al alto de la ventana. El detalle y los botones de compra permanecen visibles; en pantallas estrechas, el detalle pasa a una hoja inferior. En el árbol, pulsa **0** o **Centrar** para ajustar la vista a las habilidades reveladas.
 
-La versión 0.3.8 evita que el texto de los niveles se seleccione al arrastrar el árbol. La versión 0.3.7 centra la base en fullscreen y en pantallas anchas. La versión 0.3.6 corrigió el orden de carga del juego autocontenido para que los botones respondan también dentro del visor de itch.io; la smoke comprueba el artefacto empaquetado. La versión 0.3.5 añadió un pulso manual, cadenas de rayos, chatarra dorada y reliquias temporales. El jefe avisa de sus embestidas y el pulso puede interrumpir el aviso.
+La versión 0.3.9 mantiene el zoom del árbol al comprar mejoras. La versión 0.3.8 evita que el texto de los niveles se seleccione al arrastrarlo. La versión 0.3.7 centra la base en fullscreen y en pantallas anchas. La versión 0.3.6 corrigió el orden de carga del juego autocontenido para que los botones respondan también dentro del visor de itch.io; la smoke comprueba el artefacto empaquetado. La versión 0.3.5 añadió un pulso manual, cadenas de rayos, chatarra dorada y reliquias temporales. El jefe avisa de sus embestidas y el pulso puede interrumpir el aviso.
 
 ## Guardar y cargar
 

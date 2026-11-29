@@ -2,7 +2,7 @@ import { CONFIG, type UpgradeId } from '../game/config';
 import type { SaveData } from '../game/state';
 import { buyMaxCost, deriveStats, maxAffordableLevels, upgradeCost } from '../game/data/upgrades';
 import { isRevealed, isUnlocked, requirements, skillState } from '../game/data/skill-tree';
-import { branches, fitView, layoutTree } from './tree-layout';
+import { branches, fitView, layoutTree, shouldFitTreeOnRender } from './tree-layout';
 import { treeText as t, statNames } from './strings';
 import { clamp } from '../core/math';
 import { big } from '../core/bignum';
@@ -65,6 +65,7 @@ export function drawTree(
   };
   const scale = (factor: number) => {
     zoom = clamp(zoom * factor, 0.35, 1.6);
+    movedManually = true;
     viewport.classList.toggle('low-zoom', zoom < 0.6);
     transform();
   };
@@ -194,7 +195,6 @@ export function drawTree(
     };
     stage.append(button);
   }
-  const previousSeen = new Set(seen);
   viewport.append(stage);
   if (visible.length === 1)
     viewport.append(make('p', 'tree-first-hint', t.firstHint(visible[0]!.name)));
@@ -207,8 +207,13 @@ export function drawTree(
   requestAnimationFrame(() => {
     const bounds = treeBounds(visible.map((node) => points.get(node.id)!));
     const view = fitView(bounds, { width: viewport.clientWidth, height: viewport.clientHeight });
-    const revealedNew = visible.some((node) => !previousSeen.has(node.id));
-    if (revealedNew || (!movedManually && (visible.length === 1 || !container.dataset.treeReady))) {
+    if (
+      shouldFitTreeOnRender({
+        ready: container.dataset.treeReady === 'true',
+        movedManually,
+        visibleNodeCount: visible.length,
+      })
+    ) {
       panX = view.panX;
       panY = view.panY;
       zoom = view.zoom;

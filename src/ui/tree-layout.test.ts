@@ -1,5 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { fitView } from './tree-layout';
+import { fitView, shouldFitTreeOnRender } from './tree-layout';
+
+describe('shouldFitTreeOnRender', () => {
+  it('fits the tree on its first render', () => {
+    expect(shouldFitTreeOnRender({ ready: false, movedManually: false, visibleNodeCount: 8 })).toBe(
+      true,
+    );
+  });
+
+  it('keeps the current zoom and pan as newly purchased nodes appear', () => {
+    expect(shouldFitTreeOnRender({ ready: true, movedManually: false, visibleNodeCount: 12 })).toBe(
+      false,
+    );
+  });
+
+  it('does not override a manually moved view', () => {
+    expect(shouldFitTreeOnRender({ ready: true, movedManually: true, visibleNodeCount: 1 })).toBe(
+      false,
+    );
+  });
+});
 
 describe('fitView', () => {
   it('centers a single node and enlarges it for a large viewport', () => {

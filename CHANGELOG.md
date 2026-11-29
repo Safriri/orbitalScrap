@@ -1,7 +1,12 @@
 # Historial de cambios
 
-## 0.3.8
+## 0.3.9
 
+- Comprar una mejora ya no reajusta automáticamente el zoom ni la posición del árbol al revelar nuevos nodos; la vista conserva el encuadre actual.
+- Los botones de zoom también cuentan como ajuste manual y no se sobrescriben al redibujar.
+- Añadidas pruebas para el autoencuadre inicial y la conservación de la vista durante la progresión.
+
+## 0.3.8
 - El arrastre del árbol ya no selecciona el texto de niveles e iconos; se puede seguir desplazando el lienzo sin que la selección del navegador interfiera.
 - La smoke comprueba que el artefacto publicado conserva esta regla.
 

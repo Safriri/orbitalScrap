@@ -4,6 +4,14 @@ export type TreeBounds = { minX: number; minY: number; maxX: number; maxY: numbe
 export type TreeViewport = { width: number; height: number };
 export type TreeView = { panX: number; panY: number; zoom: number };
 
+export function shouldFitTreeOnRender(state: {
+  ready: boolean;
+  movedManually: boolean;
+  visibleNodeCount: number;
+}) {
+  return !state.movedManually && (!state.ready || state.visibleNodeCount === 1);
+}
+
 export function fitView(
   bounds: TreeBounds,
   viewport: TreeViewport,
