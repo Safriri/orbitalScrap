@@ -811,6 +811,55 @@ body.in-menu .side-rail {
   flex-wrap: wrap;
   gap: 6px;
 }
+.prep-panel {
+  width: min(760px, 94vw);
+  max-height: min(86vh, 780px);
+  overflow: auto;
+}
+.consumable-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0;
+}
+.consumable-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-dark);
+}
+.consumable-card > div:first-child {
+  display: grid;
+  gap: 4px;
+}
+.consumable-card small {
+  color: var(--muted);
+}
+.consumable-card button {
+  display: block;
+  width: 100%;
+  margin: 4px 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 8px;
+  color: var(--ink);
+  background: transparent;
+}
+.consumable-card button:disabled {
+  opacity: 0.45;
+}
+@media (max-width: 620px) {
+  .consumable-list {
+    grid-template-columns: 1fr;
+  }
+  .consumable-card {
+    align-items: start;
+  }
+}
 .legacy-save {
   font-size: 0.85rem;
 }

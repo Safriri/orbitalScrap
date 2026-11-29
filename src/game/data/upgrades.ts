@@ -39,10 +39,13 @@ export const deriveStats = (
   save: SaveData,
   finalSeconds = false,
   relicIds: readonly string[] = [],
+  consumables: readonly string[] = [],
 ) => {
   const stats = {
     maxHull:
-      CONFIG.collision.baseHull + CONFIG.collision.hullPerPlatingLevel * save.upgrades.hull_plating,
+      CONFIG.collision.baseHull +
+      CONFIG.collision.hullPerPlatingLevel * save.upgrades.hull_plating +
+      (consumables.includes('hull_patch') ? 30 : 0),
     collisionResist: Math.min(
       CONFIG.collision.resistanceCap,
       CONFIG.collision.resistancePerSoftLandingLevel * save.upgrades.soft_landing,
@@ -60,19 +63,29 @@ export const deriveStats = (
       CONFIG.hookCooldown *
         0.93 ** save.upgrades.cooldown *
         0.97 ** save.upgrades.cooldown_2 *
+        (consumables.includes('hot_coil') && finalSeconds ? 0.85 : 1) *
         (finalSeconds ? 1 - 0.1 * save.upgrades.afterburn : 1),
     ),
     impactRadius: CONFIG.impactRadius * (1 + save.upgrades.area * 0.14),
     splashRatio: Math.min(0.9, CONFIG.splashDamageRatio + save.upgrades.area * 0.025),
     range: CONFIG.hookRange + save.upgrades.range * 16 + 22 * save.upgrades.range_2,
-    criticalChance: Math.min(0.6, CONFIG.criticalChance + save.upgrades.crit * 0.035),
+    criticalChance: Math.min(
+      0.6,
+      CONFIG.criticalChance +
+        save.upgrades.crit * 0.035 +
+        (consumables.includes('calibrated_lenses') ? 0.08 : 0),
+    ),
     criticalMultiplier:
       CONFIG.criticalMultiplier + save.upgrades.crit * 0.12 + 0.15 * save.upgrades.crit_power,
     shipSpeed:
       (CONFIG.shipSpeed + save.upgrades.speed * 34) *
       (finalSeconds ? 1 + 0.1 * save.upgrades.afterburn : 1),
     magnetRadius: CONFIG.magnetRadius + save.upgrades.magnet * 15,
-    roundSeconds: CONFIG.roundSeconds + save.upgrades.duration * 2 + 3 * save.upgrades.duration_2,
+    roundSeconds:
+      CONFIG.roundSeconds +
+      save.upgrades.duration * 2 +
+      3 * save.upgrades.duration_2 +
+      (consumables.includes('extra_fuel') ? 3 : 0),
     scrapValue: 1 + save.upgrades.value * 0.18,
     followGain: CONFIG.shipFollowGain * (1 + 0.08 * save.upgrades.agility),
     acceleration: CONFIG.shipAcceleration * (1 + 0.08 * save.upgrades.agility),
@@ -106,24 +119,31 @@ export const deriveStats = (
     pulseRadius: CONFIG.pulse.radius * (1 + save.upgrades.pulse_radius * 0.1),
     pulseCooldown: Math.max(
       CONFIG.pulse.cooldownFloor,
-      CONFIG.pulse.cooldown * 0.95 ** save.upgrades.pulse_recharge,
+      CONFIG.pulse.cooldown *
+        0.95 ** save.upgrades.pulse_recharge *
+        (consumables.includes('condenser') ? 0.75 : 1),
     ),
     pulseCharges: save.upgrades.pulse_power > 0 ? 1 + save.upgrades.pulse_charge : 0,
     pulsePull: save.upgrades.pulse_pull,
     pulseConductor: save.upgrades.pulse_conductor,
     conductiveDebris: save.upgrades.conductive_debris,
     arcChance:
-      save.upgrades.chain > 0 ? CONFIG.lightning.baseChance + 0.03 * save.upgrades.arc_chance : 0,
+      save.upgrades.chain > 0 || consumables.includes('overload')
+        ? CONFIG.lightning.baseChance + 0.03 * save.upgrades.arc_chance
+        : 0,
     arcJumps:
-      save.upgrades.chain > 0
-        ? CONFIG.lightning.jumps + Math.floor(save.upgrades.arc_jumps / 3)
+      save.upgrades.chain > 0 || consumables.includes('overload')
+        ? CONFIG.lightning.jumps +
+          Math.floor(save.upgrades.arc_jumps / 3) +
+          (consumables.includes('overload') ? 2 : 0)
         : 0,
     arcPower: 1 + 0.08 * save.upgrades.arc_power,
     arcRange: CONFIG.lightning.range,
     stormCooldown: Math.max(1, CONFIG.lightning.stormCooldown - 0.4 * save.upgrades.storm_cooldown),
     goldenChance:
       Math.min(0.15, CONFIG.relics.goldenChance + 0.01 * save.upgrades.treasure) *
-      (relicIds.includes('golden_tide') ? 1.3 : 1),
+      (relicIds.includes('golden_tide') ? 1.3 : 1) *
+      (consumables.includes('golden_bait') ? 3 : 1),
     relicDropChance: Math.min(
       CONFIG.relics.dropChanceCap,
       CONFIG.relics.dropChance + (relicIds.includes('golden_tide') ? 0.2 : 0),
@@ -149,8 +169,9 @@ export const bossThreshold = (
   save: SaveData,
   index = save.selectedMap,
   relicIds: readonly string[] = [],
+  consumables: readonly string[] = [],
 ) =>
   Math.ceil(
     CONFIG.maps[index]!.bossRunThreshold *
-      deriveStats(save, false, relicIds).bossThresholdMultiplier,
+      deriveStats(save, false, relicIds, consumables).bossThresholdMultiplier,
   );

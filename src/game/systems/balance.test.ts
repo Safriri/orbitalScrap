@@ -123,7 +123,7 @@ describe('ritmo de la primera zona', () => {
     const typical = (sorted[2]! + sorted[3]!) / 2;
     const averageSeconds = runs.reduce((sum, run) => sum + run.bossSeconds, 0) / runs.length;
     expect(typical, JSON.stringify(runs)).toBeGreaterThanOrEqual(0.35);
-    expect(typical).toBeLessThanOrEqual(0.55);
+    expect(typical, JSON.stringify(runs)).toBeLessThanOrEqual(0.55);
     expect(averageSeconds, JSON.stringify(runs)).toBeGreaterThanOrEqual(900);
     expect(averageSeconds, JSON.stringify(runs)).toBeLessThanOrEqual(1500);
     for (const run of runs) {

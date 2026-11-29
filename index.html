@@ -190,6 +190,16 @@
           </div>
         </div>
       </section>
+      <section class="overlay hidden" id="prep-screen" aria-labelledby="prep-title" hidden>
+        <div class="settings-panel prep-panel">
+          <button class="close-button" id="prep-close" aria-label="Cerrar">×</button>
+          <span class="eyebrow">{{prepEyebrow}}</span>
+          <h2 id="prep-title">{{prepTitle}}</h2>
+          <p id="prep-summary"></p>
+          <div id="consumable-list" class="consumable-list"></div>
+          <button class="primary-button" id="prep-launch">{{prepLaunch}}</button>
+        </div>
+      </section>
       <section
         class="overlay settings-overlay hidden"
         id="settings-screen"
@@ -216,6 +226,13 @@
           <label class="setting-row"
             >{{reduceEffects}}
             <input type="checkbox" id="reduce-effects" />
+          </label>
+          <label class="setting-row" for="ice-inertia"
+            >{{iceInertia}}
+            <select id="ice-inertia">
+              <option value="normal">{{inertiaNormal}}</option>
+              <option value="reduced">{{inertiaReduced}}</option>
+            </select>
           </label>
           <label class="setting-row">{{pulseKey}}<input type="checkbox" id="pulse-key" /></label>
           <label class="setting-row">{{remember}}<input type="checkbox" id="remember-save" /></label

@@ -55,3 +55,7 @@ Canvas 2D, TypeScript estricto y Vite. Los menús usan HTML/CSS; los fondos, nav
 Consulta [docs/DECISIONS.md](docs/DECISIONS.md) para las decisiones de implementación, [docs/BALANCE.md](docs/BALANCE.md) para los valores iniciales y [docs/ORBITAL_SCRAP_BRIEF.md](docs/ORBITAL_SCRAP_BRIEF.md) para la especificación original.
 
 El estado de aceptación de la v0.3.7 y las verificaciones visuales pendientes se registran en [STATUS.md](docs/STATUS.md).
+
+## Versión 0.4.0
+
+La base ahora incluye una pantalla de preparación con consumibles temporales. El mundo 3, Cinturón de Escarcha, incorpora chatarra quebradiza, cometas, ráfagas e inercia configurable. Cada jefe cambia de patrón por fase y puede invocar piezas; el pulso interrumpe la embestida.

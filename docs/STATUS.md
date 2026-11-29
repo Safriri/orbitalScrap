@@ -107,3 +107,13 @@ El menú principal, la cabecera de expedición, las pestañas y el árbol con re
 ### Ajustes posteriores de la base
 
 El árbol anticipa una mejora por rama y oculta los nodos más lejanos. La pestaña Mundos muestra los dos destinos, el requisito del segundo y la selección actual. El saldo se presenta en créditos orbitales. Pasan la compilación, ESLint y 18 pruebas. El HTML del ZIP coincide con el descargable y se comprobaron las asociaciones entre las tres pestañas y sus paneles. La revisión visual de estos ajustes sigue pendiente.
+
+## v0.4.0
+
+La preparación de campaña incorpora 11 consumibles, dos ranuras y una economía vinculada a las cargas recientes. El tercer destino, Cinturón de Escarcha, trae chatarra helada, ráfagas y nuevos movimientos de jefe. Las partidas v4 migran a v5 sin perder el progreso. La opción de inercia del hielo se guarda por partida.
+
+Para jugar: ejecutar `npm run dev`, crear partida, abrir Preparar expedición y salir sin consumibles o equipar un objeto del almacén. Terminar una ronda, tasar y volver a la preparación. Comprar consumibles requiere saldo de créditos. Desbloquear los mundos requiere derrotar al jefe del mapa anterior.
+
+### Validación
+
+La suite automatizada comprueba la migración, consumo al despegar, fragmentación y catálogo de fases. Chrome verificó el flujo de una expedición y la tasación; la revisión manual del tercer mundo y sus patrones sigue pendiente de una partida que lo haya desbloqueado.

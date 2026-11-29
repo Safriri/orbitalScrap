@@ -10,8 +10,8 @@
 | H1.5 | Pulso, cadena eléctrica y reliquias 0.3.5                                    | El pulso se activa con clic/Espacio opcional; la racha produce arcos y tormenta; las reliquias son temporales y se reemplazan al llenar tres huecos. |
 | H1.6 | Hotfix de empaquetado 0.3.6                                                  | El HTML autocontenido conserva la ejecución diferida del módulo y la smoke prueba el mismo artefacto que se sube a itch.io.                          |
 | H1.7 | Centrado de fullscreen 0.3.7                                                 | La base y su panel de compra quedan centrados al alcanzar el ancho máximo en pantallas grandes.                                                      |
-| H1.8 | Arrastre del árbol 0.3.8                                                  | Desplazar el lienzo no selecciona el texto de los niveles.                                                                                             |
-| H1.9 | Zoom persistente del árbol 0.3.9                                       | Comprar mejoras revela nodos sin cambiar el zoom o el centro elegidos por el jugador.                                                                |
+| H1.8 | Arrastre del árbol 0.3.8                                                     | Desplazar el lienzo no selecciona el texto de los niveles.                                                                                           |
+| H1.9 | Zoom persistente del árbol 0.3.9                                             | Comprar mejoras revela nodos sin cambiar el zoom o el centro elegidos por el jugador.                                                                |
 | H2   | Guardado v2, cobro atómico, RNG, eventos de audio, tablas y empaquetado Node | Recargar antes, durante y después de tasar conserva la carga o un único recibo.                                                                      |
 | H3   | Opciones, mezclador y accesibilidad visual                                   | Tres volúmenes y cuatro modos de color aplicados durante el juego.                                                                                   |
 | H4   | Música lo-fi procedural                                                      | Base, expedición y jefe suenan distintos con transición gradual.                                                                                     |
@@ -20,5 +20,13 @@
 | H7   | Eventos, mercado ampliado, contratos y ronda diaria                          | Verificar la semilla diaria y la garantía tras días de baja cotización.                                                                              |
 | H8   | Drones, progreso offline, prestigio y Taller                                 | Completar un ciclo de prestigio y equipar las cuatro armas.                                                                                          |
 | H9   | Logros, enciclopedia, estadísticas, tutorial y publicación                   | Jugar 20 minutos, medir rendimiento y probar el ZIP para itch.io.                                                                                    |
+
+## Hito v0.4.0 · Expediciones preparadas y mundo helado
+
+| Entrega              | Comprobación principal                                                                                                 |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Preparación          | Inventario de once consumibles, compra/equipo hasta dos, consumo al despegar y compatibilidad de guardado v4→v5.       |
+| Cinturón de Escarcha | Tercer mapa con cinco tipos nuevos, fragmentación frágil, arrastre del campo, control de inercia y jefe de tres fases. |
+| Jefes                | Fases de órbita, telegraph, dash, recuperación e invocaciones; recompensa de primera victoria.                         |
 
 v0.4+: pulido y 1.0

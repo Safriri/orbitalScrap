@@ -21,6 +21,7 @@ export const PALETTE = {
   coinShade: '#c9962f',
   critical: '#ff8a6b',
   cool: '#8ec5ff',
+  ice: '#a8e6ff',
   cable: '#f3e9d2',
   white: '#ffffff',
   orbitGlow: '#644b8d',

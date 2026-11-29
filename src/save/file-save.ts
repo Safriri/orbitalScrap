@@ -11,7 +11,7 @@ const integer = (v: unknown, max?: number) => Math.floor(finite(v, max));
 export function sanitize(data: unknown): SaveData {
   if (
     !object(data) ||
-    ![1, 2, 3, 4].includes(Number(data.version)) ||
+    ![1, 2, 3, 4, 5].includes(Number(data.version)) ||
     typeof data.version !== 'number' ||
     !object(data.upgrades)
   )
@@ -54,7 +54,7 @@ export function sanitize(data: unknown): SaveData {
       damageTaken: finite(data.statistics.damageTaken),
       breakdowns: integer(data.statistics.breakdowns),
     };
-  if (data.version === 4) {
+  if (data.version >= 4) {
     save.relicsSeen = Array.isArray(data.relicsSeen)
       ? [
           ...new Set(
@@ -72,6 +72,32 @@ export function sanitize(data: unknown): SaveData {
         breakdowns: integer(data.statistics.breakdowns),
       };
   }
+  if (data.version >= 5) {
+    if (object(data.consumables))
+      for (const id of Object.keys(save.consumables))
+        save.consumables[id] = integer(data.consumables[id], 9);
+    if (Array.isArray(data.equippedConsumables))
+      save.equippedConsumables = [
+        ...new Set(
+          data.equippedConsumables.filter(
+            (id): id is string => typeof id === 'string' && Object.hasOwn(save.consumables, id),
+          ),
+        ),
+      ].slice(0, 2);
+    if (Array.isArray(data.recentHauls))
+      save.recentHauls = data.recentHauls.slice(-5).map((v) => integer(v));
+    if (Array.isArray(data.workshopBlueprints))
+      save.workshopBlueprints = [
+        ...new Set(
+          data.workshopBlueprints.filter(
+            (id): id is string =>
+              typeof id === 'string' && CONFIG.maps.some((map) => map.id === id),
+          ),
+        ),
+      ];
+    if (typeof data.iceInertiaReduced === 'boolean')
+      save.iceInertiaReduced = data.iceInertiaReduced;
+  }
   return save;
 }
 // FNV-1a detects accidental edits. The file is deliberately portable and player-owned.
@@ -85,7 +111,7 @@ export function exportSave(data: SaveData, savedAt = new Date().toISOString()) {
     {
       game: 'orbital-scrap',
       format: 1,
-      saveVersion: 4,
+      saveVersion: 5,
       savedAt,
       checksum: checksum(JSON.stringify(data)),
       data,
@@ -104,7 +130,8 @@ export function importSave(text: string) {
     (file.saveVersion !== 1 &&
       file.saveVersion !== 2 &&
       file.saveVersion !== 3 &&
-      file.saveVersion !== 4) ||
+      file.saveVersion !== 4 &&
+      file.saveVersion !== 5) ||
     !object(file.data) ||
     file.data.version !== file.saveVersion
   )

@@ -1,4 +1,4 @@
-export type HostileKind = 'hostile_small' | 'hostile_medium' | 'hostile_large';
+export type HostileKind = 'hostile_small' | 'hostile_medium' | 'hostile_large' | 'ice_spike';
 
 export interface HazardDefinition {
   kind: HostileKind;
@@ -38,8 +38,19 @@ export const HAZARDS: readonly HazardDefinition[] = [
     spikes: 11,
     fragmentDrops: [2, 3],
   },
+  {
+    kind: 'ice_spike',
+    damage: 8,
+    speed: [30, 55],
+    weightByWorld: [0, 0, 0, 0],
+    bountyMultiplier: 1,
+    spikes: 8,
+    fragmentDrops: [1, 2],
+  },
 ];
 
 export const isHostileKind = (kind: string): kind is HostileKind =>
-  kind === 'hostile_small' || kind === 'hostile_medium' || kind === 'hostile_large';
-
+  kind === 'hostile_small' ||
+  kind === 'hostile_medium' ||
+  kind === 'hostile_large' ||
+  kind === 'ice_spike';

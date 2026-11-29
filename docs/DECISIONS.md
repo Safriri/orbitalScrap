@@ -98,6 +98,19 @@ La primera prueba del mundo inicial usó 30 unidades por expedición. Tras medir
 ## H1.8 · Arrastre del árbol (v0.3.8)
 
 El lienzo del árbol desactiva la selección de texto mediante `user-select: none`; la selección accidental de números de nivel interrumpía el gesto de arrastre en navegadores de escritorio. Se conserva la interacción de botones y la prueba smoke asegura que la regla llega al HTML autocontenido.
+
 ## H1.9 · Zoom persistente del árbol (v0.3.9)
 
-El autoencuadre se aplica al primer render del árbol y cuando solo queda visible el nodo inicial. Revelar nodos tras una compra ya no desplaza ni cambia el zoom de la cámara; los controles de zoom manual cuentan como interacción del jugador. Esto evita que el árbol salte atrás a una escala más pequeña durante la progresión.
+El autoencuadre se aplica al primer render del árbol y cuando solo queda visible el nodo inicial. Revelar nodos tras una compra ya no desplaza ni cambia el zoom de la cámara; los controles de zoom manual cuentan como interacción del jugador. Esto evita que el árbol salte atrás a una escala más pequeña durante la progresión.## v0.4.0 · Expediciones preparadas y Cinturón de Escarcha
+
+- La base abre una pantalla de preparación con once consumibles de campaña, hasta dos equipados, almacén hasta nueve unidades y precios que escalan con la media de las últimas cinco cargas.
+- Los consumibles se descuentan al despegar; sus efectos de duración limitada y de spawn se ejecutan en la expedición. La partida v4 migra a v5 conservando niveles, mundos, tasaciones y reliquias.
+- Se incorpora el tercer mundo, Cinturón de Escarcha: piezas de hielo que se fragmentan, núcleos cometarios, pinchos hostiles, inercia configurable y ráfagas que desvían los restos.
+- Los jefes tienen órbita, avisos y embestidas, recuperación e invocaciones con fases definidas por datos. El primer triunfo desbloquea un plano del taller y una reliquia épica garantizada.
+- Verificado en Chrome el flujo menú → base → preparación → expedición → tasación → selector de mundos; la revisión de mundo 3 y combate final queda pendiente de desbloquear manualmente.
+
+## Decisiones de implementación
+
+Los precios de catálogo son porcentajes del coste base (100 equivale al coste base, el resto escala proporcionalmente); el coste base es el 20 % de la media de las cinco cargas recientes, con suelo de 20 créditos. Solo se puede equipar una unidad de cada clase y el equipo se vacía al iniciar la ronda. La avería también cuenta como una carga en el promedio. El esquema de guardado sube de v4 a v5; los campos nuevos se inicializan vacíos al migrar partidas existentes.
+
+El coste inicial del jefe del Cementerio baja de 44 a 42 unidades. Los patrones nuevos de órbita y fase alargaban algunos combates de la estrategia automatizada; esta reducción conserva el objetivo de 15–25 minutos y deja margen para los nuevos avisos y recuperación. En los jefes, el daño no crítico se reduce por datos (×0,75 en el núcleo del Chatarrero y ×0,65 con el escudo zonal de la Reina Óxido); los críticos atraviesan la mitigación.

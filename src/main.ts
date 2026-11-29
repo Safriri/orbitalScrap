@@ -25,6 +25,7 @@ import { HAZARDS } from './game/data/hazards';
 import { coinsFromScrap, appraisalResult } from './game/systems/economy';
 import { Synth } from './audio/synth';
 import { relicById } from './game/data/relics';
+import { CONSUMABLES } from './game/data/consumables';
 
 const el = <T extends HTMLElement>(id: string): T => {
   const found = document.getElementById(id);
@@ -74,9 +75,15 @@ const paletteForDebris = (item: Debris): string =>
       ? PALETTE.coral
       : item.kind === 'golden'
         ? PALETTE.coin
-        : item.kind === 'relic'
-          ? PALETTE.lilac
-          : PALETTE.metal;
+        : item.kind === 'ice_fragment' ||
+            item.kind === 'ice_chunk' ||
+            item.kind === 'frozen_satellite'
+          ? PALETTE.ice
+          : item.kind === 'comet_core' || item.kind === 'ice_spike'
+            ? PALETTE.cool
+            : item.kind === 'relic'
+              ? PALETTE.lilac
+              : PALETTE.metal;
 const persist = () => saves.mark();
 const showToast = (message: string) => {
   const toast = el('toast');
@@ -195,6 +202,15 @@ function drawBackground(time: number): void {
       PALETTE.orbitGlow,
       0.12,
     );
+  if (map?.palette === 'frost')
+    haze(
+      logicalWidth * 0.5,
+      logicalHeight * 0.48,
+      logicalWidth * 0.55,
+      logicalHeight * 0.12,
+      PALETTE.ice,
+      0.16,
+    );
   for (const star of starSeeds) {
     const twinkle = 0.35 + (Math.sin(time * 0.001 * star.speed + star.p) + 1) * 0.28;
     ctx.globalAlpha = twinkle;
@@ -271,6 +287,46 @@ function drawDebris(item: Debris): void {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+  } else if (item.kind === 'ice_fragment' || item.kind === 'ice_chunk') {
+    ctx.fillStyle = item.hitFlash ? PALETTE.white : PALETTE.ice;
+    ctx.strokeStyle = PALETTE.cool;
+    ctx.lineWidth = item.kind === 'ice_chunk' ? 2 : 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -radius);
+    ctx.lineTo(radius * 0.55, -radius * 0.25);
+    ctx.lineTo(radius * 0.38, radius * 0.7);
+    ctx.lineTo(-radius * 0.35, radius * 0.45);
+    ctx.lineTo(-radius * 0.6, -radius * 0.2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, -radius * 0.65);
+    ctx.lineTo(0, radius * 0.35);
+    ctx.stroke();
+  } else if (item.kind === 'explosive') {
+    ctx.fillStyle = item.hitFlash ? PALETTE.white : PALETTE.coral;
+    ctx.strokeStyle = PALETTE.text;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([3, 2]);
+    ctx.beginPath();
+    for (let point = 0; point < 12; point += 1) {
+      const angle = (point * Math.PI) / 6;
+      const pointRadius = point % 2 ? radius * 0.66 : radius;
+      const x = Math.cos(angle) * pointRadius;
+      const y = Math.sin(angle) * pointRadius;
+      if (!point) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = PALETTE.text;
+    ctx.font = `700 ${radius}px Consolas, monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('!', 0, 1);
   } else if (item.kind === 'fragment') {
     ctx.fillStyle = item.hitFlash ? PALETTE.text : item.coal ? PALETTE.metalShade : PALETTE.mint;
     ctx.strokeStyle = item.coal ? PALETTE.critical : PALETTE.mintShade;
@@ -308,7 +364,7 @@ function drawDebris(item: Debris): void {
     ctx.beginPath();
     ctx.arc(radius * 0.12, -radius * 0.04, radius * 0.13, 0, Math.PI * 2);
     ctx.fill();
-  } else if (item.kind.startsWith('hostile_')) {
+  } else if (item.kind.startsWith('hostile_') || item.kind === 'ice_spike') {
     const spikes = HAZARDS.find((hazard) => hazard.kind === item.kind)!.spikes;
     ctx.fillStyle = item.hitFlash ? PALETTE.text : PALETTE.metalShade;
     ctx.strokeStyle = PALETTE.critical;
@@ -534,6 +590,25 @@ function renderWorld(time: number): void {
     ctx.beginPath();
     ctx.moveTo(boss.x, boss.y);
     ctx.lineTo(boss.dashTargetX ?? state.ship.x, boss.dashTargetY ?? state.ship.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+  if (state.gustRemaining > 0) {
+    const x = logicalWidth * 0.5;
+    const y = logicalHeight * 0.18;
+    const angle = state.gustDirection;
+    ctx.save();
+    ctx.strokeStyle = PALETTE.ice;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(x - Math.cos(angle) * 24, y - Math.sin(angle) * 24);
+    ctx.lineTo(x + Math.cos(angle) * 24, y + Math.sin(angle) * 24);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x + Math.cos(angle) * 24, y + Math.sin(angle) * 24);
+    ctx.lineTo(x + Math.cos(angle + 2.5) * 12, y + Math.sin(angle + 2.5) * 12);
+    ctx.moveTo(x + Math.cos(angle) * 24, y + Math.sin(angle) * 24);
+    ctx.lineTo(x + Math.cos(angle - 2.5) * 12, y + Math.sin(angle - 2.5) * 12);
     ctx.stroke();
     ctx.restore();
   }
@@ -831,10 +906,80 @@ function startRound(): void {
     return;
   }
   hideBase();
+  el('prep-screen').hidden = true;
+  el('prep-screen').classList.add('hidden');
   el('sunset').textContent = '';
   sim.start(state);
+  persist();
   el('round-day').textContent = appraisalText.day(state.save.rounds + 1, state.bossId !== null);
   updateHud();
+}
+
+function openPreparation(): void {
+  if (appraisalBusy || (state.lastBanked > 0 && !state.settlementDone)) {
+    showToast(appraisalText.pending);
+    return;
+  }
+  renderPreparation();
+  const panel = el('prep-screen');
+  panel.hidden = false;
+  panel.classList.remove('hidden');
+  el('prep-close').focus();
+}
+
+function renderPreparation(): void {
+  const list = el('consumable-list');
+  const average = state.save.recentHauls.length
+    ? state.save.recentHauls.reduce((sum, haul) => sum + haul, 0) / state.save.recentHauls.length
+    : 0;
+  const costBase = Math.max(20, Math.ceil(average * 0.2));
+  el('prep-summary').textContent = gameText.prepSummary(costBase);
+  list.replaceChildren();
+  for (const item of CONSUMABLES) {
+    const row = document.createElement('article');
+    row.className = 'consumable-card';
+    const copy = document.createElement('div');
+    const title = document.createElement('strong');
+    title.textContent = item.name;
+    const effect = document.createElement('small');
+    effect.textContent = item.effect;
+    const stock = document.createElement('small');
+    stock.textContent = gameText.prepStock(state.save.consumables[item.id] ?? 0);
+    copy.append(title, effect, stock);
+    const controls = document.createElement('div');
+    const price = Math.max(20, Math.ceil((costBase * item.price) / 100));
+    const buy = document.createElement('button');
+    buy.textContent = gameText.prepBuy(price);
+    buy.disabled = (state.save.consumables[item.id] ?? 0) >= 9 || state.save.coins < price;
+    buy.onclick = () => {
+      state.save.coins -= price;
+      state.save.consumables[item.id] = (state.save.consumables[item.id] ?? 0) + 1;
+      sound.buy();
+      persist();
+      renderBase();
+      renderPreparation();
+    };
+    const equip = document.createElement('button');
+    const equipped = state.save.equippedConsumables.includes(item.id);
+    equip.textContent = equipped ? gameText.prepUnequip : gameText.prepEquip;
+    equip.disabled =
+      !equipped &&
+      ((state.save.consumables[item.id] ?? 0) <= 0 || state.save.equippedConsumables.length >= 2);
+    equip.setAttribute('aria-pressed', String(equipped));
+    equip.onclick = () => {
+      state.save.equippedConsumables = equipped
+        ? state.save.equippedConsumables.filter((id) => id !== item.id)
+        : [...state.save.equippedConsumables, item.id];
+      persist();
+      renderPreparation();
+    };
+    controls.append(buy, equip);
+    row.append(copy, controls);
+    list.append(row);
+  }
+  el<HTMLButtonElement>('prep-launch').textContent = state.save.equippedConsumables.length
+    ? gameText.prepLaunchWith(state.save.equippedConsumables.length)
+    : gameText.prepLaunch;
 }
 
 function frame(now: number): void {
@@ -856,7 +1001,10 @@ function frame(now: number): void {
           impactFlash = Math.max(impactFlash, 0.2);
         } else if (event === 'hostile_destroyed') sound.impact(true);
         else if (event === 'boss_dash_warning') showToast(flightText.bossDashWarning);
-        else if (event === 'relic_offer') showRelicChoice();
+        else if (event === 'gust_warning') {
+          showToast(flightText.gustWarning);
+          sound.tone(310, 0.1, 'sine', 180);
+        } else if (event === 'relic_offer') showRelicChoice();
         else if (event === 'relic_pickup') sound.tone(520, 0.16, 'sine', 840);
         else if (event === 'pulse') sound.tone(86, 0.22, 'sine', 210);
         else if (event === 'pulse_denied') sound.tone(170, 0.05, 'sine', 130);
@@ -975,7 +1123,13 @@ document.addEventListener('visibilitychange', () => {
   accumulator = 0;
   previous = performance.now();
 });
-el('start-button').addEventListener('click', startRound);
+el('start-button').addEventListener('click', openPreparation);
+el('prep-launch').addEventListener('click', startRound);
+el('prep-close').addEventListener('click', () => {
+  el('prep-screen').hidden = true;
+  el('prep-screen').classList.add('hidden');
+  el<HTMLButtonElement>('start-button').focus();
+});
 el('skip-appraisal').onclick = () => {
   skipAppraisal = true;
 };
@@ -1101,6 +1255,12 @@ reduceEffects.addEventListener('change', () => {
   document.documentElement.classList.toggle('reduce-effects', reducedMotion);
   persist();
 });
+const iceInertia = el<HTMLSelectElement>('ice-inertia');
+iceInertia.value = state.save.iceInertiaReduced ? 'reduced' : 'normal';
+iceInertia.addEventListener('change', () => {
+  state.save.iceInertiaReduced = iceInertia.value === 'reduced';
+  persist();
+});
 const saves = setupSaves(
   () => state.save,
   (save) => {
@@ -1111,6 +1271,7 @@ const saves = setupSaves(
     el<HTMLInputElement>('shake-toggle').checked = save.shake;
     collisionDamage.value = save.collisionDamage;
     reduceEffects.checked = save.reduceEffects || systemReducedMotion;
+    iceInertia.value = save.iceInertiaReduced ? 'reduced' : 'normal';
     pulseKeyOption.checked = save.pulseKey;
     reducedMotion = save.reduceEffects || systemReducedMotion;
     document.documentElement.classList.toggle('reduce-effects', reducedMotion);

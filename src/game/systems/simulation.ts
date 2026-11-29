@@ -13,10 +13,23 @@ import { type Debris, type GameState } from '../state';
 import { PALETTE } from '../../render/palette';
 import { addCombo, fireStorm, resolveArcChain, updateCombo } from './lightning';
 import { firePulse } from './pulse';
+import { BOSSES, bossPhaseFor } from '../data/bosses';
 
 const mapFor = (state: GameState): MapDefinition =>
   CONFIG.maps[state.save.selectedMap] ?? CONFIG.maps[0]!;
-const statsFor = (state: GameState) => deriveStats(state.save, state.time <= 5, state.relics);
+const statsFor = (state: GameState) => {
+  const elapsed = state.roundDuration - state.time;
+  const consumables = state.activeConsumables.filter((id) =>
+    id === 'hot_coil' ? elapsed < 30 : id === 'overload' ? elapsed < 45 : true,
+  );
+  const stats = deriveStats(state.save, state.time <= 5, state.relics, consumables);
+  if (mapFor(state).id === 'frostbelt' && !state.save.iceInertiaReduced) {
+    stats.acceleration *= 0.85;
+    stats.shipSpeed *= 1.1;
+  }
+  if (consumables.includes('hot_coil') && elapsed < 30) stats.cooldown *= 0.85;
+  return stats;
+};
 export class Simulation {
   width = 1000;
   height = 700;
@@ -37,6 +50,7 @@ export class Simulation {
     | 'relic_offer'
     | 'relic_pickup'
     | 'boss_dash_warning'
+    | 'gust_warning'
   )[] = [];
   private readonly pendingEvents: ('pulse' | 'pulse_denied')[] = [];
   private readonly contacts = new Set<number>();
@@ -50,6 +64,14 @@ export class Simulation {
   }
 
   start(state: GameState): void {
+    state.activeConsumables = state.save.equippedConsumables.filter(
+      (id) => (state.save.consumables[id] ?? 0) > 0,
+    );
+    for (const id of state.activeConsumables) state.save.consumables[id] -= 1;
+    state.save.equippedConsumables = [];
+    state.gustTimer = 20;
+    state.gustRemaining = 0;
+    state.gustDirection = this.random() * Math.PI * 2;
     state.width = this.width;
     state.height = this.height;
     state.mode = 'round';
@@ -66,13 +88,13 @@ export class Simulation {
     state.arcs = [];
     state.pulse = {
       cooldown: 0,
-      charges: deriveStats(state.save).pulseCharges,
+      charges: deriveStats(state.save, false, [], state.activeConsumables).pulseCharges,
       active: -1,
       buffered: 0,
     };
     state.combo = { points: 0, timer: 0, decay: 0, stormCooldown: 0 };
     state.scrap = 0;
-    state.time = deriveStats(state.save).roundSeconds;
+    state.time = deriveStats(state.save, false, [], state.activeConsumables).roundSeconds;
     state.roundDuration = state.time;
     state.spawnTimer = 0;
     state.cooldown = 0;
@@ -129,6 +151,9 @@ export class Simulation {
       bossDashPause: 0,
       bossDashRemaining: 0,
       bossDashInterrupted: false,
+      bossOrbitAngle: this.random() * Math.PI * 2,
+      bossSummonTimer: 4,
+      bossDashCount: 0,
     };
     state.debris.push(boss);
     state.bossId = boss.id;
@@ -148,6 +173,19 @@ export class Simulation {
     state.time = Math.max(0, state.time - dt);
     state.width = this.width;
     state.height = this.height;
+    const activeMap = mapFor(state);
+    if ('gust' in activeMap && activeMap.gust) {
+      state.gustTimer -= dt;
+      if (state.gustTimer <= 0) {
+        state.gustRemaining = activeMap.gust.duration;
+        state.gustDirection = this.random() * Math.PI * 2;
+        state.gustTimer =
+          activeMap.gust.intervalMin +
+          this.random() * (activeMap.gust.intervalMax - activeMap.gust.intervalMin);
+        this.events.push('gust_warning');
+      }
+      state.gustRemaining = Math.max(0, state.gustRemaining - dt);
+    }
     followPointer(state, stats, dt);
     this.updatePulse(state, dt, stats);
     this.updateRelics(state, dt, stats);
@@ -170,7 +208,8 @@ export class Simulation {
     this.updateDebris(state, dt, stats);
     if (
       !state.bossSpawned &&
-      state.scrap >= bossThreshold(state.save, state.save.selectedMap, state.relics)
+      state.scrap >=
+        bossThreshold(state.save, state.save.selectedMap, state.relics, state.activeConsumables)
     )
       this.summon(state);
     this.updateHook(state, dt, stats);
@@ -211,6 +250,7 @@ export class Simulation {
       state.mode = 'base';
       state.relics = [];
       state.save.rounds += 1;
+      state.save.recentHauls = [...state.save.recentHauls, state.scrap].slice(-5);
       state.ship.maxHull = deriveStats(state.save).maxHull;
       state.ship.hull = state.ship.maxHull;
       state.ship.invulnerable = 0;
@@ -432,8 +472,15 @@ export class Simulation {
         item.y += item.vy * dt;
         if (item.boss && item.age < CONFIG.bossEntry) continue;
         if (!dashing) {
-          item.vx *= CONFIG.debrisFriction;
-          item.vy *= CONFIG.debrisFriction;
+          const map = mapFor(state);
+          const friction = 'friction' in map ? map.friction : CONFIG.debrisFriction;
+          const slow = (item.slowedUntil ?? 0) > (item.age ?? 0) ? 0.6 : 1;
+          item.vx *= friction * slow;
+          item.vy *= friction * slow;
+          if (state.gustRemaining > 0 && 'gust' in map && map.gust) {
+            item.vx += Math.cos(state.gustDirection) * map.gust.force * dt;
+            item.vy += Math.sin(state.gustDirection) * map.gust.force * dt;
+          }
         }
       }
     }
@@ -441,37 +488,107 @@ export class Simulation {
 
   private updateBossDash(state: GameState, item: Debris, dt: number): boolean {
     if (!item.boss || (item.age ?? 0) < CONFIG.bossEntry) return false;
+    const map = mapFor(state);
+    const phase = BOSSES[map.id]?.[item.bossPhase ?? 0] ?? BOSSES.graveyard![0]!;
+    item.bossSummonTimer = Math.max(0, (item.bossSummonTimer ?? 4) - dt);
+    if (item.bossSummonTimer <= 0 && phase.summonCount > 0) {
+      if (map.id === 'graveyard') {
+        for (let count = 0; count < Math.min(phase.summonCount, CONFIG.maxExtraPieces); count++) {
+          const piece = createDebris(state, this.width, this.height, 'fragment', this.random);
+          piece.x = item.x;
+          piece.y = item.y;
+          piece.vx = (this.random() - 0.5) * 180;
+          piece.vy = (this.random() - 0.5) * 180;
+          piece.age = 1;
+          state.debris.push(piece);
+        }
+      } else if (state.save.selectedMap > 0) {
+        for (let count = 0; count < Math.min(phase.summonCount, CONFIG.maxExtraPieces); count++) {
+          if (map.id === 'frostbelt') {
+            const spike = createDebris(state, this.width, this.height, 'ice_spike', this.random);
+            spike.x = item.x;
+            spike.y = item.y;
+            spike.entryDelay = CONFIG.hazards.telegraphSeconds;
+            state.debris.push(spike);
+          } else spawnHostile(state, this.random);
+        }
+      }
+      item.bossSummonTimer = phase.orbitSeconds + 5;
+    }
+    item.bossOrbitAngle = (item.bossOrbitAngle ?? 0) + dt * (item.bossPhase === 2 ? 0.9 : 0.55);
     item.bossDashPause = Math.max(0, (item.bossDashPause ?? 0) - dt);
     if (item.bossDashPause > 0) return false;
     if ((item.bossDashTelegraph ?? 0) > 0) {
       item.bossDashTelegraph = Math.max(0, item.bossDashTelegraph! - dt);
+      if (item.bossDashTelegraph <= CONFIG.bossDash.lockLastSeconds && !item.bossDashInterrupted) {
+        const distanceToShip = distance(item, state.ship);
+        if (distanceToShip < CONFIG.bossDash.safeDistance) {
+          item.x +=
+            Math.cos((item.bossOrbitAngle ?? 0) + Math.PI / 2) * CONFIG.bossDash.evadeSpeed * dt;
+          item.y +=
+            Math.sin((item.bossOrbitAngle ?? 0) + Math.PI / 2) * CONFIG.bossDash.evadeSpeed * dt;
+          item.bossDashTelegraph = Math.min(
+            item.bossDashTelegraph,
+            CONFIG.bossDash.lockLastSeconds,
+          );
+          return true;
+        }
+        const dx = state.ship.x - item.x;
+        const dy = state.ship.y - item.y;
+        const offset = phase.pattern === 'fan' ? (((item.bossDashCount ?? 0) % 3) - 1) * 0.3 : 0;
+        item.dashTargetX = item.x + dx * Math.cos(offset) - dy * Math.sin(offset);
+        item.dashTargetY = item.y + dx * Math.sin(offset) + dy * Math.cos(offset);
+      }
       if (item.bossDashTelegraph === 0) {
         const dx = (item.dashTargetX ?? state.ship.x) - item.x;
         const dy = (item.dashTargetY ?? state.ship.y) - item.y;
         const length = Math.max(1, Math.hypot(dx, dy));
-        item.vx = (dx / length) * CONFIG.bossDash.speed;
-        item.vy = (dy / length) * CONFIG.bossDash.speed;
+        item.vx = (dx / length) * CONFIG.bossDash.speed * phase.dashSpeedMultiplier;
+        item.vy = (dy / length) * CONFIG.bossDash.speed * phase.dashSpeedMultiplier;
         item.bossDashRemaining = CONFIG.bossDash.duration;
       }
       return true;
     }
     if ((item.bossDashRemaining ?? 0) > 0) {
+      if (map.id === 'frostbelt') {
+        for (const nearby of state.debris)
+          if (nearby.id !== item.id && distance(nearby, item) < 55)
+            nearby.slowedUntil = (nearby.age ?? 0) + 2;
+      }
       item.bossDashRemaining = Math.max(0, item.bossDashRemaining! - dt);
       if (item.bossDashRemaining === 0) {
         item.vx = 0;
         item.vy = 0;
         item.bossDashCooldown = CONFIG.bossDash.cooldown;
+        item.bossDashPause = CONFIG.bossDash.recoverSeconds;
+        item.bossDashCount = (item.bossDashCount ?? 0) + 1;
         item.bossDashInterrupted = false;
       }
       return true;
     }
     item.bossDashCooldown = Math.max(0, (item.bossDashCooldown ?? CONFIG.bossDash.cooldown) - dt);
-    if (item.bossDashCooldown <= 0) {
-      item.bossDashTelegraph = CONFIG.bossDash.telegraph;
+    if (
+      item.bossDashCooldown <= 0 &&
+      phase.dashCount > 0 &&
+      (item.bossDashCount ?? 0) < phase.dashCount
+    ) {
+      item.bossDashTelegraph = Math.max(
+        CONFIG.bossDash.telegraph,
+        CONFIG.bossDash.minimumTelegraph,
+      );
       item.bossDashInterrupted = false;
       item.dashTargetX = state.ship.x;
       item.dashTargetY = state.ship.y;
       this.events.push('boss_dash_warning');
+    }
+    if ((item.bossDashCooldown ?? 0) > 0) {
+      const targetX = this.width * 0.5 + Math.cos(item.bossOrbitAngle ?? 0) * 185;
+      const targetY = this.height * 0.45 + Math.sin(item.bossOrbitAngle ?? 0) * 135;
+      const dx = targetX - item.x;
+      const dy = targetY - item.y;
+      const length = Math.max(1, Math.hypot(dx, dy));
+      item.vx = (dx / length) * 65;
+      item.vy = (dy / length) * 65;
     }
     return false;
   }
@@ -552,6 +669,11 @@ export class Simulation {
         damage *=
           (item.hp / item.maxHp < 0.3 ? 1 + stats.finisher : 1) *
           (item.boss ? stats.bossDamage : 1);
+        if (item.boss && !hit.critical) {
+          const criticalRule =
+            BOSSES[mapFor(state).id]?.[item.bossPhase ?? 0]?.nonCriticalDamageMultiplier;
+          damage *= criticalRule ?? 1;
+        }
         if (stats.corrosion) {
           item.corrosion = damage * stats.corrosion;
           item.corrosionTime = 3;
@@ -561,14 +683,24 @@ export class Simulation {
         item.hitFlash = 1;
         item.damaged = true;
         if (item.boss && item.bossPhase !== undefined) {
-          const nextPhase = CONFIG.bossPhaseThresholds.filter(
-            (threshold) => item.hp / item.maxHp <= threshold,
-          ).length;
+          const nextPhase = bossPhaseFor(mapFor(state).id, item.hp / item.maxHp);
           if (nextPhase > item.bossPhase) {
             item.bossPhase = nextPhase;
+            item.bossDashCount = 0;
             addParticles(state, item.x, item.y, PALETTE.critical, 28, this.random);
-            for (let piece = 0; piece < CONFIG.bossPhaseWave; piece += 1) {
-              const shard = createDebris(state, this.width, this.height, 'chunk', this.random);
+            const bossPhase = BOSSES[mapFor(state).id]?.[nextPhase];
+            for (
+              let piece = 0;
+              piece < (bossPhase?.summonCount ?? CONFIG.bossPhaseWave);
+              piece += 1
+            ) {
+              const shard = createDebris(
+                state,
+                this.width,
+                this.height,
+                mapFor(state).id === 'frostbelt' ? 'ice_chunk' : 'chunk',
+                this.random,
+              );
               const angle = this.random() * Math.PI * 2;
               shard.x = item.x;
               shard.y = item.y;

@@ -2,7 +2,7 @@ import { CONFIG, type DebrisKind, type UpgradeId } from './config';
 import { skills } from './data/skills';
 
 export interface SaveData {
-  version: 4;
+  version: 5;
   coins: number;
   upgrades: Record<UpgradeId, number>;
   unlockedMaps: number;
@@ -20,6 +20,11 @@ export interface SaveData {
   statistics: { damageTaken: number; breakdowns: number };
   relicsSeen: string[];
   pulseKey: boolean;
+  consumables: Record<string, number>;
+  equippedConsumables: string[];
+  recentHauls: number[];
+  workshopBlueprints: string[];
+  iceInertiaReduced: boolean;
 }
 
 export interface Debris {
@@ -55,6 +60,10 @@ export interface Debris {
   bossDashInterrupted?: boolean;
   dashTargetX?: number;
   dashTargetY?: number;
+  bossOrbitAngle?: number;
+  bossSummonTimer?: number;
+  bossDashCount?: number;
+  slowedUntil?: number;
 }
 export interface FloatText {
   x: number;
@@ -134,13 +143,17 @@ export interface GameState {
   shieldTimer: number;
   secondChanceUsed: boolean;
   pickupCount: number;
+  activeConsumables: string[];
+  gustTimer: number;
+  gustRemaining: number;
+  gustDirection: number;
 }
 
 const emptyUpgrades = () =>
   Object.fromEntries(skills.map((upgrade) => [upgrade.id, 0])) as Record<UpgradeId, number>;
 
 export const defaultSave = (): SaveData => ({
-  version: 4,
+  version: 5,
   coins: 0,
   upgrades: emptyUpgrades(),
   unlockedMaps: 1,
@@ -158,6 +171,25 @@ export const defaultSave = (): SaveData => ({
   statistics: { damageTaken: 0, breakdowns: 0 },
   relicsSeen: [],
   pulseKey: false,
+  consumables: Object.fromEntries(
+    [
+      'golden_bait',
+      'scavenger_bait',
+      'explosive_bait',
+      'eclipse_bait',
+      'magnetic_bait',
+      'extra_fuel',
+      'calibrated_lenses',
+      'hull_patch',
+      'condenser',
+      'hot_coil',
+      'overload',
+    ].map((id) => [id, 0]),
+  ),
+  equippedConsumables: [],
+  recentHauls: [],
+  workshopBlueprints: [],
+  iceInertiaReduced: false,
 });
 export const newGameState = (save = defaultSave()): GameState => ({
   width: 1000,
@@ -217,4 +249,8 @@ export const newGameState = (save = defaultSave()): GameState => ({
   shieldTimer: 0,
   secondChanceUsed: false,
   pickupCount: 0,
+  activeConsumables: [],
+  gustTimer: 0,
+  gustRemaining: 0,
+  gustDirection: 0,
 });

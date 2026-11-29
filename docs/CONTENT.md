@@ -21,4 +21,21 @@ Los datos de aparición, velocidad, daño, pesos por mundo, tamaño de silueta y
 - **Añadir un mapa:** añadir multiplicadores, tabla de aparición, paleta, jefe y mecánica por parámetros. La ampliación a mapas 3–4 debe activar los pesos futuros de hostiles.
 - **Añadir una reliquia:** agregar id estable, nombre, rareza, descripción, modificadores y hooks a `src/game/data/relics.ts`; aplicar los modificadores en `deriveStats` o en el sistema del hook, y añadir prueba de efecto/expiración.
 
-El catálogo inicial de H1.5 contiene 24 reliquias. No se guardan como mejoras permanentes: `state.relics` se reinicia al comenzar un día lunar; `save.relicsSeen` conserva el registro de colección.
+El catálogo inicial de H1.5 contiene 25 reliquias. No se guardan como mejoras permanentes: `state.relics` se reinicia al comenzar un día lunar; `save.relicsSeen` conserva el registro de colección.
+
+## Mundo 3 · Cinturón de Escarcha (v0.4.0)
+
+| Id                 | Aparición          | Vida base | Valor base | Comportamiento                                 |
+| ------------------ | ------------------ | --------: | ---------: | ---------------------------------------------- |
+| `ice_fragment`     | Tabla helada       |         3 |          2 | Pieza pequeña recolectable.                    |
+| `ice_chunk`        | Tabla helada       |        14 |         10 | Al romperse crea 3–4 fragmentos helados.       |
+| `frozen_satellite` | Tabla helada       |        70 |         50 | Se divide en 2–3 trozos de hielo.              |
+| `comet_core`       | Aparición rara     |        20 |         40 | Cruza rápido y puede soltar una reliquia.      |
+| `ice_spike`        | Tabla helada       |        24 |          1 | Hostil con daño de contacto.                   |
+| `explosive`        | Cebo de explosivos |        12 |         12 | Explosión encadenada con profundidad máxima 2. |
+
+El mapa usa multiplicadores ×3,4 de vida y ×2,8 de valor, fricción 0,9965 y ráfagas periódicas parametrizadas. Primera victoria contra el Coloso de Escarcha desbloquea el siguiente destino (si lo hubiera), registra el plano del taller y genera una reliquia épica garantizada.
+
+## Jefes con fases (v0.4.0)
+
+Las tablas en `src/game/data/bosses.ts` determinan tiempos de órbita, número y velocidad de embestidas, invocaciones y patrón por fase. Se mantiene un aviso de al menos 0,9 s, bloqueo de objetivo en el último cuarto de segundo, evasión cercana y recuperación de 1,2 s. El pulso interrumpe el aviso una vez por embestida. Todas las fases conservan tres umbrales y cambian sus cantidades por mapa.

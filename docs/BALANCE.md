@@ -58,3 +58,11 @@ La prueba usa la simulación real a 60 pasos por segundo. El piloto recoge fragm
 |      42 |                       2 |                          24 min 58 s |
 
 Cable reforzado cuesta 5 créditos al principio y crece por un factor de 1,33. Bobina rápida comienza en 10 créditos. Con los precios anteriores la estrategia podía agotar los 30 minutos de simulación sin derrotar al jefe. Estas medidas excluyen el tiempo de menú.
+
+## Mundo 3 · Cinturón de Escarcha
+
+Multiplicadores del prototipo: vida ×3,4, valor ×2,8, umbral de eclipse 120 unidades base. Trozo helado 14/10; satélite helado 70/50 y fragmento helado 3/2 (vida/valor). El parámetro de fricción es 0,9965; las ráfagas se producen cada 18–28 s, duran 4 s y empujan los restos a 60 px/s². Estos valores son iniciales y requieren ajustar con telemetría de partidas completas del mapa.
+
+Los consumibles cuestan un porcentaje de una base equivalente al 20 % de la media de las últimas cinco cargas, con mínimo de 20 créditos y máximo de nueve unidades de cada tipo.
+
+El umbral de jefe inicial se fija ahora en 42 unidades tras simular seis estrategias con tres semillas; los resultados vuelven a respetar el criterio temporal del primer eclipse. Los nuevos jefes reducen el daño de impactos normales en las fases indicadas por su tabla y conservan los críticos sin reducción.

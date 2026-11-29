@@ -57,6 +57,12 @@ export const appraisalText = {
 };
 
 export const pageText = {
+  prepEyebrow: 'TALLER DE CAMPAÑA',
+  prepTitle: 'Preparar expedición',
+  prepLaunch: 'Salir sin consumibles',
+  iceInertia: 'Inercia del hielo',
+  inertiaNormal: 'Normal',
+  inertiaReduced: 'Reducida',
   resume: 'Continuar',
   copyCode: 'Copiar código de partida',
   pasteCode: 'Pegar código',
@@ -119,6 +125,14 @@ export const pageText = {
 
 export const gameText = {
   launch: pageText.launch,
+  prepLaunch: pageText.prepLaunch,
+  prepSummary: (cost: number) =>
+    `Equipa hasta 2 cebos distintos. El inventario no equipado se conserva. Crédito base de campaña: ${cost} ◈.`,
+  prepStock: (count: number) => `En almacén: ${count}`,
+  prepBuy: (cost: number) => `Comprar · ${cost} ◈`,
+  prepEquip: 'Equipar',
+  prepUnequip: 'Retirar',
+  prepLaunchWith: (count: number) => `Iniciar con ${count} consumibles`,
   eclipse: 'Preparar eclipse',
   bossSignal: (name: string) => `Señal de eclipse fijada · ${name}`,
   readyForEclipse: 'Se acerca un eclipse. Prepara la nave para el jefe del sector.',
@@ -189,6 +203,7 @@ export const fileText = {
   } as Record<string, string>,
 };
 export const flightText = {
+  gustWarning: 'Ráfaga de escarcha: los restos cambian de rumbo.',
   threshold: (n: number) => 'Umbral del jefe por expedición · ' + n,
   arrival: (name: string) => 'Eclipse · Llega ' + name,
   retreat: 'El jefe se retira.',

@@ -26,7 +26,8 @@ if (!/<div class="build-tag" id="app-version"><\/div>/.test(html))
 check(
   /#base-screen\{[^}]*justify-items:center/.test(html),
   'el panel de la base conserva el centrado horizontal en fullscreen',
-);check(
+);
+check(
   /\.graph-view\{[^}]*user-select:none/.test(html),
   'el lienzo del árbol evita seleccionar texto al arrastrarlo',
 );
@@ -133,6 +134,13 @@ check(byId('upgrade-grid').children.length > 0, 'el árbol de habilidades se dib
 
 byId('start-button').click();
 await sleep(300);
+check(!byId('prep-screen').hidden, 'la preparación ofrece el inventario antes de despegar');
+check(
+  byId('consumable-list').children.length === 11,
+  'el catálogo de campaña incluye once consumibles',
+);
+byId('prep-launch').click();
+await sleep(300);
 let pilotStep = 0;
 const pilot = setInterval(() => {
   const angle = (pilotStep++ / 120) * Math.PI * 2;
@@ -157,6 +165,8 @@ if (!appraise.disabled) {
 } else check(false, 'la primera expedición recoge carga para tasar');
 
 byId('start-button').click();
+await sleep(200);
+byId('prep-launch').click();
 await sleep(1500);
 check(
   timer() < 15,

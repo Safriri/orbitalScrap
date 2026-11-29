@@ -79,6 +79,7 @@ export function finishBreakdown(state: GameState): void {
   const keep = CONFIG.collision.breakdownKeep;
   state.scrap = Math.floor(state.scrap * keep);
   state.assessedUnits = Math.floor(state.assessedUnits * keep);
+  state.save.recentHauls = [...state.save.recentHauls, state.scrap].slice(-5);
   state.save.bestRunScrap[state.save.selectedMap] = Math.max(
     state.save.bestRunScrap[state.save.selectedMap] ?? 0,
     collected,

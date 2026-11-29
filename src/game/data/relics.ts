@@ -112,6 +112,14 @@ export const RELICS: readonly RelicDef[] = [
     hooks: ['onHit', 'timer'],
   },
   {
+    id: 'frost_pulse',
+    name: 'Pulso gélido',
+    rarity: 'rare',
+    description: 'El pulso ralentiza restos cercanos durante 2 s.',
+    effects: [],
+    hooks: ['onHit'],
+  },
+  {
     id: 'spider_web',
     name: 'Red de araña',
     rarity: 'rare',

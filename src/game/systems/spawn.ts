@@ -32,7 +32,7 @@ export const createDebris = (
   const map = CONFIG.maps[state.save.selectedMap]!;
   const hp = definition.hp * map.hp;
   const value = definition.value * map.value;
-  return {
+  const debris: Debris = {
     id: state.nextId++,
     age: 0,
     kind,
@@ -49,15 +49,39 @@ export const createDebris = (
     damaged: false,
     collecting: false,
   };
+  if (kind === 'comet_core') {
+    debris.vx *= 2.5;
+    debris.vy *= 2.5;
+  }
+  return debris;
 };
 
 export function spawnField(state: GameState, count: number, random: () => number) {
-  const weights = CONFIG.spawn.mix;
+  const map = CONFIG.maps[state.save.selectedMap]!;
+  const mapWeights = ('spawnMix' in map ? map.spawnMix : CONFIG.spawn.mix) as readonly {
+    kind: DebrisKind;
+    weight: number;
+  }[];
+  const baseWeights =
+    state.activeConsumables.includes('explosive_bait') &&
+    !mapWeights.some((row) => row.kind === 'explosive')
+      ? [...mapWeights, { kind: 'explosive' as const, weight: 0.5 }]
+      : mapWeights;
+  const weights = baseWeights.map((row) => ({
+    ...row,
+    weight:
+      row.weight *
+      (state.activeConsumables.includes('scavenger_bait') &&
+      (row.kind.includes('chunk') || row.kind.includes('satellite'))
+        ? 1.5
+        : 1) *
+      (state.activeConsumables.includes('explosive_bait') && row.kind === 'explosive' ? 3 : 1),
+  }));
   for (let i = 0; i < count && state.debris.length < capacity(state); i++) {
     const canSpawnGolden = !state.debris.some((item) => item.kind === 'golden');
     const roll = random();
     const goldenChance = canSpawnGolden
-      ? deriveStats(state.save, false, state.relics).goldenChance
+      ? deriveStats(state.save, false, state.relics, state.activeConsumables).goldenChance
       : 0;
     let kind: DebrisKind;
     if (roll < goldenChance) kind = 'golden';

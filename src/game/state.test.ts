@@ -1,6 +1,7 @@
 import { importSave, exportSave, encodeCode, decodeCode, sanitize } from '../save/file-save';
 import { SaveSession, startupDecision, slots } from '../save/session';
 import { describe, expect, it } from 'vitest';
+import { CONFIG } from './config';
 import { defaultSave } from './state';
 
 const memoryStorage = (): Storage => {
@@ -53,8 +54,8 @@ describe('partida portátil', () => {
     expect(s.upgrades.damage).toBe(30);
     expect(s.coins).toBe(0);
     expect(s.selectedMap).toBe(0);
-    expect(s.bestRunScrap).toEqual([0, 0]);
-    expect(s.version).toBe(4);
+    expect(s.bestRunScrap).toEqual(CONFIG.maps.map(() => 0));
+    expect(s.version).toBe(5);
     expect(s.collisionDamage).toBe('normal');
     expect(s.reduceEffects).toBe(false);
     expect(s.statistics).toEqual({ damageTaken: 0, breakdowns: 0 });
@@ -63,7 +64,7 @@ describe('partida portátil', () => {
     const v2 = { ...defaultSave(), version: 2 };
     v2.upgrades.damage = 7;
     const imported = sanitize(v2);
-    expect(imported.version).toBe(4);
+    expect(imported.version).toBe(5);
     expect(imported.upgrades.damage).toBe(7);
     expect(imported.collisionDamage).toBe('normal');
     expect(imported.statistics).toEqual({ damageTaken: 0, breakdowns: 0 });
@@ -72,7 +73,7 @@ describe('partida portátil', () => {
     const v3 = { ...defaultSave(), version: 3 as const };
     v3.collisionDamage = 'off';
     v3.statistics = { damageTaken: 42.5, breakdowns: 3 };
-    expect(sanitize(v3).version).toBe(4);
+    expect(sanitize(v3).version).toBe(5);
     const v4 = defaultSave();
     v4.relicsSeen = ['hourglass'];
     expect(importSave(exportSave(v4))).toEqual(v4);
@@ -109,7 +110,7 @@ describe('partida portátil', () => {
     );
     session.mark(defaultSave());
     expect(storage.getItem(slots.migrationBackup)).toBe(old);
-    expect(importSave(storage.getItem(slots.save)!).version).toBe(4);
+    expect(importSave(storage.getItem(slots.save)!).version).toBe(5);
   });
   it('mantiene el aviso si falla la escritura y reutiliza el archivo al cambiar progreso', async () => {
     const session = new SaveSession(

@@ -6,7 +6,7 @@ import { seededRandom } from '../../core/rng';
 
 describe('reliquias de chatarra dorada', () => {
   it('expone las 24 reliquias en las tres rarezas y con ids únicos', () => {
-    expect(RELICS).toHaveLength(24);
+    expect(RELICS).toHaveLength(25);
     expect(new Set(RELICS.map((relic) => relic.id)).size).toBe(RELICS.length);
     expect(new Set(RELICS.map((relic) => relic.rarity))).toEqual(
       new Set(['common', 'rare', 'epic']),

@@ -17,6 +17,7 @@ export function firePulse(
       continue;
     const d = distance(state.ship, item);
     if (d > radius + CONFIG.debris[item.kind].radius) continue;
+    if (state.relics.includes('frost_pulse')) item.slowedUntil = (item.age ?? 0) + 2;
     const damage = stats.pulseDamage;
     if (item.boss && (item.bossDashTelegraph ?? 0) > 0 && !item.bossDashInterrupted) {
       item.bossDashInterrupted = true;

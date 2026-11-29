@@ -52,3 +52,7 @@ Corrección del arranque del ZIP autocontenido para que los botones respondan de
 4. Pestañas Tasación y Mundos.
 
 Capturar estas imágenes tras completar la comprobación visual manual descrita en [STATUS.md](STATUS.md).
+
+## Novedades de la versión 0.4.0
+
+Prepara cada salida con cebos temporales, dos ranuras y un almacén que conserva el inventario que no llevas. Explora el Cinturón de Escarcha, recoge chatarra de hielo y esquiva ráfagas. Los jefes orbitales cambian de patrón entre fases y sus embestidas se pueden interrumpir con el pulso.
