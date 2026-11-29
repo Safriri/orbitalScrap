@@ -23,6 +23,10 @@ const module = html.match(/<script type="module">([\s\S]*?)<\/script>/);
 if (!module) throw new Error('El release debe conservar un script module diferido.');
 if (!/<div class="build-tag" id="app-version"><\/div>/.test(html))
   throw new Error('El release debe incluir el nodo de versión #app-version.');
+check(
+  /#base-screen\{[^}]*justify-items:center/.test(html),
+  'el panel de la base conserva el centrado horizontal en fullscreen',
+);
 const bundle = module[1];
 html = html.replace(module[0], '').replace(/<style>[\s\S]*?<\/style>/, '');
 html = html.replace(

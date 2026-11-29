@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 0.3.7
+
+- Centrada horizontalmente la base en pantallas anchas y fullscreen. Antes el panel llegaba al ancho máximo y quedaba pegado al borde izquierdo, dejando el espacio libre solo a la derecha.
+- Añadida una comprobación del layout que conserva el centrado del panel al cambiar los estilos.
+
 ## 0.3.6
 
 - Corregido el empaquetado autocontenido para conservar `<script type="module">`; el JavaScript espera a que el navegador haya leído el HTML antes de buscar los controles y registrar sus eventos.

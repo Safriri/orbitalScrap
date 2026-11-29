@@ -1,5 +1,11 @@
 # Decisiones de implementación
 
+## H1.7 · Centrado de la base en fullscreen (v0.3.7)
+
+- La captura de 1920 × 1080 mostraba el panel de base de 1440 px pegado a la izquierda: `#base-screen` forzaba `place-items: stretch`, anulando el centrado del overlay compartido. Se mantiene el estiramiento vertical y se centra solo el eje horizontal con `justify-items: center`.
+- A 1280 px o menos el panel sigue ocupando el ancho disponible entre sus márgenes; al superar el máximo de 1440 px, los márgenes laterales se reparten por igual.
+- Se agrega una prueba de contrato CSS para que el panel no vuelva a quedar anclado a la izquierda. La aceptación visual se verifica en Chrome a fullscreen y se registra por separado.
+
 ## H1.6 · Arranque del release autocontenido (v0.3.6)
 
 - La revisión de la página de itch.io encontró que el menú se dibujaba, pero ningún control respondía. La consola mostraba `Falta el elemento #app-version`.

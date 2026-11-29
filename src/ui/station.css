@@ -299,6 +299,7 @@ body.in-menu .side-rail {
   overflow: hidden;
   padding: calc(var(--topbar-h, 68px) + 8px) 12px 64px;
   place-items: stretch;
+  justify-items: center;
 }
 .base-panel {
   width: min(1440px, 100%);

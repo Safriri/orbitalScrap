@@ -1,5 +1,11 @@
 # Auditoría H0 de Orbital Scrap
 
+## H1.7 · Centrado de fullscreen (v0.3.7) — verificado
+
+La captura del autor mostraba el panel máximo de 1440 px pegado al borde izquierdo, con el espacio sobrante entero a la derecha. `#base-screen` anulaba el centrado heredado con `place-items: stretch`. Se conserva el estiramiento vertical y se centra el panel horizontalmente. El smoke comprueba también que el CSS de centrado llega al HTML autocontenido.
+
+`npm run release` pasó ESLint, **127 pruebas en 20 archivos**, build, smoke y empaquetado Node. El smoke recorrió dos expediciones, tasó la carga y no registró errores. Abrí `release/index.html` en Chrome, inicié una partida y revisé la base en pantalla completa: el panel de 1440 px queda centrado con márgenes simétricos. El ZIP contiene el HTML autocontenido actualizado a v0.3.7. Queda reemplazarlo en itch.io para publicar allí el arreglo.
+
 ## H1.6 · Hotfix de empaquetado (v0.3.6) — corregido, pendiente de subir a itch.io
 
 Reproduje que el menú de itch.io no respondía. La consola identificó `Falta el elemento #app-version`; comprobé que el HTML publicado sí incluye el nodo, pero el empaquetador había convertido el script de módulo en un script clásico síncrono dentro de `<head>`. Al ejecutarse antes de parsear el body, el arranque abortaba antes de asociar los botones. El empaquetador conserva `type="module"` y valida el nodo en el release. Probé `release/index.html` en Chrome: «Nueva partida» abrió la base y «Tasación» cambió de pestaña correctamente.
