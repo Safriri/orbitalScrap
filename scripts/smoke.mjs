@@ -131,6 +131,15 @@ byId('menu-play').click();
 await sleep(400);
 check(baseVisible(), 'la base se muestra tras "Nueva partida"');
 check(byId('upgrade-grid').children.length > 0, 'el árbol de habilidades se dibuja');
+const featureTabs = ['prestige', 'commissions', 'visitor', 'fleet', 'robot', 'almanac'];
+check(featureTabs.every((id) => byId(`${id}-tab`) && byId(`${id}-panel`)), 'las seis nuevas pestañas y paneles están montados');
+byId('commissions-tab').click();
+check(!byId('commissions-panel').hidden && byId('commissions-panel').querySelectorAll('.feature-card').length === 3, 'el tablón muestra tres encargos activos');
+byId('almanac-tab').click();
+check(!byId('almanac-panel').hidden && byId('almanac-panel').querySelectorAll('.feature-card').length === 3, 'el almanaque muestra tres días lunares');
+byId('fleet-tab').click();
+check(byId('fleet-panel').querySelectorAll('.feature-card').length === 5, 'la flota lista las cinco clases de dron');
+byId('tree-tab').click();
 
 byId('start-button').click();
 await sleep(300);

@@ -1,6 +1,7 @@
 import { CONFIG, type UpgradeId } from '../config';
 import type { SaveData } from '../state';
 import { relicById } from './relics';
+import { lunarEffects } from '../systems/lunar';
 
 export const upgradeCost = (id: UpgradeId, level: number, discount = 1): number => {
   const definition = CONFIG.upgrades.find((upgrade) => upgrade.id === id);
@@ -40,11 +41,17 @@ export const deriveStats = (
   finalSeconds = false,
   relicIds: readonly string[] = [],
   consumables: readonly string[] = [],
+  lunar: readonly string[] = [],
 ) => {
+  const moon = lunarEffects(lunar);
+  const permanentCredits =
+    Math.min(save.prestige.cores, CONFIG.prestige.softCapCores) * CONFIG.prestige.bonusPerCore +
+    Math.max(0, save.prestige.cores - CONFIG.prestige.softCapCores) * 0.01;
   const stats = {
     maxHull:
       CONFIG.collision.baseHull +
       CONFIG.collision.hullPerPlatingLevel * save.upgrades.hull_plating +
+      5 * save.prestige.shop.hullReserve +
       (consumables.includes('hull_patch') ? 30 : 0),
     collisionResist: Math.min(
       CONFIG.collision.resistanceCap,
@@ -57,14 +64,14 @@ export const deriveStats = (
       CONFIG.collision.maxKnockbackResistance,
       CONFIG.collision.knockbackResistancePerThrusterLevel * save.upgrades.evasive_thrusters,
     ),
-    damage: CONFIG.hookDamage * (1 + save.upgrades.damage * 0.38),
+    damage: CONFIG.hookDamage * (1 + save.upgrades.damage * 0.38 + save.prestige.shop.damage * 0.03),
     cooldown: Math.max(
       CONFIG.hookCooldownFloor,
       CONFIG.hookCooldown *
         0.93 ** save.upgrades.cooldown *
-        0.97 ** save.upgrades.cooldown_2 *
+        0.97 ** save.upgrades.cooldown_2 * 0.98 ** save.prestige.shop.cooldown *
         (consumables.includes('hot_coil') && finalSeconds ? 0.85 : 1) *
-        (finalSeconds ? 1 - 0.1 * save.upgrades.afterburn : 1),
+        (finalSeconds ? 1 - 0.1 * save.upgrades.afterburn : 1) * moon.cooldownMultiplier,
     ),
     impactRadius: CONFIG.impactRadius * (1 + save.upgrades.area * 0.14),
     splashRatio: Math.min(0.9, CONFIG.splashDamageRatio + save.upgrades.area * 0.025),
@@ -79,14 +86,15 @@ export const deriveStats = (
       CONFIG.criticalMultiplier + save.upgrades.crit * 0.12 + 0.15 * save.upgrades.crit_power,
     shipSpeed:
       (CONFIG.shipSpeed + save.upgrades.speed * 34) *
-      (finalSeconds ? 1 + 0.1 * save.upgrades.afterburn : 1),
-    magnetRadius: CONFIG.magnetRadius + save.upgrades.magnet * 15,
+      (finalSeconds ? 1 + 0.1 * save.upgrades.afterburn : 1) * moon.shipSpeedMultiplier,
+    magnetRadius: CONFIG.magnetRadius + save.upgrades.magnet * 15 + moon.magnetBonus + 5 * save.prestige.shop.magnet,
     roundSeconds:
       CONFIG.roundSeconds +
       save.upgrades.duration * 2 +
       3 * save.upgrades.duration_2 +
+      save.prestige.shop.extraSeconds +
       (consumables.includes('extra_fuel') ? 3 : 0),
-    scrapValue: 1 + save.upgrades.value * 0.18,
+    scrapValue: (1 + save.upgrades.value * 0.18) * moon.valueMultiplier,
     followGain: CONFIG.shipFollowGain * (1 + 0.08 * save.upgrades.agility),
     acceleration: CONFIG.shipAcceleration * (1 + 0.08 * save.upgrades.agility),
     hookTravelTime: CONFIG.hookTravelTime * 0.96 ** save.upgrades.range_2,
@@ -105,13 +113,13 @@ export const deriveStats = (
     pulseInterval: save.upgrades.pulse_magnet ? 8 - 0.4 * save.upgrades.pulse_magnet : Infinity,
     lateValue: 0.1 * save.upgrades.golden_hour,
     recycleChance: 0.1 * save.upgrades.recycler,
-    creditsMultiplier: 1 + 0.04 * save.upgrades.haggle,
-    discount: Math.max(0.7, 1 - 0.02 * save.upgrades.discount),
+    creditsMultiplier: (1 + 0.04 * save.upgrades.haggle + 0.02 * save.prestige.shop.appraisal) * (1 + permanentCredits) * moon.creditsMultiplier,
+    discount: Math.max(0.65, (1 - 0.02 * save.upgrades.discount) * (save.visitor?.id === 'mechanic' ? 0.75 : 1)),
     appraisalFloor: [1, 1.2, 1.5, 2][save.upgrades.appraisal_floor] ?? 1,
-    bossThresholdMultiplier: Math.max(0.6, 1 - 0.05 * save.upgrades.boss_scout),
-    bossBonusSeconds: 4 * save.upgrades.boss_bait,
+    bossThresholdMultiplier: Math.max(0.6, 1 - 0.05 * save.upgrades.boss_scout) * moon.bossThresholdMultiplier,
+    bossBonusSeconds: 4 * save.upgrades.boss_bait + moon.bossBonusSeconds,
     bossDamage: 1 + 0.08 * save.upgrades.boss_dmg,
-    bossCredits: 1 + 0.15 * save.upgrades.boss_bounty,
+    bossCredits: (1 + 0.15 * save.upgrades.boss_bounty + save.prestige.shop.bossReward * 0.05) * moon.creditsMultiplier,
     appraisalLuck: save.upgrades.roulette,
     pulseUnlocked: save.upgrades.pulse_power,
     pulseDamage:
@@ -146,8 +154,18 @@ export const deriveStats = (
       (consumables.includes('golden_bait') ? 3 : 1),
     relicDropChance: Math.min(
       CONFIG.relics.dropChanceCap,
-      CONFIG.relics.dropChance + (relicIds.includes('golden_tide') ? 0.2 : 0),
+      CONFIG.relics.dropChance + (relicIds.includes('golden_tide') ? 0.2 : 0) + moon.relicBonus + save.prestige.shop.relicChance * 0.01,
     ),
+    goldenMultiplier: moon.goldenMultiplier,
+    lunarDensityMultiplier: moon.densityMultiplier,
+    hostileMultiplier: moon.hostileMultiplier,
+    droneCap: save.upgrades.drone_1 ? Math.min(CONFIG.drones.hardCap, CONFIG.drones.baseCap + save.upgrades.drone_2 + save.upgrades.drone_cap) : 0,
+    droneSpeed: 1 + 0.08 * save.upgrades.drone_speed,
+    droneRange: 1 + 0.12 * save.upgrades.drone_range,
+    droneGunnerDamage: 0.15 * save.upgrades.drone_gunner,
+    droneMagnetInterval: Math.max(4, 10 - 0.6 * save.upgrades.drone_magnet),
+    droneRepairAmount: 4 * (1 + 0.25 * save.upgrades.drone_repair_2),
+    droneShieldCharges: Math.min(3, save.upgrades.drone_shield ? 1 + save.upgrades.drone_shield_2 : 0),
     appraisalBonus: 0,
   };
   for (const id of relicIds) {
@@ -170,8 +188,9 @@ export const bossThreshold = (
   index = save.selectedMap,
   relicIds: readonly string[] = [],
   consumables: readonly string[] = [],
+  lunar: readonly string[] = [],
 ) =>
   Math.ceil(
     CONFIG.maps[index]!.bossRunThreshold *
-      deriveStats(save, false, relicIds, consumables).bossThresholdMultiplier,
+      deriveStats(save, false, relicIds, consumables, lunar).bossThresholdMultiplier,
   );

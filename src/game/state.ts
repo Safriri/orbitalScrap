@@ -2,7 +2,7 @@ import { CONFIG, type DebrisKind, type UpgradeId } from './config';
 import { skills } from './data/skills';
 
 export interface SaveData {
-  version: 5;
+  version: 6;
   coins: number;
   upgrades: Record<UpgradeId, number>;
   unlockedMaps: number;
@@ -25,6 +25,24 @@ export interface SaveData {
   recentHauls: number[];
   workshopBlueprints: string[];
   iceInertiaReduced: boolean;
+  prestige: {
+    cores: number;
+    spentCores: number;
+    resets: number;
+    creditsThisCycle: number;
+    bossesThisCycle: number;
+    shop: { creditStart: number; extraSeconds: number; droneStarts: number; relicChance: number; bossReward: number; startingScrap: number; hullReserve: number; damage: number; magnet: number; cooldown: number; appraisal: number; visitorLuck: number };
+    transactionIds: string[];
+  };
+  commissions: {
+    active: { id: string; clientId: string; objective: string; target: number; progress: number; reward: number; trustReward: number; completed: boolean }[];
+    trust: Record<string, number>;
+    nextRefreshDay: number;
+  };
+  visitor: { id: string; daysLeft: number; offers: { id: string; price: number }[] } | null;
+  robot: { affinity: number; seen: string[]; adviceMode: 'normal' | 'few' | 'none'; adviceRuns: number; silenced: boolean };
+  droneFleet: ('collector' | 'gunner' | 'magnet' | 'repair' | 'shield')[];
+  cosmetics: string[];
 }
 
 export interface Debris {
@@ -147,13 +165,30 @@ export interface GameState {
   gustTimer: number;
   gustRemaining: number;
   gustDirection: number;
+  lunar: string[];
+  drones: DroneUnit[];
+  droneHealing: number;
+  breakCount: number;
+  damageTakenThisRun: number;
+  bossDefeatedThisRun: boolean;
+}
+
+export interface DroneUnit {
+  type: 'collector' | 'gunner' | 'magnet' | 'repair' | 'shield';
+  x: number;
+  y: number;
+  angle: number;
+  timer: number;
+  targetId: number | null;
+  shieldCharges: number;
+  emergencyUsed: boolean;
 }
 
 const emptyUpgrades = () =>
   Object.fromEntries(skills.map((upgrade) => [upgrade.id, 0])) as Record<UpgradeId, number>;
 
 export const defaultSave = (): SaveData => ({
-  version: 5,
+  version: 6,
   coins: 0,
   upgrades: emptyUpgrades(),
   unlockedMaps: 1,
@@ -190,6 +225,20 @@ export const defaultSave = (): SaveData => ({
   recentHauls: [],
   workshopBlueprints: [],
   iceInertiaReduced: false,
+  prestige: {
+    cores: 0,
+    spentCores: 0,
+    resets: 0,
+    creditsThisCycle: 0,
+    bossesThisCycle: 0,
+    shop: { creditStart: 0, extraSeconds: 0, droneStarts: 0, relicChance: 0, bossReward: 0, startingScrap: 0, hullReserve: 0, damage: 0, magnet: 0, cooldown: 0, appraisal: 0, visitorLuck: 0 },
+    transactionIds: [],
+  },
+  commissions: { active: [], trust: {}, nextRefreshDay: 1 },
+  visitor: null,
+  robot: { affinity: 0, seen: [], adviceMode: 'normal', adviceRuns: 0, silenced: false },
+  droneFleet: [],
+  cosmetics: [],
 });
 export const newGameState = (save = defaultSave()): GameState => ({
   width: 1000,
@@ -253,4 +302,10 @@ export const newGameState = (save = defaultSave()): GameState => ({
   gustTimer: 0,
   gustRemaining: 0,
   gustDirection: 0,
+  lunar: [],
+  drones: [],
+  droneHealing: 0,
+  breakCount: 0,
+  damageTakenThisRun: 0,
+  bossDefeatedThisRun: false,
 });

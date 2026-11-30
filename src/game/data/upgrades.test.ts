@@ -49,10 +49,25 @@ describe('mejoras', () => {
     duration: { roundSeconds: 17 },
     value: { scrapValue: 1.18 },
     roulette: { appraisalLuck: 1 },
+    drone_1: { droneCap: 1 },
+    drone_speed: { droneSpeed: 1.08 },
+    drone_range: { droneRange: 1.12 },
+    drone_2: { droneCap: 2 },
+    drone_gunner: { droneGunnerDamage: 0.15 },
+    drone_magnet: { droneMagnetInterval: 9.4 },
+    drone_repair: { droneRepairAmount: 4 },
+    drone_repair_2: { droneRepairAmount: 5 },
+    drone_shield: { droneShieldCharges: 1 },
+    drone_shield_2: { droneShieldCharges: 2 },
+    drone_cap: { droneCap: 2 },
   };
   it.each(CONFIG.upgrades)('aplica el primer nivel de $name a sus estadísticas', ({ id }) => {
     const save = defaultSave();
+    if (id.startsWith('drone_')) save.upgrades.drone_1 = 1;
+    if (id === 'drone_cap') save.upgrades.drone_2 = 1;
+    if (id === 'drone_shield_2') save.upgrades.drone_shield = 1;
     const expected = { ...deriveStats(save), ...firstLevelEffects[id] };
+    if (id === 'drone_cap') expected.droneCap = 3;
     save.upgrades[id] = 1;
     const stats = deriveStats(save, id === 'afterburn');
     for (const key of Object.keys(stats) as (keyof typeof stats)[]) {

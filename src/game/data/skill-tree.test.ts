@@ -41,10 +41,10 @@ describe('árbol v2', () => {
     upgrades.pulse_recharge = 5;
     expect(skillState('pulse_charge', upgrades)).toBe('available');
   });
-  it('conecta 77 ids únicos a la raíz sin ciclos y distribuye los nodos sin solapamientos', () => {
+  it('conecta 82 ids únicos a la raíz sin ciclos y distribuye los nodos sin solapamientos', () => {
     const ids = new Set(skills.map((n) => n.id));
-    expect(ids.size).toBe(77);
-    expect(skills).toHaveLength(77);
+    expect(ids.size).toBe(82);
+    expect(skills).toHaveLength(82);
     function visit(id: UpgradeId, path: UpgradeId[]) {
       expect(path).not.toContain(id);
       const parents = requirements[id].requires;

@@ -11,7 +11,7 @@ const integer = (v: unknown, max?: number) => Math.floor(finite(v, max));
 export function sanitize(data: unknown): SaveData {
   if (
     !object(data) ||
-    ![1, 2, 3, 4, 5].includes(Number(data.version)) ||
+    ![1, 2, 3, 4, 5, 6].includes(Number(data.version)) ||
     typeof data.version !== 'number' ||
     !object(data.upgrades)
   )
@@ -98,6 +98,45 @@ export function sanitize(data: unknown): SaveData {
     if (typeof data.iceInertiaReduced === 'boolean')
       save.iceInertiaReduced = data.iceInertiaReduced;
   }
+  if (data.version >= 6) {
+    if (object(data.prestige)) {
+      const source = data.prestige;
+      save.prestige.cores = integer(source.cores);
+      save.prestige.spentCores = Math.min(save.prestige.cores, integer(source.spentCores));
+      save.prestige.resets = integer(source.resets);
+      save.prestige.creditsThisCycle = finite(source.creditsThisCycle);
+      save.prestige.bossesThisCycle = integer(source.bossesThisCycle, CONFIG.maps.length);
+      if (object(source.shop))
+        for (const id of Object.keys(save.prestige.shop) as (keyof typeof save.prestige.shop)[]) {
+          const cap = id === 'extraSeconds' ? 5 : id === 'droneStarts' ? 4 : ['relicChance', 'bossReward'].includes(id) ? 5 : 10;
+          save.prestige.shop[id] = integer(source.shop[id], cap);
+        }
+      if (Array.isArray(source.transactionIds))
+        save.prestige.transactionIds = [...new Set(source.transactionIds.filter((id): id is string => typeof id === 'string' && id.length <= 100))].slice(-64);
+    }
+    if (object(data.commissions)) {
+      const source = data.commissions;
+      if (Array.isArray(source.active)) save.commissions.active = source.active.slice(0, CONFIG.commissions.slots).flatMap((raw) => {
+        if (!object(raw) || typeof raw.id !== 'string' || typeof raw.clientId !== 'string' || typeof raw.objective !== 'string') return [];
+        return [{ id: raw.id.slice(0, 100), clientId: raw.clientId.slice(0, 40), objective: raw.objective.slice(0, 40), target: Math.max(1, integer(raw.target, 100000)), progress: integer(raw.progress, 100000), reward: integer(raw.reward, 1_000_000), trustReward: integer(raw.trustReward, 5), completed: raw.completed === true }];
+      });
+      if (object(source.trust)) for (const [id, value] of Object.entries(source.trust)) if (/^[a-z0-9_-]{1,40}$/.test(id)) save.commissions.trust[id] = integer(value, 5);
+      save.commissions.nextRefreshDay = Math.max(1, integer(source.nextRefreshDay, 1_000_000));
+    }
+    if (object(data.visitor) && typeof data.visitor.id === 'string') save.visitor = {
+      id: data.visitor.id.slice(0, 40), daysLeft: Math.min(3, integer(data.visitor.daysLeft, 3)),
+      offers: Array.isArray(data.visitor.offers) ? data.visitor.offers.slice(0, 3).flatMap((raw) => object(raw) && typeof raw.id === 'string' ? [{ id: raw.id.slice(0, 60), price: integer(raw.price, 1_000_000) }] : []) : [],
+    };
+    if (object(data.robot)) {
+      save.robot.affinity = integer(data.robot.affinity, 1000);
+      save.robot.seen = Array.isArray(data.robot.seen) ? [...new Set(data.robot.seen.filter((v): v is string => typeof v === 'string' && v.length <= 80))].slice(-20) : [];
+      if (data.robot.adviceMode === 'few' || data.robot.adviceMode === 'none') save.robot.adviceMode = data.robot.adviceMode;
+      save.robot.adviceRuns = integer(data.robot.adviceRuns);
+      save.robot.silenced = data.robot.silenced === true;
+    }
+    if (Array.isArray(data.droneFleet)) save.droneFleet = data.droneFleet.filter((id): id is typeof save.droneFleet[number] => ['collector','gunner','magnet','repair','shield'].includes(String(id))).slice(0, CONFIG.drones.hardCap);
+    if (Array.isArray(data.cosmetics)) save.cosmetics = [...new Set(data.cosmetics.filter((id): id is string => id === 'ghost_sticker'))].slice(0, 20);
+  }
   return save;
 }
 // FNV-1a detects accidental edits. The file is deliberately portable and player-owned.
@@ -111,7 +150,7 @@ export function exportSave(data: SaveData, savedAt = new Date().toISOString()) {
     {
       game: 'orbital-scrap',
       format: 1,
-      saveVersion: 5,
+      saveVersion: 6,
       savedAt,
       checksum: checksum(JSON.stringify(data)),
       data,
@@ -131,7 +170,8 @@ export function importSave(text: string) {
       file.saveVersion !== 2 &&
       file.saveVersion !== 3 &&
       file.saveVersion !== 4 &&
-      file.saveVersion !== 5) ||
+      file.saveVersion !== 5 &&
+      file.saveVersion !== 6) ||
     !object(file.data) ||
     file.data.version !== file.saveVersion
   )

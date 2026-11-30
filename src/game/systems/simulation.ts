@@ -14,6 +14,8 @@ import { PALETTE } from '../../render/palette';
 import { addCombo, fireStorm, resolveArcChain, updateCombo } from './lightning';
 import { firePulse } from './pulse';
 import { BOSSES, bossPhaseFor } from '../data/bosses';
+import { rollLunarEvents } from './lunar';
+import { configuredDroneFleet, updateDrones } from './drones';
 
 const mapFor = (state: GameState): MapDefinition =>
   CONFIG.maps[state.save.selectedMap] ?? CONFIG.maps[0]!;
@@ -22,7 +24,7 @@ const statsFor = (state: GameState) => {
   const consumables = state.activeConsumables.filter((id) =>
     id === 'hot_coil' ? elapsed < 30 : id === 'overload' ? elapsed < 45 : true,
   );
-  const stats = deriveStats(state.save, state.time <= 5, state.relics, consumables);
+  const stats = deriveStats(state.save, state.time <= 5, state.relics, consumables, state.lunar);
   if (mapFor(state).id === 'frostbelt' && !state.save.iceInertiaReduced) {
     stats.acceleration *= 0.85;
     stats.shipSpeed *= 1.1;
@@ -64,6 +66,12 @@ export class Simulation {
   }
 
   start(state: GameState): void {
+    state.lunar = rollLunarEvents(state.save.rounds + 1, state.save.collisionDamage);
+    state.drones = configuredDroneFleet(state);
+    state.droneHealing = 0;
+    state.breakCount = 0;
+    state.damageTakenThisRun = 0;
+    state.bossDefeatedThisRun = false;
     state.activeConsumables = state.save.equippedConsumables.filter(
       (id) => (state.save.consumables[id] ?? 0) > 0,
     );
@@ -88,13 +96,14 @@ export class Simulation {
     state.arcs = [];
     state.pulse = {
       cooldown: 0,
-      charges: deriveStats(state.save, false, [], state.activeConsumables).pulseCharges,
+      charges: deriveStats(state.save, false, [], state.activeConsumables, state.lunar).pulseCharges,
       active: -1,
       buffered: 0,
     };
     state.combo = { points: 0, timer: 0, decay: 0, stormCooldown: 0 };
     state.scrap = 0;
-    state.time = deriveStats(state.save, false, [], state.activeConsumables).roundSeconds;
+    state.scrap = state.save.prestige.shop.startingScrap;
+    state.time = deriveStats(state.save, false, [], state.activeConsumables, state.lunar).roundSeconds;
     state.roundDuration = state.time;
     state.spawnTimer = 0;
     state.cooldown = 0;
@@ -102,11 +111,12 @@ export class Simulation {
     state.hook.active = false;
     state.hook.phase = 'idle';
     state.bossSpawned = false;
-    state.hitCount = state.readyTime = state.pulseTime = state.assessedUnits = 0;
+    state.hitCount = state.readyTime = state.pulseTime = 0;
+    state.assessedUnits = state.save.prestige.shop.startingScrap;
     state.ship.x = this.width * 0.5;
     state.ship.y = this.height * 0.85;
     state.ship.vx = state.ship.vy = 0;
-    state.ship.maxHull = deriveStats(state.save).maxHull;
+    state.ship.maxHull = deriveStats(state.save, false, [], state.activeConsumables, state.lunar).maxHull;
     state.ship.hull = state.ship.maxHull;
     state.ship.invulnerable = 0;
     this.contacts.clear();
@@ -116,14 +126,17 @@ export class Simulation {
     }
     spawnField(
       state,
-      Math.ceil(density(this.width, this.height) * CONFIG.spawn.burst),
+      Math.ceil(
+        density(this.width, this.height) * CONFIG.spawn.burst *
+          deriveStats(state.save, false, [], state.activeConsumables, state.lunar).lunarDensityMultiplier,
+      ),
       this.random,
     );
   }
 
   private summon(state: GameState) {
     state.bossSpawned = true;
-    const bonus = CONFIG.bossTimeBonus + deriveStats(state.save).bossBonusSeconds;
+    const bonus = CONFIG.bossTimeBonus + deriveStats(state.save, false, [], state.activeConsumables, state.lunar).bossBonusSeconds;
     state.time += bonus;
     state.roundDuration += bonus;
     this.events.push('eclipse');
@@ -194,7 +207,8 @@ export class Simulation {
     if (stormHits) this.events.push('storm');
     state.spawnTimer -= dt;
     const target = Math.round(
-      density(this.width, this.height) * (state.bossId !== null ? CONFIG.spawn.escort : 1),
+      density(this.width, this.height) *
+        (state.bossId !== null ? CONFIG.spawn.escort : 1) * stats.lunarDensityMultiplier,
     );
     const population = state.debris.filter((item) => !item.collecting && !item.boss).length;
     if (state.spawnTimer <= 0 && population < target) {
@@ -206,10 +220,11 @@ export class Simulation {
       state.spawnTimer = CONFIG.spawn.interval;
     }
     this.updateDebris(state, dt, stats);
+    updateDrones(state, dt, this.random);
     if (
       !state.bossSpawned &&
       state.scrap >=
-        bossThreshold(state.save, state.save.selectedMap, state.relics, state.activeConsumables)
+        bossThreshold(state.save, state.save.selectedMap, state.relics, state.activeConsumables, state.lunar)
     )
       this.summon(state);
     this.updateHook(state, dt, stats);

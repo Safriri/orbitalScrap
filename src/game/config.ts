@@ -189,6 +189,29 @@ export const CONFIG = {
   bossTimeBonus: 10,
   bossRepeatReward: 0.4,
   bossEntry: 1.5,
+  prestige: {
+    baseDivisor: 50_000,
+    bossBonus: 0.15,
+    bonusPerCore: 0.04,
+    softCapCores: 100,
+    refundConsumables: 0.5,
+    milestones: [1, 3, 6, 10],
+  },
+  lunar: {
+    maxActive: 3,
+    valueCap: 1.8,
+    cooldownFloor: 0.7,
+    densityCap: 1.6,
+    goldenBonusCap: 2,
+  },
+  base: {
+    visitorChance: 0.35,
+    visitorStayDays: 3,
+    maxVisitors: 1,
+    stageThresholds: [0, 25, 80, 180, 350, 600],
+  },
+  commissions: { slots: 3, refreshDays: 3, rewardRatio: 0.35 },
+  drones: { baseCap: 1, hardCap: 6, targetReserveSeconds: 1.2 },
 } as const;
 export type DebrisKind = keyof typeof CONFIG.debris;
 export type MapDefinition = (typeof CONFIG.maps)[number];

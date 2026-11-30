@@ -55,7 +55,7 @@ describe('partida portátil', () => {
     expect(s.coins).toBe(0);
     expect(s.selectedMap).toBe(0);
     expect(s.bestRunScrap).toEqual(CONFIG.maps.map(() => 0));
-    expect(s.version).toBe(5);
+    expect(s.version).toBe(6);
     expect(s.collisionDamage).toBe('normal');
     expect(s.reduceEffects).toBe(false);
     expect(s.statistics).toEqual({ damageTaken: 0, breakdowns: 0 });
@@ -64,7 +64,7 @@ describe('partida portátil', () => {
     const v2 = { ...defaultSave(), version: 2 };
     v2.upgrades.damage = 7;
     const imported = sanitize(v2);
-    expect(imported.version).toBe(5);
+    expect(imported.version).toBe(6);
     expect(imported.upgrades.damage).toBe(7);
     expect(imported.collisionDamage).toBe('normal');
     expect(imported.statistics).toEqual({ damageTaken: 0, breakdowns: 0 });
@@ -73,10 +73,46 @@ describe('partida portátil', () => {
     const v3 = { ...defaultSave(), version: 3 as const };
     v3.collisionDamage = 'off';
     v3.statistics = { damageTaken: 42.5, breakdowns: 3 };
-    expect(sanitize(v3).version).toBe(5);
+    expect(sanitize(v3).version).toBe(6);
     const v4 = defaultSave();
     v4.relicsSeen = ['hourglass'];
     expect(importSave(exportSave(v4))).toEqual(v4);
+  });
+  it('sanea los campos v6 de prestigio, encargos, visitante, robot y flota', () => {
+    const raw = defaultSave();
+    raw.prestige.cores = -10;
+    raw.prestige.spentCores = 99;
+    raw.prestige.transactionIds = ['same', 'same', 'x'.repeat(101)];
+    raw.commissions.active = [{ id: 'job', clientId: 'client', objective: 'unknown', target: 0, progress: -2, reward: Infinity, trustReward: 20, completed: false }];
+    raw.visitor = { id: 'merchant', daysLeft: 90, offers: [{ id: 'bad', price: -4 }] };
+    raw.robot.adviceMode = 'bad' as never;
+    raw.droneFleet = ['collector', 'invalid'] as never;
+    const safe = sanitize(raw);
+    expect(safe.prestige.cores).toBe(0);
+    expect(safe.prestige.spentCores).toBe(0);
+    expect(safe.prestige.transactionIds).toEqual(['same']);
+    expect(safe.commissions.active[0]).toMatchObject({ target: 1, progress: 0, reward: 0, trustReward: 5 });
+    expect(safe.visitor?.daysLeft).toBe(3);
+    expect(safe.robot.adviceMode).toBe('normal');
+    expect(safe.droneFleet).toEqual(['collector']);
+  });
+  it('sanea los campos v6 de prestigio, encargos, visitante, robot y flota', () => {
+    const raw = defaultSave();
+    raw.prestige.cores = -10;
+    raw.prestige.spentCores = 99;
+    raw.prestige.transactionIds = ['same', 'same', 'x'.repeat(101)];
+    raw.commissions.active = [{ id: 'job', clientId: 'client', objective: 'unknown', target: 0, progress: -2, reward: Infinity, trustReward: 20, completed: false }];
+    raw.visitor = { id: 'merchant', daysLeft: 90, offers: [{ id: 'bad', price: -4 }] };
+    raw.robot.adviceMode = 'bad' as never;
+    raw.droneFleet = ['collector', 'invalid'] as never;
+    const safe = sanitize(raw);
+    expect(safe.prestige.cores).toBe(0);
+    expect(safe.prestige.spentCores).toBe(0);
+    expect(safe.prestige.transactionIds).toEqual(['same']);
+    expect(safe.commissions.active[0]).toMatchObject({ target: 1, progress: 0, reward: 0, trustReward: 5 });
+    expect(safe.visitor?.daysLeft).toBe(3);
+    expect(safe.robot.adviceMode).toBe('normal');
+    expect(safe.droneFleet).toEqual(['collector']);
   });
   it('decide el inicio y respalda la ranura antigua una vez', () => {
     expect(startupDecision(false, false, false)).toBe('new');
@@ -110,7 +146,7 @@ describe('partida portátil', () => {
     );
     session.mark(defaultSave());
     expect(storage.getItem(slots.migrationBackup)).toBe(old);
-    expect(importSave(storage.getItem(slots.save)!).version).toBe(5);
+    expect(importSave(storage.getItem(slots.save)!).version).toBe(6);
   });
   it('mantiene el aviso si falla la escritura y reutiliza el archivo al cambiar progreso', async () => {
     const session = new SaveSession(

@@ -36,6 +36,7 @@ export const breakDebris = (
   random: () => number,
   chainDepth = 0,
 ) => {
+  state.breakCount += 1;
   const hostile = isHostileKind(item.kind);
   const child: DebrisKind | null =
     item.kind === 'satellite'
@@ -68,9 +69,10 @@ export const breakDebris = (
     }
   }
   if (item.kind === 'golden') {
-    const stats = deriveStats(state.save, false, state.relics);
+    const stats = deriveStats(state.save, false, state.relics, state.activeConsumables, state.lunar);
     state.scrap += item.value;
-    state.assessedUnits += item.value * stats.fragmentValue * CONFIG.relics.goldenValueMultiplier;
+    state.assessedUnits +=
+      item.value * stats.fragmentValue * CONFIG.relics.goldenValueMultiplier * stats.goldenMultiplier;
   }
   if (state.relics.includes('embers')) {
     for (const nearby of state.debris) {
@@ -86,7 +88,7 @@ export const breakDebris = (
   if (
     (item.kind === 'golden' &&
       random() <
-        deriveStats(state.save, false, state.relics, state.activeConsumables).relicDropChance) ||
+        deriveStats(state.save, false, state.relics, state.activeConsumables, state.lunar).relicDropChance) ||
     (item.kind === 'comet_core' && random() < 0.2)
   ) {
     const relicExclusions = state.save.upgrades.compactor > 0 ? ['double_or_nothing'] : [];
@@ -103,10 +105,14 @@ export const breakDebris = (
     }
   }
   if (item.boss) {
+    state.bossDefeatedThisRun = true;
     state.bossId = null;
     const map = CONFIG.maps[state.save.selectedMap]!;
     const repeat = state.save.defeatedBosses.includes(map.id);
-    if (!repeat) state.save.defeatedBosses.push(map.id);
+    if (!repeat) {
+      state.save.defeatedBosses.push(map.id);
+      state.save.prestige.bossesThisCycle += 1;
+    }
     if (!repeat) {
       state.save.workshopBlueprints = [...new Set([...state.save.workshopBlueprints, map.id])];
       const epicRelics = RELICS.filter(
@@ -127,12 +133,14 @@ export const breakDebris = (
     }
     if (state.save.selectedMap + 1 < CONFIG.maps.length)
       state.save.unlockedMaps = Math.max(state.save.unlockedMaps, state.save.selectedMap + 2);
-    state.save.coins += Math.floor(
+    const bossReward = Math.floor(
       item.value *
         12 *
-        deriveStats(state.save).bossCredits *
+        deriveStats(state.save, false, state.relics, state.activeConsumables, state.lunar).bossCredits *
         (repeat ? CONFIG.bossRepeatReward : 1),
     );
+    state.save.coins += bossReward;
+    state.save.prestige.creditsThisCycle += bossReward;
   }
   if (hostile) {
     const bounty = HAZARDS.find((hazard) => hazard.kind === item.kind)!.bountyMultiplier;
@@ -156,7 +164,7 @@ export const breakDebris = (
   if (child) {
     const brittle = item.kind === 'ice_chunk';
     const count = brittle ? 3 + Math.floor(random() * 2) : 2 + Math.floor(random() * 2);
-    const stats = deriveStats(state.save, false, state.relics);
+    const stats = deriveStats(state.save, false, state.relics, state.activeConsumables, state.lunar);
     const expectedDeepPieces = item.boss
       ? 0
       : stats.extraPieces + (state.relics.includes('fission') ? 1 : 0);

@@ -3,6 +3,7 @@ import { HAZARDS, isHostileKind } from '../data/hazards';
 import { deriveStats } from '../data/upgrades';
 import { CONFIG } from '../config';
 import type { GameState } from '../state';
+import { absorbDroneShield } from './drones';
 
 export interface CollisionResult {
   damage: number;
@@ -19,7 +20,7 @@ export function collideShip(
   ship.invulnerable = Math.max(0, ship.invulnerable - dt);
   const activeContacts = new Set<number>();
   const results: CollisionResult[] = [];
-  const stats = deriveStats(state.save, false, state.relics);
+  const stats = deriveStats(state.save, false, state.relics, state.activeConsumables, state.lunar);
   const mapDamage = CONFIG.maps[state.save.selectedMap]?.damageMultiplier ?? 1;
 
   for (const item of state.debris) {
@@ -52,6 +53,10 @@ export function collideShip(
     const settingMultiplier = setting === 'reduced' ? 0.5 : setting === 'off' ? 0 : 1;
     const damage = baseDamage * (1 - stats.collisionResist) * mapDamage * settingMultiplier;
     if (damage > 0 && ship.invulnerable <= 0) {
+      if (hostile && absorbDroneShield(state)) {
+        results.push({ damage: 0, hostile, breakdown: false });
+        continue;
+      }
       if (state.relics.includes('ice_shield') && state.shieldTimer <= 0) {
         state.shieldTimer = 12;
         results.push({ damage: 0, hostile, breakdown: false });
@@ -65,6 +70,7 @@ export function collideShip(
       ship.invulnerable = stats.invulnerableSeconds;
       state.shake = Math.max(state.shake, CONFIG.collision.hitShake);
       state.save.statistics.damageTaken += damage;
+      state.damageTakenThisRun += damage;
       results.push({ damage, hostile, breakdown: ship.hull <= 0 });
       if (ship.hull <= 0) break;
     }
@@ -90,7 +96,7 @@ export function finishBreakdown(state: GameState): void {
   state.bossId = null;
   state.mode = 'base';
   state.relics = [];
-  const stats = deriveStats(state.save);
+  const stats = deriveStats(state.save, false, [], [], state.lunar);
   state.ship.maxHull = stats.maxHull;
   state.ship.hull = stats.maxHull;
   state.ship.invulnerable = 0;

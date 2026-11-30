@@ -26,6 +26,10 @@ import { coinsFromScrap, appraisalResult } from './game/systems/economy';
 import { Synth } from './audio/synth';
 import { relicById } from './game/data/relics';
 import { CONSUMABLES } from './game/data/consumables';
+import { advanceVisitor, baseStage, CLIENTS, ensureCommissions, progressCommissions, robotAdvice, robotLine } from './game/systems/community';
+import { PRESTIGE_SHOP, buyPrestigeShop, coresEarned, prestigeMultiplier, recycleStation } from './game/systems/prestige';
+import { LUNAR_EVENTS, lunarEffects, previewLunarEvents } from './game/systems/lunar';
+import { droneCapacity } from './game/systems/drones';
 
 const el = <T extends HTMLElement>(id: string): T => {
   const found = document.getElementById(id);
@@ -520,6 +524,11 @@ function renderWorld(time: number): void {
       randomBetween(-state.shake, state.shake),
     );
   drawBackground(time);
+  if (state.lunar.length) {
+    const lunar = lunarEffects(state.lunar);
+    if (lunar.bright) { ctx.fillStyle = 'rgba(190, 215, 255, .035)'; ctx.fillRect(0, 0, logicalWidth, logicalHeight); }
+    if (lunar.vignette) { const shade = ctx.createRadialGradient(logicalWidth/2,logicalHeight/2,logicalWidth*.18,logicalWidth/2,logicalHeight/2,logicalWidth*.75); shade.addColorStop(0,'rgba(8,12,30,0)'); shade.addColorStop(1,'rgba(8,12,30,.32)'); ctx.fillStyle=shade; ctx.fillRect(0,0,logicalWidth,logicalHeight); }
+  }
   if (state.mode === 'round' && state.pulse.active >= 0) {
     const progress = clamp(state.pulse.active / CONFIG.pulse.expandSeconds, 0, 1);
     ctx.save();
@@ -642,6 +651,22 @@ function renderWorld(time: number): void {
     ctx.fill();
   }
   ctx.globalAlpha = 1;
+  if (state.mode === 'round') {
+    for (const drone of state.drones) {
+      ctx.save(); ctx.translate(drone.x, drone.y);
+      ctx.fillStyle = drone.type === 'shield' ? PALETTE.cool : drone.type === 'repair' ? PALETTE.mint : drone.type === 'gunner' ? PALETTE.coral : PALETTE.coin;
+      ctx.strokeStyle = PALETTE.shipEdge; ctx.lineWidth = 1.5; ctx.beginPath();
+      if (drone.type === 'collector') { ctx.moveTo(0,-7); ctx.lineTo(7,5); ctx.lineTo(-7,5); }
+      else if (drone.type === 'gunner') { ctx.moveTo(0,-7); ctx.lineTo(7,0); ctx.lineTo(0,7); ctx.lineTo(-7,0); }
+      else if (drone.type === 'repair') { ctx.rect(-3,-7,6,14); ctx.rect(-7,-3,14,6); }
+      else if (drone.type === 'shield') { for (let i=0;i<6;i++) { const a=i*Math.PI/3; if (!i) ctx.moveTo(Math.cos(a)*7,Math.sin(a)*7); else ctx.lineTo(Math.cos(a)*7,Math.sin(a)*7); } ctx.closePath(); }
+      else ctx.arc(0,0,6,0,Math.PI*2);
+      ctx.fill(); ctx.stroke();
+      if (drone.type === 'magnet') { ctx.beginPath(); ctx.arc(0,0,10,0,Math.PI*2); ctx.stroke(); }
+      if (drone.type === 'shield' && drone.shieldCharges > 0) { ctx.beginPath(); ctx.arc(0,0,11,0,Math.PI*2); ctx.stroke(); }
+      ctx.restore();
+    }
+  }
   if (state.mode === 'round') drawShip();
   const hook = state.hook;
   if (hook.active) {
@@ -725,6 +750,9 @@ function updateHud(): void {
   el('haul').textContent = big.format(state.scrap);
   el('coins').textContent = big.format(state.save.coins);
   el('map-name').textContent = map.name;
+  const stageNames = ['Contenedor', 'Taller', 'Estación pequeña', 'Estación media', 'Estación grande', 'Nodo orbital'];
+  const stageChip = el('base-stage-chip');
+  stageChip.textContent = `Etapa ${baseStage(state.save)} · ${stageNames[baseStage(state.save)-1]}`;
   el('progress-label').innerHTML =
     `${big.format(progress)} <small>/ ${big.format(bossThreshold(state.save))}</small>`;
   el<HTMLElement>('progress-fill').style.width =
@@ -781,8 +809,8 @@ function renderBase(): void {
     state.lastBanked && !state.settlementDone
       ? appraisalText.estimate(
           (state.save.pending?.assessedUnits ?? state.lastBanked) *
-            deriveStats(state.save).scrapValue *
-            deriveStats(state.save).creditsMultiplier,
+            deriveStats(state.save, false, [], [], state.lunar).scrapValue *
+            deriveStats(state.save, false, [], [], state.lunar).creditsMultiplier,
         )
       : '';
   el('market-label').textContent =
@@ -818,6 +846,7 @@ function renderBase(): void {
   start.innerHTML = gameText.launch + ' <span>↗</span>';
   if (state.save.rounds === 0) el('sunset').textContent = '';
   if (state.lastBanked === 0) el('earned-line').textContent = appraisalText.intro;
+  renderFeaturePanels();
 }
 
 function buyUpgrade(id: UpgradeId): void {
@@ -831,9 +860,11 @@ function buyUpgrade(id: UpgradeId): void {
   }
   state.save.coins -= cost;
   state.save.upgrades[id] += 1;
+  const line = robotLine(state.save, 'purchase');
   sound.buy();
   persist();
   renderBase();
+  if (line) showToast(line);
 }
 function buyMaximum(id: UpgradeId): void {
   if (!isUnlocked(id, state.save.upgrades)) return;
@@ -846,10 +877,12 @@ function buyMaximum(id: UpgradeId): void {
   const spent = buyMaxCost(id, level, count, deriveStats(state.save).discount);
   state.save.coins -= spent;
   state.save.upgrades[id] += count;
+  const line = robotLine(state.save, 'purchase');
   sound.buy();
   persist();
   renderBase();
   showToast(gameText.purchased(count));
+  if (line) showToast(line);
 }
 
 function appraiseCargo(): void {
@@ -862,7 +895,7 @@ function appraiseCargo(): void {
     appraisalBusy = false;
     return;
   }
-  const stats = deriveStats(state.save);
+  const stats = deriveStats(state.save, false, [], [], state.lunar);
   const result = quote.rate ?? Math.max(stats.appraisalFloor, appraisalResult(stats.appraisalLuck));
   quote.rate = result;
   persist();
@@ -887,6 +920,8 @@ function appraiseCargo(): void {
         result,
       );
       state.save.coins += reward;
+      state.save.prestige.creditsThisCycle += reward;
+      const line = robotLine(state.save, 'appraisal');
       state.settlementDone = true;
       state.save.pending = null;
       sound.tone(460 + result * 35, 0.32, 'triangle', 920);
@@ -895,6 +930,7 @@ function appraiseCargo(): void {
       appraisalBusy = false;
       el('skip-appraisal').hidden = true;
       renderBase();
+      if (line) showToast(line);
     }
   };
   requestAnimationFrame(animate);
@@ -910,6 +946,8 @@ function startRound(): void {
   el('prep-screen').classList.add('hidden');
   el('sunset').textContent = '';
   sim.start(state);
+  const lunarNames = state.lunar.map((id) => LUNAR_EVENTS.find((event) => event.id === id)?.name).filter(Boolean);
+  if (lunarNames.length) showToast(`Evento lunar: ${lunarNames.join(' · ')}`);
   persist();
   el('round-day').textContent = appraisalText.day(state.save.rounds + 1, state.bossId !== null);
   updateHud();
@@ -1029,6 +1067,28 @@ function frame(now: number): void {
       state.settlementDone = !state.save.pending;
       state.appraisalRate = 1;
       persist();
+      const completedContracts = [
+        ...progressCommissions(state.save, 'collect', state.pickupCount),
+        ...progressCommissions(state.save, 'break', state.breakCount),
+        ...(state.bossDefeatedThisRun ? progressCommissions(state.save, 'boss') : []),
+        ...(state.combo.points > 0 ? progressCommissions(state.save, 'combo', state.combo.points) : []),
+        ...(state.damageTakenThisRun <= 0 ? progressCommissions(state.save, 'survive') : []),
+        ...progressCommissions(state.save, 'world'),
+      ];
+      if (completedContracts.length) {
+        showToast(`${completedContracts.length} encargo${completedContracts.length > 1 ? 's' : ''} completado${completedContracts.length > 1 ? 's' : ''}.`);
+        const robot = robotLine(state.save, 'commission');
+        if (robot) showToast(robot);
+      }
+      if (state.bossDefeatedThisRun) {
+        const robot = robotLine(state.save, 'boss');
+        if (robot) showToast(robot);
+      }
+      const visitor = advanceVisitor(state.save, state.save.rounds);
+      if (visitor) showToast(robotLine(state.save, 'visitor') ?? `Ha llegado ${visitorNamesFor(visitor)}.`);
+      const advice = robotAdvice(state.save);
+      if (advice) showToast(advice);
+      persist();
       selectTab(state.scrap > 0 ? 'capsule' : 'tree');
       const breakdown = sim.events.includes('breakdown');
       const retainedPercent = Math.round(CONFIG.collision.breakdownKeep * 100);
@@ -1069,6 +1129,20 @@ const isBaseMode = (): boolean => state.mode === 'base';
 function drawAmbientShip(now: number): void {
   const x = logicalWidth * 0.53 + Math.sin(now * 0.00032) * 10;
   const y = logicalHeight * 0.56 + Math.sin(now * 0.0007) * 5;
+  const stage = baseStage(state.save);
+  ctx.save();
+  ctx.translate(x - 70, y + 22);
+  ctx.strokeStyle = 'rgba(126, 158, 211, .34)'; ctx.fillStyle = 'rgba(36, 57, 103, .32)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(-50, -22, 100, 44, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = PALETTE.mint; ctx.beginPath(); ctx.arc(-36, -10, 3 + Math.sin(now * .002) * 0.5, 0, Math.PI * 2); ctx.fill();
+  if (stage >= 2) { ctx.strokeStyle = 'rgba(126, 158, 211, .55)'; ctx.beginPath(); ctx.moveTo(-25,-22); ctx.lineTo(-34,-43); ctx.moveTo(20,-22); ctx.lineTo(32,-40); ctx.moveTo(-20,22); ctx.lineTo(24,22); ctx.stroke(); }
+  if (stage >= 3) { ctx.fillStyle = 'rgba(116, 210, 220, .45)'; ctx.fillRect(-18,-16,34,32); ctx.strokeRect(-18,-16,34,32); ctx.fillRect(48,-6,32,12); }
+  if (stage >= 4) { ctx.beginPath(); ctx.ellipse(0,0,64,43,now*.00015,0,Math.PI*2); ctx.stroke(); }
+  if (stage >= 5) { ctx.fillStyle = 'rgba(126, 158, 211, .4)'; ctx.fillRect(-8,-48,16,24); ctx.fillStyle = 'rgba(129, 210, 167, .6)'; ctx.fillRect(22,-12,16,24); }
+  if (stage >= 6) { ctx.strokeStyle = 'rgba(123, 241, 202, .4)'; ctx.beginPath(); ctx.arc(0,0,78,now*.0002,now*.0002+Math.PI*1.25); ctx.stroke(); }
+  if (state.save.cosmetics.includes('ghost_sticker')) { ctx.fillStyle = PALETTE.lilac; ctx.beginPath(); ctx.arc(27,0,8,Math.PI,0); ctx.lineTo(35,7); ctx.lineTo(31,5); ctx.lineTo(27,8); ctx.lineTo(23,5); ctx.lineTo(19,7); ctx.closePath(); ctx.fill(); ctx.fillStyle = PALETTE.space; ctx.fillRect(23,-1,2,2); ctx.fillRect(29,-1,2,2); }
+  if (state.save.cosmetics.includes('ghost_sticker')) { ctx.fillStyle = PALETTE.lilac; ctx.beginPath(); ctx.arc(27,0,8,Math.PI,0); ctx.lineTo(35,7); ctx.lineTo(31,5); ctx.lineTo(27,8); ctx.lineTo(23,5); ctx.lineTo(19,7); ctx.closePath(); ctx.fill(); ctx.fillStyle = PALETTE.space; ctx.fillRect(23,-1,2,2); ctx.fillRect(29,-1,2,2); }
+  ctx.restore();
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(-0.15);
@@ -1087,6 +1161,7 @@ function drawAmbientShip(now: number): void {
   ctx.ellipse(2, 0, 6, 3, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
+  ctx.save(); ctx.translate(x - 110, y + 53); ctx.fillStyle = '#87d8c0'; ctx.strokeStyle = '#1c3954'; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(-10,-8,20,16,5); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#101a38'; ctx.fillRect(-5,-4,3,3); ctx.fillRect(2,-4,3,3); ctx.strokeStyle='#ffcf79'; ctx.beginPath(); ctx.moveTo(0,-8); ctx.lineTo(Math.sin(now*.002)*4,-16); ctx.stroke(); ctx.restore();
 }
 
 trackPointer(
@@ -1146,7 +1221,23 @@ function openMenu() {
   document.body.classList.add('in-menu');
   el('menu-play').focus();
 }
-const stationTabs = ['tree', 'capsule', 'worlds'] as const;
+const stationTabs = ['tree', 'capsule', 'worlds', 'prestige', 'commissions', 'visitor', 'fleet', 'robot', 'almanac'] as const;
+const stationLabels: Record<(typeof stationTabs)[number], string> = {
+  tree: 'Árbol', capsule: appraisalText.tab, worlds: 'Mundos', prestige: 'Prestigio', commissions: 'Encargos', visitor: 'Visitante', fleet: 'Flota', robot: 'Tuerca', almanac: 'Almanaque',
+};
+const visitorNamesFor = (id: string) => ({ merchant: 'un mercader errante', collector: 'un coleccionista', mechanic: 'un mecánico viajero', inspector: 'un inspector', ghost: 'el chatarrero fantasma' })[id] ?? 'un visitante';
+const tabsElement = document.querySelector<HTMLElement>('.station-tabs')!;
+const featurePanels = document.createElement('div');
+featurePanels.id = 'feature-panels';
+for (const key of stationTabs.slice(3)) {
+  const tab = document.createElement('button');
+  tab.type = 'button'; tab.id = `${key}-tab`; tab.setAttribute('role', 'tab'); tab.setAttribute('aria-controls', `${key}-panel`); tab.setAttribute('aria-selected', 'false'); tab.tabIndex = -1; tab.textContent = stationLabels[key];
+  tabsElement.append(tab);
+  const panel = document.createElement('section');
+  panel.id = `${key}-panel`; panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', tab.id); panel.hidden = true;
+  featurePanels.append(panel);
+}
+document.querySelector('.base-footer')!.before(featurePanels);
 function selectTab(tab: (typeof stationTabs)[number]) {
   for (const key of stationTabs) {
     const selected = key === tab;
@@ -1173,6 +1264,79 @@ for (const key of stationTabs) {
     selectTab(next);
     el(next + '-tab').focus();
   };
+}
+function renderFeaturePanels(): void {
+  const panel = (id: string) => document.getElementById(`${id}-panel`)!;
+  const makeCard = (parent: HTMLElement, title: string, detail: string, action?: { label: string; run: () => void; disabled?: boolean }) => {
+    const card = document.createElement('article'); card.className = 'feature-card';
+    const heading = document.createElement('strong'); heading.textContent = title;
+    const copy = document.createElement('p'); copy.textContent = detail;
+    card.append(heading, copy);
+    if (action) { const button = document.createElement('button'); button.textContent = action.label; button.disabled = !!action.disabled; button.onclick = action.run; card.append(button); }
+    parent.append(card);
+  };
+  const prestige = panel('prestige'); prestige.replaceChildren();
+  const gain = coresEarned(state.save);
+  const worldTwoBoss = CONFIG.maps[1]?.id;
+  const canRecycle = !!worldTwoBoss && state.save.defeatedBosses.includes(worldTwoBoss) && gain > 0;
+  const nextMilestone = CONFIG.prestige.milestones.find((milestone) => milestone > state.save.prestige.cores);
+  makeCard(prestige, 'Reciclar la estación', `Núcleos: ${state.save.prestige.cores} (+${gain} disponibles) · Reinicios: ${state.save.prestige.resets} · Bonificación permanente: +${Math.round((prestigeMultiplier(state.save) - 1) * 100)} % créditos. ${nextMilestone ? `Próximo hito: ${nextMilestone} núcleos.` : 'Todos los hitos alcanzados.'}`, { label: !worldTwoBoss || !state.save.defeatedBosses.includes(worldTwoBoss) ? 'Derrota al jefe del mundo 2' : gain ? `Reciclar por ${gain} núcleo${gain === 1 ? '' : 's'}` : 'Reúne más créditos en este ciclo', disabled: !canRecycle, run: () => {
+    if (!window.confirm(`¿Reciclar la estación y obtener ${gain} núcleos? Se reiniciarán las mejoras y mundos.`)) return;
+    const recycled = recycleStation(state.save, `recycle-${state.save.prestige.resets + 1}-${state.save.prestige.creditsThisCycle}`);
+    if (!recycled) return;
+    Object.assign(state, newGameState(recycled)); persist(); renderBase(); showToast(robotLine(state.save, 'prestige') ?? 'La estación inicia un nuevo ciclo.');
+  }});
+  const shop = document.createElement('div'); shop.className = 'feature-grid'; prestige.append(shop);
+  for (const item of PRESTIGE_SHOP) makeCard(shop, item.name, `Nivel ${state.save.prestige.shop[item.id]} · Coste ${item.cost} núcleos`, { label: 'Mejorar', disabled: state.save.prestige.shop[item.id] >= item.max || state.save.prestige.cores - state.save.prestige.spentCores < item.cost, run: () => { if (buyPrestigeShop(state.save, item.id)) { persist(); renderBase(); } } });
+
+  const commissions = panel('commissions'); ensureCommissions(state.save, state.save.rounds + 1); commissions.replaceChildren();
+  const intro = document.createElement('p'); intro.textContent = `Clientes recurrentes · confianza 0–5 · renovación en el día lunar ${state.save.commissions.nextRefreshDay}.`; commissions.append(intro);
+  for (const contract of state.save.commissions.active) {
+    const client = CLIENTS.find((item) => item.id === contract.clientId)!;
+    const objective = ({ collect: 'Recoge piezas', break: 'Rompe objetos', boss: 'Derrota un jefe', combo: 'Alcanza una racha', survive: 'Completa sin recibir daño', world: 'Completa una expedición' } as Record<string, string>)[contract.objective] ?? contract.objective;
+    makeCard(commissions, `${client.name}: ${client.voice}`, `${objective} · ${contract.progress}/${contract.target} · recompensa ${contract.reward} créditos · confianza ${state.save.commissions.trust[client.id] ?? 0}/5${contract.completed ? ' · COMPLETADO' : ''}`);
+  }
+
+  const visitorPanel = panel('visitor'); visitorPanel.replaceChildren();
+  const visitorNames: Record<string, string> = { merchant: 'Mercader errante', collector: 'Coleccionista', mechanic: 'Mecánico viajero', inspector: 'Inspector', ghost: 'Chatarrero fantasma' };
+  if (!state.save.visitor) makeCard(visitorPanel, 'Sin visitantes', 'La estación mantiene abierto su mercado habitual. Quizá llegue alguien tras otra expedición.');
+  else {
+    makeCard(visitorPanel, visitorNames[state.save.visitor.id] ?? 'Visitante', `Se quedará ${state.save.visitor.daysLeft} días lunares. ${state.save.visitor.id === 'ghost' ? '“Las piezas siempre encuentran el camino de vuelta.”' : 'Ha traído algunas ofertas.'}`);
+    for (const offer of state.save.visitor.offers) {
+      const item = CONSUMABLES.find((entry) => entry.id === offer.id);
+      if (item) makeCard(visitorPanel, item.name, `${item.effect} · ${offer.price} créditos`, { label: 'Comprar', disabled: state.save.coins < offer.price || state.save.consumables[offer.id]! >= 9, run: () => { state.save.coins -= offer.price; state.save.consumables[offer.id] += 1; persist(); renderBase(); } });
+      else if (offer.id === 'collector_bounty') makeCard(visitorPanel, 'Venta de pieza repetida', 'El coleccionista paga por una reliquia que ya registraste.', { label: `Cobrar ${offer.price} créditos`, run: () => { state.save.coins += offer.price; state.save.prestige.creditsThisCycle += offer.price; state.save.visitor!.offers = state.save.visitor!.offers.filter((entry) => entry.id !== offer.id); persist(); renderBase(); } });
+      else if (offer.id === 'inspector_contract') makeCard(visitorPanel, 'Encargo de inspección', 'Derrota a un jefe en una expedición. Sustituye el encargo menos avanzado.', { label: 'Aceptar encargo especial', run: () => { const replace = state.save.commissions.active.reduce((least, entry, index, list) => entry.progress / entry.target < list[least]!.progress / list[least]!.target ? index : least, 0); state.save.commissions.active[replace] = { id: `inspector-${state.save.rounds + 1}`, clientId: 'vega', objective: 'boss', target: 1, progress: 0, reward: offer.price, trustReward: 2, completed: false }; state.save.visitor!.offers = state.save.visitor!.offers.filter((entry) => entry.id !== offer.id); persist(); renderBase(); } });
+      else if (offer.id === 'ghost_sticker') makeCard(visitorPanel, 'Pegatina espectral', 'Un adorno raro para la base. El fantasma insiste en que no está embrujado.', { label: 'Aceptar regalo', run: () => { if (!state.save.cosmetics.includes('ghost_sticker')) state.save.cosmetics.push('ghost_sticker'); state.save.visitor!.offers = state.save.visitor!.offers.filter((entry) => entry.id !== offer.id); persist(); renderBase(); } });
+    }
+    if (state.save.visitor.id === 'mechanic') makeCard(visitorPanel, 'Descuento de taller', 'El mecánico reduce un 25 % el coste de las mejoras mientras se quede.');
+  }
+
+  const fleet = panel('fleet'); fleet.replaceChildren();
+  const droneDefs = [
+    ['collector', 'Recolector', 'drone_1', 'Recoge fragmentos y reliquias cercanos.'], ['gunner', 'Artillero', 'drone_gunner', 'Golpea objetivos con parte del daño del gancho.'], ['magnet', 'Imantador', 'drone_magnet', 'Atrae piezas cada diez segundos.'], ['repair', 'Reparador', 'drone_repair', 'Repara el casco y puede salvarte una vez.'], ['shield', 'Escudo', 'drone_shield', 'Absorbe impactos hostiles y regenera cargas.'],
+  ] as const;
+  const capacity = droneCapacity(state);
+  const capLine = document.createElement('p'); capLine.textContent = `Drones seleccionados: ${state.save.droneFleet.length}/${capacity} · máximo absoluto 6.`; fleet.append(capLine);
+  for (const [type, name, unlock, description] of droneDefs) {
+    const enabled = state.save.upgrades[unlock] > 0;
+    const active = state.save.droneFleet.includes(type);
+    makeCard(fleet, name, enabled ? description : `Bloqueado: compra ${unlock} en el árbol de automatización.`, { label: active ? 'Retirar de la flota' : 'Añadir a la flota', disabled: !enabled || (!active && state.save.droneFleet.length >= capacity), run: () => { state.save.droneFleet = active ? state.save.droneFleet.filter((item) => item !== type) : [...state.save.droneFleet, type]; persist(); renderBase(); } });
+  }
+
+  const robot = panel('robot'); robot.replaceChildren();
+  makeCard(robot, 'Tuerca · robot compañero', `Afinidad ${state.save.robot.affinity}/1000. “${state.save.robot.seen.at(-1) ?? 'Los tornillos están en orden.'}”`);
+  const mode = document.createElement('label'); mode.className = 'feature-card'; mode.textContent = 'Frecuencia de consejos ';
+  const select = document.createElement('select'); for (const [value, label] of [['normal','Normales'],['few','Pocos'],['none','Ninguno']]) { const option = document.createElement('option'); option.value = value; option.textContent = label; option.selected = state.save.robot.adviceMode === value; select.append(option); }
+  select.onchange = () => { state.save.robot.adviceMode = select.value as typeof state.save.robot.adviceMode; persist(); }; mode.append(select); robot.append(mode);
+  makeCard(robot, state.save.robot.silenced ? 'Pitidos silenciados' : 'Pitidos activos', 'El texto siempre acompaña a las reacciones.', { label: state.save.robot.silenced ? 'Activar pitidos' : 'Silenciar pitidos', run: () => { state.save.robot.silenced = !state.save.robot.silenced; persist(); renderBase(); } });
+
+  const almanac = panel('almanac'); almanac.replaceChildren();
+  const forecast = previewLunarEvents(state.save.rounds + 1, state.save.collisionDamage);
+  forecast.forEach((ids, index) => {
+    const names = ids.map((id) => LUNAR_EVENTS.find((event) => event.id === id)?.name ?? id);
+    makeCard(almanac, `Día lunar ${state.save.rounds + 1 + index}`, names.length ? names.join(' · ') : 'Sin eventos lunares especiales');
+  });
 }
 function enterBase() {
   menu.hidden = true;

@@ -795,7 +795,7 @@ export const skills = [
     baseCost: 800,
     growth: 1,
     max: 1,
-    wave: 2,
+    wave: 1,
   },
   {
     id: 'drone_speed',
@@ -807,7 +807,7 @@ export const skills = [
     baseCost: 600,
     growth: 1.45,
     max: 15,
-    wave: 2,
+    wave: 1,
   },
   {
     id: 'drone_range',
@@ -819,7 +819,7 @@ export const skills = [
     baseCost: 600,
     growth: 1.45,
     max: 15,
-    wave: 2,
+    wave: 1,
   },
   {
     id: 'drone_2',
@@ -831,7 +831,7 @@ export const skills = [
     baseCost: 4000,
     growth: 3.0,
     max: 3,
-    wave: 2,
+    wave: 1,
   },
   {
     id: 'drone_gunner',
@@ -843,7 +843,7 @@ export const skills = [
     baseCost: 6000,
     growth: 1.7,
     max: 10,
-    wave: 2,
+    wave: 1,
   },
   {
     id: 'drone_magnet',
@@ -855,8 +855,13 @@ export const skills = [
     baseCost: 5000,
     growth: 1.8,
     max: 6,
-    wave: 2,
+    wave: 1,
   },
+  { id: 'drone_repair', name: 'Dron reparador', branch: 'automation', requires: ['drone_1', 'hull_plating'], description: 'Desbloquea un dron que repara 4 de integridad cada 6 s', icon: '⚙', baseCost: 7000, growth: 1.8, max: 1, wave: 1 },
+  { id: 'drone_repair_2', name: 'Rutina de reparación', branch: 'automation', requires: ['drone_repair'], description: '+25 % de curación por nivel', icon: '⚙', baseCost: 8000, growth: 1.8, max: 4, wave: 1 },
+  { id: 'drone_shield', name: 'Dron escudo', branch: 'automation', requires: ['drone_1', 'soft_landing'], description: 'Absorbe un impacto y regenera la carga en 14 s', icon: '⚙', baseCost: 7500, growth: 1.8, max: 1, wave: 1 },
+  { id: 'drone_shield_2', name: 'Celdas de escudo', branch: 'automation', requires: ['drone_shield'], description: '+1 carga de escudo por nivel (máximo 3)', icon: '⚙', baseCost: 9000, growth: 2, max: 2, wave: 1 },
+  { id: 'drone_cap', name: 'Bahía ampliada', branch: 'automation', requires: ['drone_2'], description: '+1 al máximo total de drones (hasta 6)', icon: '⚙', baseCost: 10000, growth: 2, max: 2, wave: 1 },
   {
     id: 'offline_cap',
     name: 'Paneles solares',

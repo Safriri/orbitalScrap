@@ -81,7 +81,7 @@ export function spawnField(state: GameState, count: number, random: () => number
     const canSpawnGolden = !state.debris.some((item) => item.kind === 'golden');
     const roll = random();
     const goldenChance = canSpawnGolden
-      ? deriveStats(state.save, false, state.relics, state.activeConsumables).goldenChance
+      ? deriveStats(state.save, false, state.relics, state.activeConsumables, state.lunar).goldenChance
       : 0;
     let kind: DebrisKind;
     if (roll < goldenChance) kind = 'golden';
@@ -113,7 +113,16 @@ export function spawnField(state: GameState, count: number, random: () => number
 
 export function spawnHostile(state: GameState, random: () => number): boolean {
   if (state.debris.length >= capacity(state)) return false;
-  const weights = HAZARDS.map((hazard) => hazard.weightByWorld[state.save.selectedMap] ?? 0);
+  const hostileMultiplier = deriveStats(
+    state.save,
+    false,
+    state.relics,
+    state.activeConsumables,
+    state.lunar,
+  ).hostileMultiplier;
+  const weights = HAZARDS.map(
+    (hazard) => (hazard.weightByWorld[state.save.selectedMap] ?? 0) * hostileMultiplier,
+  );
   const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
   if (totalWeight <= 0) return false;
   let roll = random();

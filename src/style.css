@@ -513,6 +513,15 @@ select {
   scrollbar-width: thin;
   scrollbar-color: #465783 transparent;
 }
+.station-tabs { overflow-x: auto; scrollbar-width: thin; }
+#feature-panels { max-height: min(58vh, 560px); overflow: auto; padding: 14px 2px; }
+#feature-panels h2 { margin: 0 0 12px; }
+.feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.feature-card { min-width: 0; padding: 14px; border: 1px solid rgba(159,178,225,.16); border-radius: 13px; background: rgba(10,17,42,.35); }
+.feature-card strong { display: block; color: #e8e4d7; }
+.feature-card p { color: #aeb9d8; font-size: 13px; line-height: 1.45; }
+.feature-card button, .feature-card select { min-height: 34px; padding: 6px 10px; border: 1px solid rgba(126,210,187,.4); border-radius: 8px; background: rgba(15,28,57,.8); color: #b8eadb; cursor: pointer; }
+.feature-card button:disabled { opacity: .48; cursor: not-allowed; }
 .base-heading {
   display: flex;
   justify-content: space-between;
@@ -875,6 +884,8 @@ select:focus-visible {
   outline-offset: 3px;
 }
 @media (max-width: 760px) {
+  #feature-panels { max-height: 48vh; }
+  .station-tabs { gap: 4px; }
   :root {
     --topbar-h: 72px;
   }
