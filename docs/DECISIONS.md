@@ -1,5 +1,17 @@
 # Decisiones de implementación
 
+## v0.5.0 · Prestigio, encargos, visitantes, robot, drones y eventos lunares
+
+- El guardado pasa de v5 a v6. Las partidas anteriores reciben valores vacíos por defecto; los datos v6 importados pasan por límites de rango, tipos y listas conocidas.
+- La moneda permanente se llama núcleo de prestigio. La fórmula de recompensa usa créditos cobrados durante el ciclo y primeras derrotas de jefe; la repetición del reciclaje se bloquea por un id transaccional y por tasación pendiente.
+- La tienda de prestigio empieza con 12 efectos directos sobre créditos iniciales, duración, capacidad/drones, reliquias, jefes, chatarra inicial, casco, daño, imán, recarga, tasación y probabilidad de visitantes. La rama offline no existe todavía, así que no se vende un bono offline.
+- Las plantillas iniciales rotan de forma reproducible entre seis clientes y seis objetivos. Los textos están en español hasta entregar el catálogo bilingüe. Los encargos completados pagan de inmediato y la confianza se limita a cinco.
+- Los visitantes usan una probabilidad determinista por día lunar y una sola plaza. El mercader ofrece tres consumibles; el coleccionista paga por una copia registrada, el mecánico rebaja las mejoras, el inspector sustituye el encargo menos avanzado y el fantasma regala una pegatina persistente.
+- Tuerca guarda hasta veinte reacciones recientes y no da consejos más de una vez cada tres expediciones (seis con frecuencia baja). El ajuste «Silenciar pitidos» evita reacciones; no se generan pitidos hasta integrar el sistema de audio del compañero.
+- Los eventos lunares se calculan con semilla del día y se regeneran igual al reintentar ese día. Luna Nueva y Luna Llena no coinciden; Luna de Sangre no se sortea con daño de colisión apagado; se limita a tres eventos. Luna Azul duplica intensidades antes de aplicar topes.
+- Los drones seleccionados se guardan y solo se despliegan si la mejora correspondiente está comprada. El recolector asigna piezas, los drones no reciben daño, la reparación tiene tope de 60 por expedición y el escudo absorbe contactos hostiles.
+- El árbol pasa a 82 nodos y activa los 11 nodos de automatización para que todas las clases de dron se puedan desbloquear. Cada clase usa una forma vectorial distinta.
+
 ## H1.7 · Centrado de la base en fullscreen (v0.3.7)
 
 - La captura de 1920 × 1080 mostraba el panel de base de 1440 px pegado a la izquierda: `#base-screen` forzaba `place-items: stretch`, anulando el centrado del overlay compartido. Se mantiene el estiramiento vertical y se centra solo el eje horizontal con `justify-items: center`.

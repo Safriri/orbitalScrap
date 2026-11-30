@@ -1,5 +1,13 @@
 # Catálogo de contenido
 
+## Contenido de base y progresión v0.5.0
+
+- Clientes recurrentes: Doña Aurora, Capitán Bolt, Pip, Dra. Vega, Madame Nébula y El Mayorista. Sus encargos usan seis objetivos; hasta tres permanecen activos, dan créditos y elevan confianza hasta nivel 5.
+- Visitantes: Mercader errante, Coleccionista, Mecánico viajero, Inspector y Chatarrero fantasma. La probabilidad por día lunar es reproducible, la estancia dura tres días y el mercader rota tres consumibles rebajados.
+- Tuerca reacciona a compras, tasaciones, visitas, jefes y prestigio; los consejos tienen frecuencia configurable.
+- Cinco clases de dron en automatización: recolector, artillero, imantador, reparador y escudo.
+- Doce compras permanentes de prestigio y ocho eventos lunares con previsión de tres días.
+
 ## Chatarra y peligros actuales
 
 | id               | Aparición    | Integridad |                   Daño de contacto | Recompensa                         |

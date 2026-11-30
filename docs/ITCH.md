@@ -8,6 +8,10 @@ Desmonta satélites con tu gancho automático, recupera chatarra y mejora tu nav
 
 El árbol conserva el zoom y la posición al comprar mejoras y revelar nuevas habilidades.
 
+## Novedades de la versión 0.5.0
+
+Recicla la estación para ganar núcleos permanentes; acepta encargos de clientes; recibe visitantes; contempla cómo evoluciona la base y configura drones recolectores, artilleros, imantadores, reparadores y escudos. Consulta en el Almanaque los eventos lunares reproducibles de los próximos días.
+
 ## Novedades de la versión 0.3.8
 
 El arrastre del árbol de habilidades ya no selecciona los números de nivel ni bloquea el desplazamiento.

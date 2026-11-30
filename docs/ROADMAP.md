@@ -20,6 +20,9 @@
 | H7   | Eventos, mercado ampliado, contratos y ronda diaria                          | Verificar la semilla diaria y la garantía tras días de baja cotización.                                                                              |
 | H8   | Drones, progreso offline, prestigio y Taller                                 | Completar un ciclo de prestigio y equipar las cuatro armas.                                                                                          |
 | H9   | Logros, enciclopedia, estadísticas, tutorial y publicación                   | Jugar 20 minutos, medir rendimiento y probar el ZIP para itch.io.                                                                                    |
+| H10  | Prestigio, encargos, visitantes, evolución de base, Tuerca, drones y eventos lunares (v0.5.0) | 12 mejoras de prestigio, tres encargos activos, visitante único, seis etapas, cinco tipos de dron y eventos reproducibles. |
+
+H10 pulido: recompensas especiales de visitantes, textos EN, medición con seis drones y nuevo balance de campaña.
 
 ## Hito v0.4.0 · Expediciones preparadas y mundo helado
 

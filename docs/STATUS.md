@@ -1,5 +1,13 @@
 # Auditoría H0 de Orbital Scrap
 
+## v0.5.0 · Prestigio, vida de base y drones — automatizado; falta recorrido visual manual
+
+Implementados en orden los sistemas solicitados en los documentos 08–12, con los eventos del documento 13 como base: reciclaje de estación con núcleos y 12 mejoras permanentes; contratos de tres clientes activos con confianza y progreso por resultados de expedición; visitantes con llegada sembrada, estancia y ofertas; seis etapas visuales vectoriales, Tuerca con reacciones/consejos configurables; cinco clases de drones con límites de flota, recolección, ataque, imán, reparación limitada y escudo; previsión de tres días lunares con eventos deterministas. El guardado migra v5 → v6 y sanea los campos nuevos.
+
+Pruebas nuevas para cálculo/idempotencia de prestigio, eventos lunares, visitantes/etapas/contratos/robot, capacidad/curación/escudos de drones y estadísticas. El juego incluye 160 pruebas en 26 archivos; `npm run release` pasó lint, tests, build y smoke de dos expediciones, pestañas de encargos/Almanaque/flota y ausencia de errores en consola. Los textos están en español; no se entregó el catálogo bilingüe del doc 19. Los visitantes tienen ofertas de mercader, pago del coleccionista, descuento del mecánico, encargo del inspector y cosmético del fantasma. La tienda de prestigio tiene 12 mejoras; los hitos 1/3/6/10 aparecen en el panel, sin escenas narrativas dedicadas.
+
+La política del navegador denegó acceso a `http://127.0.0.1:5173`, así que la revisión visual jugada en Chrome y el test de rendimiento de seis drones quedan pendientes. La simulación actual registra 21:45 promedio hasta el primer jefe y 1:28:19 para completar los tres mundos; ver [BALANCE.md](BALANCE.md) para rango y límites de la muestra. Estas cifras no incluyen el tiempo de decisión humana ni el ciclo de prestigio.
+
 ## v0.4.1 · Balance de campaña — automatizado, pendiente de jugar manualmente
 
 La fase incisiva halló que el jefe del Cinturón de Escarcha no era alcanzable con el umbral de 120: la carga máxima observada fue 30,8 unidades y se perdía al terminar la expedición. Se ajustó el umbral a 15 y la vida base de 1100 a 200 (680 efectivos con el multiplicador ×3,4). Se añadió `campaign-sim.test.ts`, que ejecuta cuatro campañas completas con dos semillas y dos prioridades de compra; todas vencen a los tres jefes.

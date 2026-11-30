@@ -179,8 +179,8 @@ Mejoran el combate contra el jefe, que ahora aparece **dentro de la expedición*
 
 ## 3. Resumen
 
-- **77 nodos** en 8 ramas: 9 + 20 + 10 + 10 + 10 + 6 + 7 + 5.
-- **10 existentes** (ids sin cambios), **41 activos** (incluyen los 10 existentes) y **36 de Ola 2**; 11 nodos de Impacto se añadieron en H1.5.
+- **82 nodos** en 8 ramas: 9 + 20 + 10 + 10 + 10 + 6 + 12 + 5.
+- **10 existentes** (ids sin cambios), **52 activos** tras activar la automatización y **30 pendientes**; 11 nodos de Impacto y cinco de drones se añadieron con sus sistemas.
 - **31 nodos convergentes** (⛓), muchos entre ramas distintas (Impacto + Recolección en `shockwave`, Gancho + Impacto en `chain`, Nave + Impacto en `abrasive_trail`, Recolección + Nave en `golden_hour`, Cazador + Tasación en `boss_bounty`, etc.).
 - Mecánicas nuevas más allá de subir estadísticas: tensión de cable, corrosión, eco, onda expansiva, estela abrasiva, pulso imantado, hora dorada, reciclador, doble gancho, almanaque, mercado negro, sonda y cebo de jefe, drones imantadores, pulso activo, rayos y tormenta.
 - Los **costes de nodos convergentes** son más altos a propósito: dan una decisión real sobre qué camino abrir antes. La simulación de economía debe confirmar que ningún camino es obviamente dominante.
@@ -206,8 +206,8 @@ Mejoran el combate contra el jefe, que ahora aparece **dentro de la expedición*
 
 ## 5. Implementación por oleadas
 
-- **Activos (41 nodos):** incluyen estadísticas o comportamientos implementados hasta H1.4 (jefe en expedición, seguimiento, Desguace profundo e integridad defensiva). Se implementan por hitos en `AGENTS.md`.
-- **Ola 2 (25 nodos):** dependen de sistemas que aún no existen (drones, offline, torretas, chatarra blindada/dorada/rara, tasación ampliada, fases de jefe). Cada nodo se añade **junto con su sistema**, en su hito; hasta entonces **no se muestra** en el árbol (un nodo cuyo efecto no existe no se dibuja ni se puede comprar).
+- **Activos (52 nodos):** incluyen estadísticas o comportamientos implementados hasta v0.5.0, incluidos los cinco roles de drones.
+- **Pendientes (30 nodos):** dependen de sistemas aún no implementados (offline, torretas, contenido de chatarra y tasación ampliada, entre otros). Cada nodo se añade junto con su sistema; un nodo cuyo efecto no existe no se dibuja ni se puede comprar.
 - Cada nodo nuevo añade una **entrada de datos** y, si trae un comportamiento nuevo, **un efecto genérico implementado una sola vez** en la simulación.
 
 ## 6. Pruebas obligatorias

@@ -59,3 +59,7 @@ El estado de aceptación de la v0.3.7 y las verificaciones visuales pendientes s
 ## Versión 0.4.1
 
 La campaña completa ahora se puede terminar con el jefe del Cinturón de Escarcha ajustado según cuatro simulaciones integrales. La duración media de la muestra es de 1 h 41 min 59 s; detalles y límites de la medición en [docs/BALANCE.md](docs/BALANCE.md).
+
+## Versión 0.5.0
+
+La base incluye prestigio, encargos, visitantes, evolución visual y al robot Tuerca. El árbol de automatización activa cinco tipos de drones con mejoras de capacidad, ataque, atracción, reparación y escudo. Los eventos lunares se reproducen por día y se consultan en **Almanaque**. Partidas anteriores migran automáticamente; exporta una copia antes de importar una partida antigua manualmente.

@@ -81,3 +81,9 @@ Multiplicadores del prototipo: vida ×3,4, valor ×2,8, umbral de eclipse 120 un
 Los consumibles cuestan un porcentaje de una base equivalente al 20 % de la media de las últimas cinco cargas, con mínimo de 20 créditos y máximo de nueve unidades de cada tipo.
 
 El umbral de jefe inicial se fija ahora en 42 unidades tras simular seis estrategias con tres semillas; los resultados vuelven a respetar el criterio temporal del primer eclipse. Los nuevos jefes reducen el daño de impactos normales en las fases indicadas por su tabla y conservan los críticos sin reducción.
+## v0.5.0 · Eventos lunares y campaña completa
+
+La simulación de seis partidas para el primer jefe dura en promedio **21 min 45 s**, con un rango de **15 min 24 s–29 min 01 s**. En las seis semillas se rompe el primer satélite en la ronda 2 y se derrota al jefe. El criterio del hito pide que el promedio esté entre 15 y 25 minutos; se cumple, aunque dos recorridos se alargan hasta cerca de media hora.
+
+Cuatro simulaciones de campaña completa con dos semillas y dos órdenes de compra vencen a los jefes de los tres mundos. El tiempo activo medio es **1 h 28 min 19 s**, con rango de **1 h 21 min 03 s–1 h 39 min 00 s**. El reloj avanza solo con pasos de simulación; no incluye menús, lectura, decisiones ni pausas humanas. La campaña del bot no hace compras de prestigio, encargos o visitantes, por lo que su cifra sirve para comparar balance de expediciones, no la progresión completa de un jugador.
+
