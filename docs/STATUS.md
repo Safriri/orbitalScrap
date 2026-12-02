@@ -1,5 +1,17 @@
 # Auditoría H0 de Orbital Scrap
 
+## v0.5.5 · Ola de contenido 14–22 — automatizado; verificación visual pendiente
+
+Se copiaron los documentos 14–22 a `docs/ideas/` y los assets fuente a `src/render/ship/ship-parts.json` y `docs/ideas/preview-sheet.svg`. El guardado migra v6→v7 con sanitización de preferencias, logros, archivo, modo infinito y piezas. Se añadieron 40 logros, 60 relatos bilingües con desbloqueo por chatarra especial/jefes, modo infinito con récord por mundo y recompensas limitadas, música procedural por escena con sliders separados, preajustes FX y controles por categoría, selector ES/EN para controles principales, estilos adaptables y Taller de piezas/tier con estadísticas y render vectorial.
+
+La automatización valida fórmula de oleadas/topes, catálogo y desbloqueo de logros, paridad/longitud de los 60 registros, datos de las cinco piezas y seis tiers, bonus de conjunto, migración (incluida la persistencia de cosméticos/equipo) y el contrato de la interfaz. `npm run release` pasó ESLint, 169 pruebas en 30 archivos, build y smoke del HTML autocontenido (20 comprobaciones, dos expediciones y cero errores de consola).
+
+Limitaciones abiertas: el cambio a inglés no cubre todos los textos dinámicos; el motor musical no tiene todavía acordes/capas reactivas completas; no hay degradación FX automática por tiempo de fotograma; el modo infinito reanuda desde la última frontera de oleada pero no restaura entidades ni RNG a mitad de oleada; faltan modificadores del infinito; los loadouts existen pero su uso visual requiere revisión; la vista previa/cosméticos son la primera versión del renderer; no se ha medido el balance alto del infinito ni el rendimiento de todas las combinaciones de nave. La comprobación de Chrome en tamaños 1920×1080 a 480×800 queda pendiente por la denegación de la política local del navegador al localhost. No se considera verificado visualmente.
+
+Pasos manuales pendientes: (1) abre `release/index.html`, cambia Español/English y revisa menú, opciones, base, encargos y Archivo; (2) recorre las siete resoluciones del doc 20 y verifica controles y scroll; (3) desbloquea el modo infinito, alcanza varias oleadas, pausa, cierra y retoma; (4) compra/equipa tiers y skins, guarda/carga los tres loadouts y recicla la estación; (5) prueba música y cada ajuste FX; (6) revisa la nave en daltonismo y rendimiento.
+
+## v0.5.0 · Prestigio, vida de base y drones — automatizado; falta recorrido visual manual
+
 ## v0.5.0 · Prestigio, vida de base y drones — automatizado; falta recorrido visual manual
 
 Implementados en orden los sistemas solicitados en los documentos 08–12, con los eventos del documento 13 como base: reciclaje de estación con núcleos y 12 mejoras permanentes; contratos de tres clientes activos con confianza y progreso por resultados de expedición; visitantes con llegada sembrada, estancia y ofertas; seis etapas visuales vectoriales, Tuerca con reacciones/consejos configurables; cinco clases de drones con límites de flota, recolección, ataque, imán, reparación limitada y escudo; previsión de tres días lunares con eventos deterministas. El guardado migra v5 → v6 y sanea los campos nuevos.

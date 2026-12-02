@@ -81,6 +81,10 @@ Multiplicadores del prototipo: vida ×3,4, valor ×2,8, umbral de eclipse 120 un
 Los consumibles cuestan un porcentaje de una base equivalente al 20 % de la media de las últimas cinco cargas, con mínimo de 20 créditos y máximo de nueve unidades de cada tipo.
 
 El umbral de jefe inicial se fija ahora en 42 unidades tras simular seis estrategias con tres semillas; los resultados vuelven a respetar el criterio temporal del primer eclipse. Los nuevos jefes reducen el daño de impactos normales en las fases indicadas por su tabla y conservan los críticos sin reducción.
+## v0.5.5 · Economía del modo infinito
+
+Los créditos del modo infinito son la mitad de la chatarra recogida, limitados a tres veces la media de las últimas cinco cargas (100 unidades si todavía no hay historial). Los núcleos son `floor(oleadas completadas / 5)` y se limitan a seis por partida. Se cubren fórmulas y topes con pruebas unitarias; no se ha ejecutado aún un bot de 50 oleadas ni se midió una partida humana, por lo que la curva alta y las recompensas necesitan una prueba jugada.
+
 ## v0.5.0 · Eventos lunares y campaña completa
 
 La simulación de seis partidas para el primer jefe dura en promedio **21 min 45 s**, con un rango de **15 min 24 s–29 min 01 s**. En las seis semillas se rompe el primer satélite en la ronda 2 y se derrota al jefe. El criterio del hito pide que el promedio esté entre 15 y 25 minutos; se cumple, aunque dos recorridos se alargan hasta cerca de media hora.

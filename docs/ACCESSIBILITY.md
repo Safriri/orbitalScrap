@@ -23,3 +23,8 @@ En el navegador, usar DevTools → Rendering → **Emulate vision deficiencies**
 ## Mundo helado y lectura sin color (v0.4.0)
 
 La chatarra de hielo usa siluetas cristalinas con facetas y líneas interiores; las piezas explosivas tienen contorno discontinuo y `!`; los pinchos helados comparten contorno radial discontinuo y `!` con la familia hostil. Las ráfagas muestran una flecha de dirección y también anuncian el cambio con texto. El ajuste «Inercia del hielo» permite reducir la inercia sin depender del color.
+# Ajustes visuales v0.5.5
+
+La v0.5.5 añade los preajustes Completo, Reducido y Mínimo; interruptores para estelas, chispas, rayos, cámara, fondos y destellos; intensidad de cámara, densidad de partículas y tamaño/desactivación de números. `prefers-reduced-motion` comienza en Mínimo. Los flashes están limitados a tres por segundo y alfa 0,14.
+
+Los controles tienen foco visible y los paneles se adaptan desde 1920 px hasta ventanas estrechas. La comprobación de contraste por tema y la matriz visual en navegador real siguen pendientes. Para revisar, usa Chrome DevTools > Rendering > Emulate vision deficiencies y recorre cada tema con texto y piezas visibles.

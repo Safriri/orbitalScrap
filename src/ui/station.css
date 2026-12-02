@@ -875,3 +875,58 @@ body.in-menu .side-rail {
   font-size: 0.75rem;
   pointer-events: none;
 }
+.station-tabs { overflow-x: auto; scrollbar-width: thin; }
+#feature-panels { min-width: 0; }
+.achievement-category { margin: 1rem 0; }
+.achievement-category h3 { color: var(--mint, #7fd1b9); }
+.archive-entry { display: block; width: 100%; text-align: left; margin: .55rem 0; }
+.archive-entry p { white-space: normal; }
+.ship-preview { display: block; width: min(100%, 220px); height: auto; margin: 0 auto 1rem; border: 1px solid rgba(147,170,220,.25); border-radius: 12px; background: rgba(15,24,52,.65); }
+.workshop-tier { display: inline-flex; min-height: 40px; margin: .25rem; }
+.platform-safe-corner { pointer-events: none; }
+
+@media (max-width: 1023px) {
+  .base-panel { width: min(100% - 1rem, 920px); max-height: calc(100dvh - 1rem); overflow: auto; }
+  .station-header { grid-template-columns: minmax(0, 1fr) auto; gap: .55rem; }
+  .station-status { grid-column: 1 / -1; grid-row: 2; flex-wrap: nowrap; overflow-x: auto; }
+  #start-button { grid-column: 2; grid-row: 1; min-width: 130px; }
+  .station-tabs { display: flex; gap: .3rem; }
+  .station-tabs [role="tab"] { flex: 0 0 auto; min-height: 40px; }
+  .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 799px) {
+  :root { --ui-scale: .94; }
+  .topbar { gap: .45rem; padding-inline: .55rem; }
+  .sector { display: none; }
+  .game-hud { grid-template-columns: auto 1fr auto; gap: .35rem; }
+  .boss-progress { grid-column: 1 / -1; grid-row: 2; }
+  .round-hint { display: none; }
+  .base-panel { padding: .8rem; }
+  .station-header { grid-template-columns: 1fr; }
+  #start-button { grid-column: 1; grid-row: auto; width: 100%; }
+  .station-status { grid-column: 1; grid-row: auto; }
+  .feature-grid { grid-template-columns: 1fr; }
+  .feature-card, .archive-entry { min-width: 0; overflow-wrap: anywhere; }
+  .file-actions { flex-wrap: wrap; }
+  .file-actions button { min-height: 40px; }
+}
+@media (max-width: 639px) {
+  :root { --ui-scale: .88; }
+  .base-panel { width: calc(100% - .5rem); max-height: calc(100dvh - .5rem); padding: .65rem; border-radius: 12px; }
+  .station-tabs { margin-inline: -.15rem; }
+  .station-tabs [role="tab"] { font-size: .78rem; padding-inline: .55rem; }
+  .station-status .world-chip, .station-status #base-stage-chip { display: none; }
+  #upgrade-grid, #feature-panels { overflow-x: hidden; }
+  .feature-card button, .workshop-tier { width: 100%; min-height: 42px; }
+  .settings-panel { width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); overflow: auto; }
+  .setting-row { flex-wrap: wrap; }
+  .setting-row input[type="range"] { width: 100%; }
+  .build-tag { left: .55rem; right: auto; bottom: .45rem; }
+}
+@media (max-height: 479px) {
+  #app::after { content: 'Amplía la ventana para jugar con comodidad'; position: fixed; z-index: 20; left: 50%; top: .25rem; transform: translateX(-50%); padding: .3rem .6rem; border-radius: 1rem; background: rgba(14,22,47,.88); color: #f3e9d2; font-size: .72rem; pointer-events: none; }
+}
+.hud-pause { min-height: 40px; align-self: center; }
+@media (max-width: 639px) {
+  .hud-pause { min-height: 40px; font-size: .75rem; }
+}

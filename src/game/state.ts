@@ -1,8 +1,9 @@
 import { CONFIG, type DebrisKind, type UpgradeId } from './config';
 import { skills } from './data/skills';
+import { defaultShipBuild, SHIP_PART_IDS } from './data/ship-parts';
 
 export interface SaveData {
-  version: 6;
+  version: 7;
   coins: number;
   upgrades: Record<UpgradeId, number>;
   unlockedMaps: number;
@@ -17,7 +18,7 @@ export interface SaveData {
   rounds: number;
   collisionDamage: 'normal' | 'reduced' | 'off';
   reduceEffects: boolean;
-  statistics: { damageTaken: number; breakdowns: number };
+  statistics: Record<string, number> & { damageTaken: number; breakdowns: number };
   relicsSeen: string[];
   pulseKey: boolean;
   consumables: Record<string, number>;
@@ -43,6 +44,24 @@ export interface SaveData {
   robot: { affinity: number; seen: string[]; adviceMode: 'normal' | 'few' | 'none'; adviceRuns: number; silenced: boolean };
   droneFleet: ('collector' | 'gunner' | 'magnet' | 'repair' | 'shield')[];
   cosmetics: string[];
+  achievements: string[];
+  logsRead: string[];
+  logsUnlocked: string[];
+  ship: {
+    owned: Record<'hull' | 'wings' | 'engine' | 'cockpit' | 'hook', number[]>;
+    equipped: ReturnType<typeof defaultShipBuild>;
+    loadouts: ReturnType<typeof defaultShipBuild>[];
+    blueprints: number;
+    cosmetics: { skin?: string; paint?: string; decal?: string; trail?: string; cable?: string; hookHead?: string };
+  };
+  endless: { bestWave: Record<string, number>; active: { mapId: string; wave: number; hull: number; loot: number; seed: number } | null };
+  settings: {
+    language: 'es' | 'en';
+    fxPreset: 'full' | 'reduced' | 'minimal';
+    fx: { trails: boolean; sparks: boolean; lightning: boolean; camera: boolean; backgrounds: boolean; flashes: boolean; cameraIntensity: number; particleDensity: number; damageNumbers: 'off' | 's' | 'm' | 'l' };
+    music: number;
+    ambience: number;
+  };
 }
 
 export interface Debris {
@@ -82,6 +101,7 @@ export interface Debris {
   bossSummonTimer?: number;
   bossDashCount?: number;
   slowedUntil?: number;
+  hostileDamageMultiplier?: number;
 }
 export interface FloatText {
   x: number;
@@ -107,6 +127,9 @@ export interface GameState {
   width: number;
   height: number;
   mode: 'base' | 'round';
+  paused: boolean;
+  endlessMode: boolean;
+  endlessWave: number;
   save: SaveData;
   debris: Debris[];
   texts: FloatText[];
@@ -188,7 +211,7 @@ const emptyUpgrades = () =>
   Object.fromEntries(skills.map((upgrade) => [upgrade.id, 0])) as Record<UpgradeId, number>;
 
 export const defaultSave = (): SaveData => ({
-  version: 6,
+  version: 7,
   coins: 0,
   upgrades: emptyUpgrades(),
   unlockedMaps: 1,
@@ -239,11 +262,30 @@ export const defaultSave = (): SaveData => ({
   robot: { affinity: 0, seen: [], adviceMode: 'normal', adviceRuns: 0, silenced: false },
   droneFleet: [],
   cosmetics: [],
+  achievements: [],
+  logsRead: [],
+  logsUnlocked: [],
+  ship: {
+    owned: Object.fromEntries(SHIP_PART_IDS.map((id) => [id, [1]])) as SaveData['ship']['owned'],
+    equipped: defaultShipBuild(),
+    loadouts: [defaultShipBuild(), defaultShipBuild(), defaultShipBuild()],
+    blueprints: 0,
+    cosmetics: {},
+  },
+  endless: { bestWave: {}, active: null },
+  settings: {
+    language: 'es', fxPreset: 'full',
+    fx: { trails: true, sparks: true, lightning: true, camera: true, backgrounds: true, flashes: false, cameraIntensity: 60, particleDensity: 100, damageNumbers: 'm' },
+    music: 0.5, ambience: 0.35,
+  },
 });
 export const newGameState = (save = defaultSave()): GameState => ({
   width: 1000,
   height: 700,
   mode: 'base',
+  paused: false,
+  endlessMode: false,
+  endlessWave: 1,
   save,
   debris: [],
   texts: [],

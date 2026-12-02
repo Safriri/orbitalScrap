@@ -30,6 +30,12 @@ import { advanceVisitor, baseStage, CLIENTS, ensureCommissions, progressCommissi
 import { PRESTIGE_SHOP, buyPrestigeShop, coresEarned, prestigeMultiplier, recycleStation } from './game/systems/prestige';
 import { LUNAR_EVENTS, lunarEffects, previewLunarEvents } from './game/systems/lunar';
 import { droneCapacity } from './game/systems/drones';
+import { ACHIEVEMENTS, grantAchievements } from './game/data/achievements';
+import { SHIP_PART_IDS, SHIP_TIER_BLUEPRINTS, SHIP_TIER_COST, SHIP_TIER_NAMES, type ShipPartId } from './game/data/ship-parts';
+import { drawShipArt } from './render/ship/draw-ship';
+import { endlessWave, isEndlessUnlocked } from './game/systems/endless';
+import { SALVAGE_LOGS } from './game/data/logs';
+import { seededRandom } from './core/rng';
 
 const el = <T extends HTMLElement>(id: string): T => {
   const found = document.getElementById(id);
@@ -64,6 +70,12 @@ let skipAppraisal = false;
 let toastTimer = 0;
 let audioStarted = false;
 let impactFlash = 0;
+let lastFlashTime = -1000;
+if (systemReducedMotion) {
+  state.save.settings.fxPreset = 'minimal';
+  state.save.settings.fx = { ...state.save.settings.fx, trails: false, sparks: false, lightning: true, camera: false, backgrounds: false, flashes: false, cameraIntensity: 0, particleDensity: 0 };
+  reducedMotion = true;
+}
 
 const starSeeds = Array.from({ length: 150 }, () => ({
   x: Math.random(),
@@ -96,6 +108,14 @@ const showToast = (message: string) => {
   window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => toast.classList.remove('visible'), 2600);
 };
+function recordAchievementStat(id: string, amount = 1): void {
+  state.save.statistics[id] = (state.save.statistics[id] ?? 0) + amount;
+  const result = grantAchievements(state.save.statistics, state.save.achievements);
+  if (!result.newlyUnlocked.length) return;
+  state.save.achievements = result.unlocked;
+  state.save.cosmetics = [...new Set([...state.save.cosmetics, ...result.rewards])];
+  showToast(`Logro desbloqueado: ${result.newlyUnlocked[0]!.description}`);
+}
 function showRelicChoice(): void {
   const offered = state.relicOffer && relicById(state.relicOffer);
   if (!offered) return;
@@ -162,7 +182,7 @@ function resize(): void {
 function drawBackground(time: number): void {
   ctx.fillStyle = PALETTE.space;
   ctx.fillRect(0, 0, logicalWidth, logicalHeight);
-  const drift = Math.sin(time * 0.00015) * 20;
+  const drift = state.save.settings.fx.backgrounds && !reducedMotion ? Math.sin(time * 0.00015) * 20 : 0;
   const haze = (x: number, y: number, rx: number, ry: number, color: string, alpha: number) => {
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -216,7 +236,7 @@ function drawBackground(time: number): void {
       0.16,
     );
   for (const star of starSeeds) {
-    const twinkle = 0.35 + (Math.sin(time * 0.001 * star.speed + star.p) + 1) * 0.28;
+    const twinkle = state.save.settings.fx.backgrounds && !reducedMotion ? 0.35 + (Math.sin(time * 0.001 * star.speed + star.p) + 1) * 0.28 : 0.55;
     ctx.globalAlpha = twinkle;
     ctx.fillStyle = star.r > 1.25 ? PALETTE.starBright : PALETTE.starBlue;
     ctx.beginPath();
@@ -454,6 +474,22 @@ function drawShip(): void {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(angle);
+  if (state.save.ship) {
+    const blinkingShip = !reducedMotion && state.ship.invulnerable > 0 && Math.floor(performance.now() / 90) % 2 === 0;
+    ctx.globalAlpha = blinkingShip ? 0.22 : 1;
+    if (state.save.settings.fx.trails) {
+      const flame = 8 + Math.sin(performance.now() * 0.018) * 3;
+      ctx.fillStyle = PALETTE.coral;
+      ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(-22 - flame, -5); ctx.quadraticCurveTo(-18, 0, -22 - flame, 5); ctx.closePath(); ctx.fill();
+    }
+    drawShipArt(ctx, state.save.ship.equipped, state.save.ship.cosmetics);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = PALETTE.cool; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.arc(0, 0, 25, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - state.cooldown / stats.cooldown)); ctx.stroke();
+    if (stats.pulseUnlocked > 0) { ctx.strokeStyle = PALETTE.cool; ctx.lineWidth = 3; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.arc(0,0,31,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-state.pulse.cooldown/stats.pulseCooldown)); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.restore();
+    return;
+  }
   const blinking =
     !reducedMotion && state.ship.invulnerable > 0 && Math.floor(performance.now() / 90) % 2 === 0;
   const blinkAlpha = blinking ? 0.22 : 1;
@@ -518,10 +554,10 @@ function drawShip(): void {
 
 function renderWorld(time: number): void {
   ctx.save();
-  if (!reducedMotion && state.save.shake && state.shake > 0)
+  if (!reducedMotion && state.save.settings.fx.camera && state.save.shake && state.shake > 0)
     ctx.translate(
-      randomBetween(-state.shake, state.shake),
-      randomBetween(-state.shake, state.shake),
+      randomBetween(-state.shake, state.shake) * state.save.settings.fx.cameraIntensity / 100,
+      randomBetween(-state.shake, state.shake) * state.save.settings.fx.cameraIntensity / 100,
     );
   drawBackground(time);
   if (state.lunar.length) {
@@ -621,7 +657,7 @@ function renderWorld(time: number): void {
     ctx.stroke();
     ctx.restore();
   }
-  for (const arc of state.arcs) {
+  for (const arc of state.save.settings.fx.lightning ? state.arcs : []) {
     ctx.save();
     ctx.globalAlpha = clamp(arc.life / CONFIG.lightning.visualSeconds, 0, 1);
     ctx.strokeStyle = PALETTE.white;
@@ -643,7 +679,8 @@ function renderWorld(time: number): void {
     ctx.stroke();
     ctx.restore();
   }
-  for (const particle of state.particles) {
+  const visibleParticles = state.save.settings.fx.sparks ? Math.floor(state.particles.length * state.save.settings.fx.particleDensity / 100) : 0;
+  for (const particle of state.particles.slice(0, visibleParticles)) {
     ctx.globalAlpha = clamp(particle.life * 2.2, 0, 1);
     ctx.fillStyle = particle.color;
     ctx.beginPath();
@@ -696,16 +733,17 @@ function renderWorld(time: number): void {
     ctx.fill();
     ctx.restore();
   }
-  for (const floating of state.texts) {
+  for (const floating of state.save.settings.fx.damageNumbers === 'off' ? [] : state.texts) {
     ctx.globalAlpha = clamp(floating.life / CONFIG.damageFloatSeconds, 0, 1);
-    ctx.font = `${floating.critical ? 700 : 600} ${floating.critical ? 21 : 16}px 'DM Sans', sans-serif`;
+    const numberSize = state.save.settings.fx.damageNumbers === 's' ? 10 : state.save.settings.fx.damageNumbers === 'l' ? 18 : 15;
+    ctx.font = `${floating.critical ? 700 : 600} ${floating.critical ? numberSize + 4 : numberSize}px 'DM Sans', sans-serif`;
     ctx.textAlign = 'center';
     ctx.fillStyle = floating.critical ? PALETTE.critical : PALETTE.text;
     ctx.shadowBlur = 10;
     ctx.shadowColor = PALETTE.shadow;
     ctx.fillText(floating.text, floating.x, floating.y);
   }
-  if (state.mode === 'round' && impactFlash > 0 && !reducedMotion) {
+  if (state.mode === 'round' && impactFlash > 0 && state.save.settings.fx.flashes && !reducedMotion) {
     ctx.globalAlpha = clamp(impactFlash / 0.2, 0, 0.14);
     ctx.fillStyle = PALETTE.critical;
     ctx.fillRect(0, 0, logicalWidth, logicalHeight);
@@ -759,7 +797,8 @@ function updateHud(): void {
     `${clamp(progress / bossThreshold(state.save), 0, 1) * 100}%`;
   const boss = state.debris.find((item) => item.boss);
   el('boss-signal').hidden = !!boss;
-  el('round-day').textContent = appraisalText.day(state.save.rounds + 1, !!boss);
+  el('round-day').textContent = state.endlessMode ? `Oleada ${state.endlessWave} · ${Math.ceil(state.time)} s` : appraisalText.day(state.save.rounds + 1, !!boss);
+  const pause = el<HTMLButtonElement>('pause-toggle'); pause.textContent = state.paused ? 'Reanudar' : 'Pausa'; pause.setAttribute('aria-pressed', String(state.paused));
   const stats = deriveStats(state.save, false, state.relics);
   const hint = roundHint.querySelector('span:last-child');
   if (hint) hint.textContent = stats.pulseUnlocked > 0 ? pageText.pulseHint : pageText.pilot;
@@ -843,7 +882,7 @@ function renderBase(): void {
   else if (!appraisalBusy) spin.textContent = appraisalText.appraise;
   const start = el<HTMLButtonElement>('start-button');
   start.disabled = appraisalBusy || (state.lastBanked > 0 && !state.settlementDone);
-  start.innerHTML = gameText.launch + ' <span>↗</span>';
+  start.innerHTML = (state.save.settings.language === 'en' ? 'Prepare expedition' : gameText.launch) + ' <span>↗</span>';
   if (state.save.rounds === 0) el('sunset').textContent = '';
   if (state.lastBanked === 0) el('earned-line').textContent = appraisalText.intro;
   renderFeaturePanels();
@@ -860,6 +899,7 @@ function buyUpgrade(id: UpgradeId): void {
   }
   state.save.coins -= cost;
   state.save.upgrades[id] += 1;
+  recordAchievementStat('first_purchase');
   const line = robotLine(state.save, 'purchase');
   sound.buy();
   persist();
@@ -877,6 +917,7 @@ function buyMaximum(id: UpgradeId): void {
   const spent = buyMaxCost(id, level, count, deriveStats(state.save).discount);
   state.save.coins -= spent;
   state.save.upgrades[id] += count;
+  recordAchievementStat('first_purchase');
   const line = robotLine(state.save, 'purchase');
   sound.buy();
   persist();
@@ -921,6 +962,10 @@ function appraiseCargo(): void {
       );
       state.save.coins += reward;
       state.save.prestige.creditsThisCycle += reward;
+      state.save.statistics.first_appraisal = 1;
+      state.save.statistics.appraisals_10 = (state.save.statistics.appraisals_10 ?? 0) + 1;
+      state.save.statistics.jackpot = result === 10 ? 1 : state.save.statistics.jackpot ?? 0;
+      state.save.statistics.million_credits = Math.max(state.save.statistics.million_credits ?? 0, state.save.coins);
       const line = robotLine(state.save, 'appraisal');
       state.settlementDone = true;
       state.save.pending = null;
@@ -946,6 +991,8 @@ function startRound(): void {
   el('prep-screen').classList.add('hidden');
   el('sunset').textContent = '';
   sim.start(state);
+  state.endlessMode = false;
+  sound.setScene(CONFIG.maps[state.save.selectedMap]!.id as 'graveyard' | 'wreckfield' | 'frostbelt', state.save.rounds + 1);
   const lunarNames = state.lunar.map((id) => LUNAR_EVENTS.find((event) => event.id === id)?.name).filter(Boolean);
   if (lunarNames.length) showToast(`Evento lunar: ${lunarNames.join(' · ')}`);
   persist();
@@ -1023,21 +1070,23 @@ function renderPreparation(): void {
 function frame(now: number): void {
   const frameDelta = Math.min(CONFIG.maxFrameDelta, (now - previous) / 1000);
   previous = now;
-  if (!document.hidden && state.mode === 'round') {
+  if (!document.hidden && state.mode === 'round' && !state.paused) {
     accumulator += frameDelta;
     while (accumulator >= CONFIG.fixedStep && state.mode === 'round') {
       const alreadySpawned = state.bossSpawned;
       const fighting = state.bossId !== null;
       sim.tick(state, CONFIG.fixedStep);
       for (const event of sim.events) {
-        if (event === 'eclipse') sound.tone(110, 0.4, 'sine', 330);
+        if (event === 'endless_wave') { showToast(`Oleada ${state.endlessWave} · ${Math.ceil(state.time)} s · Respiro recuperado.`); sound.tone(180 + state.endlessWave * 7, .3, 'triangle', 360 + state.endlessWave * 8); persist(); }
+      else if (event === 'endless_end') showToast(`Modo infinito terminado · Récord de ${state.save.endless.bestWave[CONFIG.maps[state.save.selectedMap]!.id] ?? 0} oleadas.`);
+        else if (event === 'eclipse') sound.tone(110, 0.4, 'sine', 330);
         else if (event === 'pickup') sound.pickup();
         else if (event === 'launch') sound.tone(340, 0.1, 'triangle', 530);
         else if (event === 'hazard_warning') showToast(flightText.hostileIncoming);
         else if (event === 'hit_taken') {
           sound.impact(false);
-          impactFlash = Math.max(impactFlash, 0.2);
-        } else if (event === 'hostile_destroyed') sound.impact(true);
+          if (state.save.settings.fx.flashes && performance.now() - lastFlashTime >= 1000 / 3) { impactFlash = Math.max(impactFlash, 0.2); lastFlashTime = performance.now(); }
+        } else if (event === 'hostile_destroyed') { sound.impact(true); recordAchievementStat('hostile_10'); }
         else if (event === 'boss_dash_warning') showToast(flightText.bossDashWarning);
         else if (event === 'gust_warning') {
           showToast(flightText.gustWarning);
@@ -1064,6 +1113,18 @@ function frame(now: number): void {
         state.scrap > 0
           ? { units: state.scrap, assessedUnits: state.assessedUnits, rate: null }
           : null;
+      if (state.endlessMode === false) {
+        state.save.statistics.first_expedition = (state.save.statistics.first_expedition ?? 0) + 1;
+        state.save.statistics.break_100 = (state.save.statistics.break_100 ?? 0) + state.breakCount;
+        state.save.statistics.scrap_5000 = (state.save.statistics.scrap_5000 ?? 0) + state.scrap;
+        state.save.statistics.combo_25 = Math.max(state.save.statistics.combo_25 ?? 0, state.combo.points);
+        state.save.statistics.combo_50 = Math.max(state.save.statistics.combo_50 ?? 0, state.combo.points);
+        state.save.statistics.days_25 = state.save.rounds;
+        state.save.statistics.events_1 = (state.save.statistics.events_1 ?? 0) + Number(state.lunar.length > 0);
+        for (const id of state.lunar) state.save.statistics[`event_${id}`] = 1;
+        state.save.statistics.events_8 = Object.keys(state.save.statistics).filter((key) => key.startsWith('event_')).length;
+        state.save.statistics.million_credits = Math.max(state.save.statistics.million_credits ?? 0, state.save.coins);
+      }
       state.settlementDone = !state.save.pending;
       state.appraisalRate = 1;
       persist();
@@ -1080,6 +1141,8 @@ function frame(now: number): void {
         const robot = robotLine(state.save, 'commission');
         if (robot) showToast(robot);
       }
+      state.save.statistics.client_trust = Math.max(0, ...Object.values(state.save.commissions.trust));
+      state.save.statistics.encyclopedia_10 = Math.max(state.save.statistics.encyclopedia_10 ?? 0, state.save.relicsSeen.length);
       if (state.bossDefeatedThisRun) {
         const robot = robotLine(state.save, 'boss');
         if (robot) showToast(robot);
@@ -1096,6 +1159,7 @@ function frame(now: number): void {
         ? flightText.breakdown(state.save.rounds, state.lastBanked, retainedPercent)
         : appraisalText.intro;
       showBase();
+      if (state.save.endless.active === null) state.endlessMode = false;
       el('sunset').textContent = breakdown
         ? flightText.breakdown(state.save.rounds, state.lastBanked, retainedPercent)
         : appraisalText.sunset(state.save.rounds);
@@ -1189,6 +1253,7 @@ window.addEventListener(
     if (!audioStarted) {
       audioStarted = true;
       sound.tone(280, 0.1, 'sine', 360);
+      sound.startMusic('base', state.save.rounds + 1);
     }
   },
   { once: true },
@@ -1197,6 +1262,8 @@ window.addEventListener('resize', resize);
 document.addEventListener('visibilitychange', () => {
   accumulator = 0;
   previous = performance.now();
+  if (document.hidden) sound.stopMusic();
+  else sound.startMusic(state.mode === 'round' ? CONFIG.maps[state.save.selectedMap]!.id as 'graveyard' | 'wreckfield' | 'frostbelt' : 'base', state.save.rounds + 1);
 });
 el('start-button').addEventListener('click', openPreparation);
 el('prep-launch').addEventListener('click', startRound);
@@ -1221,9 +1288,10 @@ function openMenu() {
   document.body.classList.add('in-menu');
   el('menu-play').focus();
 }
-const stationTabs = ['tree', 'capsule', 'worlds', 'prestige', 'commissions', 'visitor', 'fleet', 'robot', 'almanac'] as const;
+const stationTabs = ['tree', 'capsule', 'worlds', 'prestige', 'commissions', 'visitor', 'fleet', 'robot', 'almanac', 'achievements', 'archive', 'endless', 'workshop'] as const;
 const stationLabels: Record<(typeof stationTabs)[number], string> = {
   tree: 'Árbol', capsule: appraisalText.tab, worlds: 'Mundos', prestige: 'Prestigio', commissions: 'Encargos', visitor: 'Visitante', fleet: 'Flota', robot: 'Tuerca', almanac: 'Almanaque',
+  achievements: 'Logros', archive: 'Archivo', endless: 'Infinito', workshop: 'Taller',
 };
 const visitorNamesFor = (id: string) => ({ merchant: 'un mercader errante', collector: 'un coleccionista', mechanic: 'un mecánico viajero', inspector: 'un inspector', ghost: 'el chatarrero fantasma' })[id] ?? 'un visitante';
 const tabsElement = document.querySelector<HTMLElement>('.station-tabs')!;
@@ -1321,7 +1389,7 @@ function renderFeaturePanels(): void {
   for (const [type, name, unlock, description] of droneDefs) {
     const enabled = state.save.upgrades[unlock] > 0;
     const active = state.save.droneFleet.includes(type);
-    makeCard(fleet, name, enabled ? description : `Bloqueado: compra ${unlock} en el árbol de automatización.`, { label: active ? 'Retirar de la flota' : 'Añadir a la flota', disabled: !enabled || (!active && state.save.droneFleet.length >= capacity), run: () => { state.save.droneFleet = active ? state.save.droneFleet.filter((item) => item !== type) : [...state.save.droneFleet, type]; persist(); renderBase(); } });
+    makeCard(fleet, name, enabled ? description : `Bloqueado: compra ${unlock} en el árbol de automatización.`, { label: active ? 'Retirar de la flota' : 'Añadir a la flota', disabled: !enabled || (!active && state.save.droneFleet.length >= capacity), run: () => { state.save.droneFleet = active ? state.save.droneFleet.filter((item) => item !== type) : [...state.save.droneFleet, type]; state.save.statistics.drone_fleet = state.save.droneFleet.length; persist(); renderBase(); } });
   }
 
   const robot = panel('robot'); robot.replaceChildren();
@@ -1330,6 +1398,124 @@ function renderFeaturePanels(): void {
   const select = document.createElement('select'); for (const [value, label] of [['normal','Normales'],['few','Pocos'],['none','Ninguno']]) { const option = document.createElement('option'); option.value = value; option.textContent = label; option.selected = state.save.robot.adviceMode === value; select.append(option); }
   select.onchange = () => { state.save.robot.adviceMode = select.value as typeof state.save.robot.adviceMode; persist(); }; mode.append(select); robot.append(mode);
   makeCard(robot, state.save.robot.silenced ? 'Pitidos silenciados' : 'Pitidos activos', 'El texto siempre acompaña a las reacciones.', { label: state.save.robot.silenced ? 'Activar pitidos' : 'Silenciar pitidos', run: () => { state.save.robot.silenced = !state.save.robot.silenced; persist(); renderBase(); } });
+
+  const achievementPanel = panel('achievements'); achievementPanel.replaceChildren();
+  const granted = grantAchievements(state.save.statistics, state.save.achievements);
+  if (granted.newlyUnlocked.length) {
+    state.save.achievements = granted.unlocked;
+    state.save.cosmetics = [...new Set([...state.save.cosmetics, ...granted.rewards])];
+    persist();
+  }
+  const categories = [...new Set(ACHIEVEMENTS.map((item) => item.category))];
+  for (const category of categories) {
+    const section = document.createElement('section'); section.className = 'achievement-category';
+    const heading = document.createElement('h3'); heading.textContent = category; section.append(heading);
+    const grid = document.createElement('div'); grid.className = 'feature-grid';
+    for (const item of ACHIEVEMENTS.filter((entry) => entry.category === category)) {
+      const unlocked = state.save.achievements.includes(item.id);
+      const progress = Math.min(item.gte ?? 1, state.save.statistics[item.stat ?? ''] ?? 0);
+      const detail = item.secret && !unlocked ? 'Meta secreta · encuentra la pista durante tus expediciones.' : `${item.description} · ${progress}/${item.gte ?? 1}${unlocked ? ' · Desbloqueado' : ''}`;
+      makeCard(grid, unlocked || !item.secret ? item.description : 'Logro desconocido', `${detail} · Recompensa: ${item.reward}`, unlocked ? { label: 'Equipar aspecto', run: () => { const kind = item.reward.split('_')[0]; if (kind === 'paint') state.save.ship.cosmetics.paint = item.reward; else if (kind === 'trail') state.save.ship.cosmetics.trail = item.reward; else if (kind === 'decal') state.save.ship.cosmetics.decal = item.reward; else if (kind === 'skin') state.save.ship.cosmetics.skin = item.reward; state.save.cosmetics = [...new Set([...state.save.cosmetics, item.reward])]; persist(); renderBase(); } } : undefined);
+    }
+    section.append(grid); achievementPanel.append(section);
+  }
+
+  const archive = panel('archive'); archive.replaceChildren();
+  const logs = [
+    ['graveyard','Diario · Café frío','Día 212. El café se me enfría con las alarmas. Dejé una taza en el panel solar 4. Si alguien la encuentra: sigue tibia, o eso me gusta pensar.','Diary · Cold coffee','Day 212. The alarms keep cooling my coffee. I left a cup on solar panel 4. If you find it: it is still warm, or so I like to think.'],
+    ['graveyard','Nota técnica · Núcleo de cometa','Núcleo estable. No lo laves con agua. Aunque, ahora que lo pienso, a la Dra. Vega le encantaría verlo.','Technical note · Comet core','Core stable. Do not wash with water. Now that I think of it, Dr. Vega would love to see it.'],
+    ['graveyard','Carta · Una tarde bonita','Querido salvador de recuerdos: el panel llegó a mis manos. Brilla igual que el primer día. Gracias por la tarde más bonita del año.','Letter · A lovely afternoon','Dear keeper of memories: the panel made it to me. It shines just like the first day. Thank you for the loveliest afternoon of the year.'],
+    ['wreckfield','Manual · Tornillos de repuesto','Si el casco vibra, aprieta el tornillo azul. Si no encuentras el azul, prueba el que no se ha escapado.','Manual · Spare bolts','If the hull rattles, tighten the blue bolt. If you cannot find the blue one, try the one that has not escaped.'],
+    ['wreckfield','Diario · La canción del motor','La radio encontró una canción entre dos tormentas. La grabé tres veces; las tres versiones suenan como una tetera.','Diary · Engine song','The radio found a song between two storms. I recorded it three times; all three sound like a kettle.'],
+    ['wreckfield','Carta · El panel solar','El panel llegó entero. Le puse una pegatina para que sepa que volvió a casa.','Letter · The solar panel','The panel arrived in one piece. I put a sticker on it so it knows it made it home.'],
+    ['frostbelt','Nota · Hielo paciente','El hielo no guarda secretos; los conserva. La diferencia parece pequeña hasta que encuentras una foto dentro.','Note · Patient ice','Ice does not keep secrets; it preserves them. The difference seems small until you find a photograph inside.'],
+    ['frostbelt','Diario · La última guardia','La última guardia terminó sin alarmas. Nadie supo qué hacer con tanto silencio, así que pusimos agua para el té.','Diary · Last watch','The last watch ended without alarms. Nobody knew what to do with all that quiet, so we put the kettle on.'],
+    ['frostbelt','Carta · A quien venga después','Si la estación vuelve a encenderse, deja una luz en la ventana. Alguien estará buscando el camino.','Letter · To whoever comes next','If the station lights up again, leave a lamp in the window. Someone will be trying to find their way.'],
+    ['graveyard','Registro de jefe · El Chatarrero','Reparaba cada antena que encontraba. Decía que el cielo era una radio enorme y que algún día contestaría.','Boss record · The Scrapper','He repaired every antenna he found. He said the sky was one enormous radio and that one day it would answer.'],
+    ['wreckfield','Registro de jefe · Reina Óxido','Nadie le contó que la flota había partido. Aun así, guardó una silla vacía para cada tripulante.','Boss record · Rust Queen','No one told her the fleet had left. Still, she kept an empty chair for every crew member.'],
+    ['frostbelt','Registro de jefe · Coloso de Escarcha','En su núcleo quedaba un mapa dibujado a mano. El camino de vuelta estaba marcado con una estrella.','Boss record · Frost Colossus','A hand-drawn map remained in its core. The way home was marked with a star.'],
+  ] as const;
+  const archiveNote = document.createElement('p'); archiveNote.textContent = 'Archivo de salvamento · Historias cortas de objetos que todavía recuerdan a alguien.'; archive.append(archiveNote);
+  for (const [world, title, bodyEs, titleEn, bodyEn] of logs) {
+    const id = title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const worldIndex = CONFIG.maps.findIndex((map) => map.id === world);
+    const unlocked = worldIndex <= state.save.unlockedMaps - 1 || title.includes('Registro de jefe') && state.save.defeatedBosses.includes(world);
+    if (!unlocked) continue;
+    const button = document.createElement('button'); button.className = 'feature-card archive-entry'; button.setAttribute('aria-expanded', String(state.save.logsRead.includes(id)));
+    const heading = document.createElement('strong'); heading.textContent = state.save.settings.language === 'en' ? titleEn : title;
+    const text = document.createElement('p'); text.textContent = state.save.settings.language === 'en' ? bodyEn : bodyEs;
+    button.append(heading, text); button.onclick = () => { if (!state.save.logsRead.includes(id)) state.save.logsRead.push(id); state.save.statistics.logs_10 = state.save.logsRead.length; state.save.statistics.logs_30 = state.save.logsRead.length; persist(); renderBase(); };
+    archive.append(button);
+  }
+  archive.replaceChildren(archiveNote);
+  for (const log of SALVAGE_LOGS.filter((entry) => state.save.logsUnlocked.includes(entry.id))) {
+    const button = document.createElement('button'); button.className = 'feature-card archive-entry'; button.setAttribute('aria-expanded', String(state.save.logsRead.includes(log.id)));
+    const heading = document.createElement('strong'); heading.textContent = `${state.save.logsRead.includes(log.id) ? '' : 'NUEVO · '}${state.save.settings.language === 'en' ? log.title.en : log.title.es}`;
+    const text = document.createElement('p'); text.textContent = state.save.settings.language === 'en' ? log.text.en : log.text.es;
+    const label = document.createElement('small'); label.textContent = `${log.world} · ${log.tag}`;
+    button.append(heading, text, label); button.onclick = () => { if (!state.save.logsRead.includes(log.id)) state.save.logsRead.push(log.id); state.save.statistics.logs_10 = state.save.logsRead.length; state.save.statistics.logs_30 = state.save.logsRead.length; persist(); renderBase(); };
+    archive.append(button);
+  }
+  if (!state.save.logsUnlocked.some((id) => SALVAGE_LOGS.some((log) => log.id === id))) makeCard(archive, 'Sin registros nuevos', 'Rompe chatarra especial para recuperar diarios, manuales, cartas y notas.');
+
+  const endless = panel('endless'); endless.replaceChildren();
+  const infiniteUnlocked = isEndlessUnlocked(state.save.defeatedBosses);
+  makeCard(endless, 'Modo infinito', infiniteUnlocked ? `Oleada récord: ${Math.max(0, ...Object.values(state.save.endless.bestWave))}. Una expedición continua, con oleadas de 45 segundos, curación entre oleadas y jefes cada cinco.` : 'Desbloquea al derrotar al jefe de Naufragios.');
+  for (const [index, map] of CONFIG.maps.entries()) {
+    const active = state.save.endless.active?.mapId === map.id ? state.save.endless.active : null;
+    makeCard(endless, map.name, `Récord: ${state.save.endless.bestWave[map.id] ?? 0} oleadas${active ? ` · Partida guardada: oleada ${active.wave}` : ''}`, infiniteUnlocked ? { label: active ? 'Continuar partida' : 'Jugar aquí', disabled: state.save.collisionDamage === 'off', run: () => {
+      state.save.selectedMap = index;
+      const seed = active?.seed ?? state.save.rounds + 1;
+      sim.setRandom(seededRandom(seed));
+      sim.start(state);
+      state.endlessMode = true;
+      state.endlessWave = active?.wave ?? 1;
+      state.roundDuration = endlessWave(state.endlessWave).seconds;
+      state.time = state.roundDuration;
+      if (active) { state.ship.hull = Math.min(state.ship.maxHull, active.hull); state.scrap = active.loot; }
+      state.save.endless.active = { mapId: map.id, wave: state.endlessWave, hull: state.ship.hull, loot: state.scrap, seed };
+      sound.setScene('boss', state.save.rounds + 1); hideBase(); persist(); updateHud();
+    } } : undefined);
+  }
+  if (state.save.collisionDamage === 'off') makeCard(endless, 'Daño por choque requerido', 'El modo infinito necesita daño de colisión activo para contar récords.');
+
+  const workshop = panel('workshop'); workshop.replaceChildren();
+  const blueprints = document.createElement('p'); blueprints.textContent = `Planos disponibles: ${state.save.ship.blueprints} · Las piezas compradas se conservan incluso al reciclar la estación.`; workshop.append(blueprints);
+  const preview = document.createElement('canvas'); preview.width = 200; preview.height = 240; preview.className = 'ship-preview';
+  const previewContext = preview.getContext('2d'); if (previewContext) { previewContext.translate(100, 120); previewContext.scale(1.7, 1.7); drawShipArt(previewContext, state.save.ship.equipped, state.save.ship.cosmetics); }
+  workshop.append(preview);
+  const partNames: Record<ShipPartId, string> = { hull: 'Casco', wings: 'Alas', engine: 'Motor', cockpit: 'Cabina', hook: 'Cabezal del gancho' };
+  for (const part of SHIP_PART_IDS) {
+    const group = document.createElement('section'); group.className = 'feature-card'; const title = document.createElement('h3'); title.textContent = `${partNames[part]} · T${state.save.ship.equipped[part]} ${SHIP_TIER_NAMES[state.save.ship.equipped[part] - 1]}`; group.append(title);
+    for (let tier = 2; tier <= 6; tier++) {
+      const tierValue = tier as 2 | 3 | 4 | 5 | 6;
+      const owned = state.save.ship.owned[part].includes(tier);
+      const requiredBoss = tier <= 4 ? CONFIG.maps[tier - 2]?.id : null;
+      const unlocked = tier === 2 ? state.save.defeatedBosses.includes(CONFIG.maps[0]!.id) : tier === 3 ? state.save.defeatedBosses.includes(CONFIG.maps[1]!.id) : tier === 4 ? state.save.defeatedBosses.includes(CONFIG.maps[2]!.id) : tier === 5 ? state.save.prestige.resets >= 1 : state.save.prestige.resets >= 3;
+      const cost = SHIP_TIER_COST[tier]!; const planCost = SHIP_TIER_BLUEPRINTS[tier]!;
+      const button = document.createElement('button'); button.className = 'workshop-tier'; button.textContent = owned ? `T${tier} · ${SHIP_TIER_NAMES[tier - 1]} · ${state.save.ship.equipped[part] === tier ? 'Equipado' : 'Equipar'}` : `Comprar T${tier} · ${cost.toLocaleString('es-ES')} ◈ · ${planCost} planos`;
+      button.disabled = !owned && (!unlocked || state.save.coins < cost || state.save.ship.blueprints < planCost);
+      if (owned && state.save.ship.equipped[part] === tier) button.disabled = true;
+      button.title = owned ? 'Pieza poseída' : requiredBoss ? `Requiere derrotar a ${CONFIG.maps[tier - 2]?.boss ?? 'el jefe correspondiente'}` : tier >= 5 ? `Requiere ${tier === 5 ? 'reciclar una vez' : 'reciclar tres veces'}` : 'Bloqueada';
+      button.onclick = () => {
+        if (owned) state.save.ship.equipped[part] = tierValue;
+        else { state.save.coins -= cost; state.save.ship.blueprints -= planCost; state.save.ship.owned[part].push(tier); }
+        state.save.statistics.hull_t4 = Math.max(state.save.statistics.hull_t4 ?? 0, part === 'hull' && owned ? tier : 0);
+        state.save.statistics.part_t6 = Math.max(state.save.statistics.part_t6 ?? 0, owned ? tier : 0);
+        state.save.statistics.full_set = Number(Object.values(state.save.ship.equipped).every((value) => value === state.save.ship.equipped.hull && value > 1));
+        persist(); renderBase();
+      };
+      group.append(button);
+    }
+    workshop.append(group);
+  }
+  for (let index = 0; index < 3; index++) {
+    makeCard(workshop, `Configuración ${index + 1}`, 'Guarda el equipo actual o carga una configuración guardada.', { label: 'Guardar configuración', run: () => { state.save.ship.loadouts[index] = { ...state.save.ship.equipped }; persist(); renderBase(); } });
+    const card = workshop.lastElementChild as HTMLElement;
+    const apply = document.createElement('button'); apply.textContent = 'Equipar configuración'; apply.disabled = SHIP_PART_IDS.some((part) => !state.save.ship.owned[part].includes(state.save.ship.loadouts[index]![part]));
+    apply.onclick = () => { state.save.ship.equipped = { ...state.save.ship.loadouts[index]! }; state.save.statistics.full_set = Number(Object.values(state.save.ship.equipped).every((tier) => tier === state.save.ship.equipped.hull && tier > 1)); state.ship.maxHull = deriveStats(state.save).maxHull; state.ship.hull = Math.min(state.ship.hull, state.ship.maxHull); persist(); renderBase(); };
+    card.append(apply);
+  }
 
   const almanac = panel('almanac'); almanac.replaceChildren();
   const forecast = previewLunarEvents(state.save.rounds + 1, state.save.collisionDamage);
@@ -1368,6 +1554,7 @@ el('settings-button').onclick = openSettings;
 el('menu-options').onclick = openSettings;
 el('settings-close').onclick = closeSettings;
 window.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && state.mode === 'round' && state.endlessMode) { state.paused = !state.paused; updateHud(); event.preventDefault(); }
   if (event.key === 'Escape' && state.relicOffer) {
     sim.resolveRelicOffer(state, null);
     el('relic-choice').hidden = true;
@@ -1379,6 +1566,7 @@ window.addEventListener('keydown', (event) => {
     sim.requestPulse(state);
   }
 });
+el('pause-toggle').addEventListener('click', () => { state.paused = !state.paused; updateHud(); });
 const pulseKeyOption = el<HTMLInputElement>('pulse-key');
 pulseKeyOption.checked = state.save.pulseKey;
 pulseKeyOption.addEventListener('change', () => {
@@ -1419,6 +1607,67 @@ reduceEffects.addEventListener('change', () => {
   document.documentElement.classList.toggle('reduce-effects', reducedMotion);
   persist();
 });
+const languageOption = el<HTMLSelectElement>('language-option');
+languageOption.value = state.save.settings.language;
+const applyLocale = () => {
+  const english = state.save.settings.language === 'en';
+  document.documentElement.lang = english ? 'en' : 'es';
+  document.title = 'Orbital Scrap';
+  const labels = english
+    ? { play: 'Play', resume: 'Continue', options: 'Options', exit: 'Exit', menu: 'Main menu', station: 'Salvage station', launch: 'Prepare expedition', tree: 'Skill tree', worlds: 'Worlds', prestige: 'Prestige', commissions: 'Commissions', visitor: 'Visitor', fleet: 'Fleet', robot: 'Nut', almanac: 'Moon calendar', achievements: 'Achievements', archive: 'Archive', endless: 'Endless', workshop: 'Workshop' }
+    : { play: 'Nueva partida', resume: 'Continuar', options: 'Opciones', exit: 'Salir', menu: 'Menú principal', station: 'Base de salvamento', launch: 'Preparar expedición', tree: 'Árbol', worlds: 'Mundos', prestige: 'Prestigio', commissions: 'Encargos', visitor: 'Visitante', fleet: 'Flota', robot: 'Tuerca', almanac: 'Almanaque', achievements: 'Logros', archive: 'Archivo', endless: 'Infinito', workshop: 'Taller' };
+  el('menu-play').textContent = labels.play;
+  el('menu-continue').textContent = labels.resume;
+  el('menu-options').textContent = labels.options;
+  el('menu-exit').textContent = labels.exit;
+  el('return-menu').textContent = labels.menu;
+  el('base-title').textContent = labels.station;
+  el('start-button').textContent = labels.launch;
+  for (const [key, label] of Object.entries(labels)) {
+    const tab = document.getElementById(`${key}-tab`);
+    if (tab) tab.textContent = label;
+  }
+};
+applyLocale();
+languageOption.addEventListener('change', () => { state.save.settings.language = languageOption.value as 'es' | 'en'; applyLocale(); persist(); renderBase(); });
+const fxPreset = el<HTMLSelectElement>('fx-preset');
+fxPreset.value = state.save.settings.fxPreset;
+const fxKeys = ['trails', 'sparks', 'lightning', 'camera', 'backgrounds', 'flashes'] as const;
+const syncFxOptions = () => {
+  for (const key of fxKeys) el<HTMLInputElement>(`effect-${key}`).checked = state.save.settings.fx[key];
+  el<HTMLInputElement>('camera-intensity').value = String(state.save.settings.fx.cameraIntensity);
+  el<HTMLInputElement>('particle-density').value = String(state.save.settings.fx.particleDensity);
+  el<HTMLSelectElement>('damage-numbers').value = state.save.settings.fx.damageNumbers;
+};
+syncFxOptions();
+for (const key of fxKeys) el<HTMLInputElement>(`effect-${key}`).addEventListener('change', (event) => {
+  state.save.settings.fx[key] = (event.target as HTMLInputElement).checked;
+  persist();
+});
+el<HTMLInputElement>('camera-intensity').addEventListener('input', (event) => { state.save.settings.fx.cameraIntensity = Number((event.target as HTMLInputElement).value); persist(); });
+el<HTMLInputElement>('particle-density').addEventListener('input', (event) => { state.save.settings.fx.particleDensity = Number((event.target as HTMLInputElement).value); persist(); });
+el<HTMLSelectElement>('damage-numbers').addEventListener('change', (event) => { state.save.settings.fx.damageNumbers = (event.target as HTMLSelectElement).value as typeof state.save.settings.fx.damageNumbers; persist(); });
+fxPreset.addEventListener('change', () => {
+  const preset = fxPreset.value as typeof state.save.settings.fxPreset;
+  state.save.settings.fxPreset = preset;
+  state.save.settings.fx = preset === 'full'
+    ? { ...state.save.settings.fx, trails: true, sparks: true, lightning: true, camera: true, backgrounds: true, flashes: false, cameraIntensity: 60, particleDensity: 100 }
+    : preset === 'reduced'
+      ? { ...state.save.settings.fx, trails: true, sparks: true, lightning: true, camera: true, backgrounds: false, flashes: false, cameraIntensity: 30, particleDensity: 50 }
+      : { ...state.save.settings.fx, trails: false, sparks: false, lightning: true, camera: false, backgrounds: false, flashes: false, cameraIntensity: 0, particleDensity: 0 };
+  reducedMotion = preset === 'minimal' || state.save.reduceEffects || systemReducedMotion;
+  document.documentElement.classList.toggle('reduce-effects', reducedMotion);
+  syncFxOptions();
+  persist();
+});
+const musicRange = el<HTMLInputElement>('music-range');
+musicRange.value = String(state.save.settings.music);
+sound.musicVolume = state.save.settings.music;
+musicRange.addEventListener('input', () => { state.save.settings.music = Number(musicRange.value); sound.musicVolume = state.save.settings.music; persist(); });
+const ambienceRange = el<HTMLInputElement>('ambience-range');
+ambienceRange.value = String(state.save.settings.ambience);
+sound.ambienceVolume = state.save.settings.ambience;
+ambienceRange.addEventListener('input', () => { state.save.settings.ambience = Number(ambienceRange.value); sound.ambienceVolume = state.save.settings.ambience; persist(); });
 const iceInertia = el<HTMLSelectElement>('ice-inertia');
 iceInertia.value = state.save.iceInertiaReduced ? 'reduced' : 'normal';
 iceInertia.addEventListener('change', () => {
@@ -1431,6 +1680,14 @@ const saves = setupSaves(
     Object.assign(state, newGameState(save));
     sound.muted = save.muted;
     sound.volume = save.sound;
+    sound.musicVolume = save.settings.music;
+    sound.ambienceVolume = save.settings.ambience;
+    languageOption.value = save.settings.language;
+    fxPreset.value = save.settings.fxPreset;
+    syncFxOptions();
+    musicRange.value = String(save.settings.music);
+    ambienceRange.value = String(save.settings.ambience);
+    applyLocale();
     el<HTMLInputElement>('sound-range').value = String(save.sound);
     el<HTMLInputElement>('shake-toggle').checked = save.shake;
     collisionDamage.value = save.collisionDamage;

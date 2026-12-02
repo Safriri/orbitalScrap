@@ -41,6 +41,7 @@
         </div>
       </header>
       <section class="game-hud hidden" id="round-hud" aria-live="polite">
+        <button id="pause-toggle" class="hud-pause" type="button" aria-pressed="false">Pausa</button>
         <div
           class="hud-capsule hull-capsule"
           id="integrity-capsule"
@@ -228,6 +229,25 @@
             >{{reduceEffects}}
             <input type="checkbox" id="reduce-effects" />
           </label>
+          <label class="setting-row" for="language-option">Idioma
+            <select id="language-option"><option value="es">Español</option><option value="en">English</option></select>
+          </label>
+          <label class="setting-row" for="fx-preset">Efectos visuales
+            <select id="fx-preset"><option value="full">Completo</option><option value="reduced">Reducido</option><option value="minimal">Mínimo</option></select>
+          </label>
+          <label class="setting-row" for="damage-numbers">Números de daño
+            <select id="damage-numbers"><option value="off">Desactivados</option><option value="s">Pequeños</option><option value="m">Medianos</option><option value="l">Grandes</option></select>
+          </label>
+          <label class="setting-row">Estelas<input id="effect-trails" type="checkbox" /></label>
+          <label class="setting-row">Chispas e impactos<input id="effect-sparks" type="checkbox" /></label>
+          <label class="setting-row">Rayos y pulso<input id="effect-lightning" type="checkbox" /></label>
+          <label class="setting-row">Movimiento de cámara<input id="effect-camera" type="checkbox" /></label>
+          <label class="setting-row">Fondos animados<input id="effect-backgrounds" type="checkbox" /></label>
+          <label class="setting-row">Destellos de pantalla<input id="effect-flashes" type="checkbox" /></label>
+          <label class="setting-row" for="camera-intensity">Intensidad de cámara<input id="camera-intensity" type="range" min="0" max="100" value="60" /></label>
+          <label class="setting-row" for="particle-density">Densidad de partículas<input id="particle-density" type="range" min="0" max="100" value="100" /></label>
+          <label class="setting-row" for="music-range">Música <input id="music-range" type="range" min="0" max="1" step="0.05" /></label>
+          <label class="setting-row" for="ambience-range">Ambiente <input id="ambience-range" type="range" min="0" max="1" step="0.05" /></label>
           <label class="setting-row" for="ice-inertia"
             >{{iceInertia}}
             <select id="ice-inertia">

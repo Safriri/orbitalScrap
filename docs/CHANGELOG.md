@@ -1,3 +1,14 @@
+## v0.5.5 — 2026-12-02
+
+- Añade 40 logros cosméticos y un Archivo con 60 registros en español e inglés.
+- Añade modo infinito por oleadas, jefes cada cinco oleadas, curación, recompensas limitadas, récord por mapa y guardado de la última oleada.
+- Añade música procedural ligera por escena y deslizadores independientes para música y ambiente.
+- Añade preajustes de efectos, controles granulares de movimiento/partículas/destellos y límite de 600 partículas.
+- Añade selector inicial de idioma y etiquetas esenciales en inglés, además de estilos adaptables para anchos pequeños.
+- Añade Taller de cinco piezas y seis tiers, estadísticas derivadas, bonus de conjunto, planos y render de las piezas vectoriales entregadas.
+- Migra el guardado v6→v7 y sanea nuevas preferencias, relatos, logros, piezas y modo infinito.
+- La traducción completa, la reanudación exacta del infinito, el audio reactivo avanzado y la revisión visual siguen pendientes; ver STATUS.md.
+
 ## v0.4.1 — 2026-11-29
 
 - Ajusta el umbral de eclipse y la vida del jefe del Cinturón de Escarcha para que la campaña completa sea alcanzable.

@@ -86,6 +86,9 @@ const dom = new JSDOM(html, {
     window.HTMLCanvasElement.prototype.getContext = function () {
       return (this.__context ??= contextStub(this));
     };
+    window.Path2D = class {
+      constructor(path = '') { this.path = path; }
+    };
     window.AudioContext = class {
       currentTime = 0;
       destination = {};
@@ -131,8 +134,15 @@ byId('menu-play').click();
 await sleep(400);
 check(baseVisible(), 'la base se muestra tras "Nueva partida"');
 check(byId('upgrade-grid').children.length > 0, 'el árbol de habilidades se dibuja');
-const featureTabs = ['prestige', 'commissions', 'visitor', 'fleet', 'robot', 'almanac'];
-check(featureTabs.every((id) => byId(`${id}-tab`) && byId(`${id}-panel`)), 'las seis nuevas pestañas y paneles están montados');
+const featureTabs = ['prestige', 'commissions', 'visitor', 'fleet', 'robot', 'almanac', 'achievements', 'archive', 'endless', 'workshop'];
+check(featureTabs.every((id) => byId(`${id}-tab`) && byId(`${id}-panel`)), 'las nuevas pestañas de progresión, Archivo e infinito están montadas');
+byId('achievements-tab').click();
+check(byId('achievements-panel').querySelectorAll('.feature-card').length === 40, 'el catálogo muestra los 40 logros');
+byId('workshop-tab').click();
+check(byId('workshop-panel').querySelectorAll('.workshop-tier').length === 25, 'el Taller presenta cinco piezas con cinco tiers comprables');
+byId('endless-tab').click();
+check(byId('endless-panel').textContent.includes('Desbloquea'), 'el modo infinito queda bloqueado hasta vencer al jefe del mundo 2');
+check(['language-option','fx-preset','music-range','ambience-range','damage-numbers'].every((id) => byId(id)), 'Opciones expone idioma, música, ambiente y control de efectos');
 byId('commissions-tab').click();
 check(!byId('commissions-panel').hidden && byId('commissions-panel').querySelectorAll('.feature-card').length === 3, 'el tablón muestra tres encargos activos');
 byId('almanac-tab').click();

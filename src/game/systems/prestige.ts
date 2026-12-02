@@ -67,9 +67,11 @@ export function recycleStation(save: SaveData, transactionId: string): SaveData 
   next.commissions.nextRefreshDay = next.rounds + CONFIG.commissions.refreshDays + 1;
   next.prestige.cores += gained;
   next.prestige.resets += 1;
+  next.statistics.prestige_1 = next.prestige.resets;
+  next.statistics.prestige_3 = next.prestige.resets;
   next.prestige.creditsThisCycle = 0;
   next.prestige.bossesThisCycle = 0;
   next.prestige.transactionIds = [...next.prestige.transactionIds, transactionId].slice(-64);
-  next.version = 6;
+  next.version = 7;
   return next;
 }

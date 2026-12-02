@@ -6,6 +6,7 @@ import { createDebris, capacity } from './spawn';
 import { deriveStats } from '../data/upgrades';
 import { HAZARDS, isHostileKind } from '../data/hazards';
 import { chooseRelic, RELICS } from '../data/relics';
+import { unlockLog } from '../data/logs';
 export const addParticles = (
   state: GameState,
   x: number,
@@ -14,7 +15,8 @@ export const addParticles = (
   count: number,
   random: () => number,
 ) => {
-  for (let index = 0; index < count; index += 1) {
+  const emission = Math.min(count, Math.max(0, CONFIG.fx.maxParticles - state.particles.length));
+  for (let index = 0; index < emission; index += 1) {
     const angle = random() * Math.PI * 2;
     const speed = randomBetween(35, 190, random);
     const life = randomBetween(0.25, 0.75, random);
@@ -37,6 +39,12 @@ export const breakDebris = (
   chainDepth = 0,
 ) => {
   state.breakCount += 1;
+  for (const achievement of ['break_100', 'break_1000', 'break_10000']) state.save.statistics[achievement] = (state.save.statistics[achievement] ?? 0) + 1;
+  const storyWorld = CONFIG.maps[state.save.selectedMap]!.id;
+  if (item.boss || ['golden', 'comet_core', 'satellite', 'frozen_satellite', 'ice_spike'].includes(item.kind)) {
+    const log = unlockLog(storyWorld, state.save.logsUnlocked, random);
+    if (log) state.save.logsUnlocked.push(log.id);
+  }
   const hostile = isHostileKind(item.kind);
   const child: DebrisKind | null =
     item.kind === 'satellite'
@@ -69,6 +77,7 @@ export const breakDebris = (
     }
   }
   if (item.kind === 'golden') {
+    if (state.time <= 1) state.save.statistics.golden_last_second = 1;
     const stats = deriveStats(state.save, false, state.relics, state.activeConsumables, state.lunar);
     state.scrap += item.value;
     state.assessedUnits +=
@@ -115,6 +124,7 @@ export const breakDebris = (
     }
     if (!repeat) {
       state.save.workshopBlueprints = [...new Set([...state.save.workshopBlueprints, map.id])];
+      state.save.ship.blueprints += 1;
       const epicRelics = RELICS.filter(
         (relic) =>
           relic.rarity === 'epic' &&
@@ -131,8 +141,15 @@ export const breakDebris = (
         state.debris.push(drop);
       }
     }
+    else if (state.save.rounds > 0 && state.save.rounds % 3 === 0) state.save.ship.blueprints += 1;
+    state.save.statistics.first_boss = 1;
+    state.save.statistics.bosses_3 = state.save.defeatedBosses.length;
+    if (state.save.selectedMap === 2) state.save.statistics.boss_world_3 = 1;
+    if (state.damageTakenThisRun <= 0 && state.save.collisionDamage !== 'off') state.save.statistics.boss_no_damage = 1;
     if (state.save.selectedMap + 1 < CONFIG.maps.length)
       state.save.unlockedMaps = Math.max(state.save.unlockedMaps, state.save.selectedMap + 2);
+    state.save.statistics.world_2 = Number(state.save.unlockedMaps >= 2);
+    state.save.statistics.world_3 = Number(state.save.unlockedMaps >= 3);
     const bossReward = Math.floor(
       item.value *
         12 *

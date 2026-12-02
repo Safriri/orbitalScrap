@@ -21,6 +21,7 @@
 | H8   | Drones, progreso offline, prestigio y Taller                                 | Completar un ciclo de prestigio y equipar las cuatro armas.                                                                                          |
 | H9   | Logros, enciclopedia, estadísticas, tutorial y publicación                   | Jugar 20 minutos, medir rendimiento y probar el ZIP para itch.io.                                                                                    |
 | H10  | Prestigio, encargos, visitantes, evolución de base, Tuerca, drones y eventos lunares (v0.5.0) | 12 mejoras de prestigio, tres encargos activos, visitante único, seis etapas, cinco tipos de dron y eventos reproducibles. |
+| H11  | Logros, infinito, archivo, sonido, efectos, idioma, pantallas pequeñas y Taller modular (v0.5.5) | 40 logros, 60 relatos ES/EN, oleadas con límites, preferencias v7 y piezas de nave por tiers. La prueba jugada y varios detalles siguen abiertos en STATUS. |
 
 H10 pulido: recompensas especiales de visitantes, textos EN, medición con seis drones y nuevo balance de campaña.
 

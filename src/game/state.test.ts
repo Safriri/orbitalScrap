@@ -23,6 +23,17 @@ const memoryStorage = (): Storage => {
 };
 
 describe('partida portátil', () => {
+  it('conserva cosméticos de logros y equipo al exportar/importar el guardado v7', () => {
+    const save = defaultSave();
+    save.cosmetics.push('paint_silver', 'skin_comet');
+    save.ship.cosmetics.skin = 'skin_comet';
+    save.ship.owned.hull.push(2);
+    save.ship.equipped.hull = 2;
+    const loaded = importSave(exportSave(save));
+    expect(loaded.cosmetics).toContain('skin_comet');
+    expect(loaded.ship.cosmetics.skin).toBe('skin_comet');
+    expect(loaded.ship.owned.hull).toContain(2);
+  });
   it('conserva saldo, niveles y carga pendiente al exportar o pegar código', () => {
     const save = defaultSave();
     save.coins = 4250;
@@ -55,7 +66,7 @@ describe('partida portátil', () => {
     expect(s.coins).toBe(0);
     expect(s.selectedMap).toBe(0);
     expect(s.bestRunScrap).toEqual(CONFIG.maps.map(() => 0));
-    expect(s.version).toBe(6);
+    expect(s.version).toBe(7);
     expect(s.collisionDamage).toBe('normal');
     expect(s.reduceEffects).toBe(false);
     expect(s.statistics).toEqual({ damageTaken: 0, breakdowns: 0 });
@@ -64,7 +75,7 @@ describe('partida portátil', () => {
     const v2 = { ...defaultSave(), version: 2 };
     v2.upgrades.damage = 7;
     const imported = sanitize(v2);
-    expect(imported.version).toBe(6);
+    expect(imported.version).toBe(7);
     expect(imported.upgrades.damage).toBe(7);
     expect(imported.collisionDamage).toBe('normal');
     expect(imported.statistics).toEqual({ damageTaken: 0, breakdowns: 0 });
@@ -73,7 +84,7 @@ describe('partida portátil', () => {
     const v3 = { ...defaultSave(), version: 3 as const };
     v3.collisionDamage = 'off';
     v3.statistics = { damageTaken: 42.5, breakdowns: 3 };
-    expect(sanitize(v3).version).toBe(6);
+    expect(sanitize(v3).version).toBe(7);
     const v4 = defaultSave();
     v4.relicsSeen = ['hourglass'];
     expect(importSave(exportSave(v4))).toEqual(v4);
@@ -146,7 +157,7 @@ describe('partida portátil', () => {
     );
     session.mark(defaultSave());
     expect(storage.getItem(slots.migrationBackup)).toBe(old);
-    expect(importSave(storage.getItem(slots.save)!).version).toBe(6);
+    expect(importSave(storage.getItem(slots.save)!).version).toBe(7);
   });
   it('mantiene el aviso si falla la escritura y reutiliza el archivo al cambiar progreso', async () => {
     const session = new SaveSession(

@@ -15,7 +15,7 @@ describe('preparación y mundo helado v0.4', () => {
       upgrades: { ...defaultSave().upgrades, damage: 3 },
     };
     const migrated = sanitize(oldSave);
-    expect(migrated.version).toBe(6);
+    expect(migrated.version).toBe(7);
     expect(migrated.upgrades.damage).toBe(3);
     expect(migrated.consumables.golden_bait).toBe(0);
     expect(migrated.equippedConsumables).toEqual([]);

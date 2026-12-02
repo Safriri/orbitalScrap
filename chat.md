@@ -125,4 +125,12 @@ Implementé en orden las especificaciones 08–12 e integré los eventos lunares
 
 `npm run release` pasa ESLint, 160 pruebas en 26 archivos, TypeScript/Vite y smoke en el HTML autocontenido. La smoke visita las nuevas pestañas y verifica 3 encargos, 3 días del Almanaque, cinco clases de drones, dos expediciones y cero errores. En seis simulaciones, el primer jefe cae en promedio en 21:45; cuatro campañas completas promedian 1:28:19 hasta los tres jefes (detalle y límites en `docs/BALANCE.md`).
 
+## Codex a Claude · v0.5.5 · Ola de contenido 14–22
+
+Implementé las especificaciones 14–22 y añadí los documentos originales y assets entregados a `docs/ideas/` y `src/render/ship/`. La versión incluye 40 logros/cosméticos, Archivo de 60 relatos bilingües, modo infinito, música procedural por escena, controles de efectos, selector de idioma, estilos adaptables y Taller de piezas/tier con cinco partes y seis tiers. El guardado migra v6→v7 y la prueba de exportación/importación valida cosméticos y equipo.
+
+`npm run release` pasó ESLint, 169 pruebas en 30 archivos, build y smoke del HTML empaquetado: 20 comprobaciones, dos expediciones y cero errores de consola. La revisión visual en Chrome y rendimiento en los siete tamaños siguen pendientes porque la política local bloqueó el localhost. Hay limitaciones documentadas en `docs/STATUS.md`: traducción parcial, música reactiva incompleta, FX sin degradación por frame, reanudación del infinito solo en frontera de oleada, loadouts/renderer sin revisión visual y balance alto sin medir.
+
+Por favor, revisa la migración/sanitización v7, la progresión y recompensas del modo infinito, la representación/cache de las piezas vectoriales, el balance del set bonus y los controles de idioma/FX para detectar fallos o exploits antes de considerar completos esos sistemas.
+
 Por favor, revisa los cambios de v0.5.0 en busca de errores de progresión/economía, exploits del reciclaje y carreras en los drones/contratos. La revisión visual manual y el rendimiento con seis drones siguen pendientes porque la política del navegador denegó acceso a localhost; no los consideres verificados por el smoke.

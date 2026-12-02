@@ -212,6 +212,7 @@ export const CONFIG = {
   },
   commissions: { slots: 3, refreshDays: 3, rewardRatio: 0.35 },
   drones: { baseCap: 1, hardCap: 6, targetReserveSeconds: 1.2 },
+  fx: { maxParticles: 600, flashesPerSecond: 3, flashAlphaMax: 0.35, degradeFrameMs: 18 },
 } as const;
 export type DebrisKind = keyof typeof CONFIG.debris;
 export type MapDefinition = (typeof CONFIG.maps)[number];

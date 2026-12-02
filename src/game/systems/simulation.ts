@@ -16,6 +16,8 @@ import { firePulse } from './pulse';
 import { BOSSES, bossPhaseFor } from '../data/bosses';
 import { rollLunarEvents } from './lunar';
 import { configuredDroneFleet, updateDrones } from './drones';
+import { RELICS } from '../data/relics';
+import { endlessRewards, endlessWave } from './endless';
 
 const mapFor = (state: GameState): MapDefinition =>
   CONFIG.maps[state.save.selectedMap] ?? CONFIG.maps[0]!;
@@ -53,6 +55,8 @@ export class Simulation {
     | 'relic_pickup'
     | 'boss_dash_warning'
     | 'gust_warning'
+    | 'endless_wave'
+    | 'endless_end'
   )[] = [];
   private readonly pendingEvents: ('pulse' | 'pulse_denied')[] = [];
   private readonly contacts = new Set<number>();
@@ -206,16 +210,25 @@ export class Simulation {
     const stormHits = fireStorm(state, stats, (item) => breakDebris(state, item, this.random));
     if (stormHits) this.events.push('storm');
     state.spawnTimer -= dt;
+    const endlessScaling = state.endlessMode ? endlessWave(state.endlessWave) : null;
     const target = Math.round(
       density(this.width, this.height) *
-        (state.bossId !== null ? CONFIG.spawn.escort : 1) * stats.lunarDensityMultiplier,
+        (state.bossId !== null ? CONFIG.spawn.escort : 1) * stats.lunarDensityMultiplier * (endlessScaling?.hostileFrequencyMultiplier ?? 1),
     );
     const population = state.debris.filter((item) => !item.collecting && !item.boss).length;
     if (state.spawnTimer <= 0 && population < target) {
       const additions = population < target * 0.8 ? 2 : 1;
       for (let index = 0; index < additions; index += 1) {
+        const beforeSpawn = state.debris.length;
         if (spawnHostile(state, this.random)) this.events.push('hazard_warning');
         else spawnField(state, 1, this.random);
+        if (endlessScaling) for (const piece of state.debris.slice(beforeSpawn)) {
+          piece.hp *= endlessScaling.hpMultiplier;
+          piece.maxHp *= endlessScaling.hpMultiplier;
+          piece.vx *= endlessScaling.hostileSpeedMultiplier;
+          piece.vy *= endlessScaling.hostileSpeedMultiplier;
+          if (isHostileKind(piece.kind)) piece.hostileDamageMultiplier = endlessScaling.hostileDamageMultiplier;
+        }
       }
       state.spawnTimer = CONFIG.spawn.interval;
     }
@@ -253,9 +266,57 @@ export class Simulation {
     );
     state.shake = Math.max(0, state.shake - dt * 22);
     if (state.ship.hull <= 0) {
-      finishBreakdown(state);
-      this.events.push('breakdown');
+      if (state.endlessMode) {
+        const average = state.save.recentHauls.length ? state.save.recentHauls.reduce((sum, value) => sum + value, 0) / state.save.recentHauls.length : 100;
+        const rewards = endlessRewards(state.endlessWave - 1, state.scrap, average);
+        state.save.coins += rewards.credits;
+        state.save.prestige.creditsThisCycle += rewards.credits;
+        state.save.prestige.cores += rewards.cores;
+        const mapId = CONFIG.maps[state.save.selectedMap]!.id;
+        state.save.endless.bestWave[mapId] = Math.max(state.save.endless.bestWave[mapId] ?? 0, state.endlessWave - 1);
+        state.save.endless.active = null;
+        state.save.pending = null;
+        state.lastBanked = 0;
+        state.settlementDone = true;
+        state.scrap = 0;
+        state.mode = 'base';
+        state.debris = [];
+        state.bossId = null;
+        state.relics = [];
+        state.ship.maxHull = deriveStats(state.save).maxHull;
+        state.ship.hull = state.ship.maxHull;
+        this.events.push('endless_end');
+      } else {
+        finishBreakdown(state);
+        this.events.push('breakdown');
+      }
     } else if (state.time <= 0) {
+      if (state.endlessMode) {
+        state.endlessWave += 1;
+        const wave = endlessWave(state.endlessWave);
+        state.roundDuration = wave.seconds;
+        state.time = wave.seconds;
+        state.ship.hull = Math.min(state.ship.maxHull, state.ship.hull + state.ship.maxHull * wave.healRatio);
+        state.debris = state.debris.filter((item) => !item.boss);
+        state.bossId = null;
+        state.bossSpawned = false;
+        for (const item of state.debris) { item.hp *= wave.hpMultiplier; item.maxHp *= wave.hpMultiplier; }
+        if (wave.boss) {
+          this.summon(state);
+          const boss = state.debris.find((item) => item.id === state.bossId);
+          if (boss) { boss.hp *= wave.bossHpMultiplier; boss.maxHp *= wave.bossHpMultiplier; }
+        }
+        if (wave.relicChoice && state.relics.length < CONFIG.relics.slots) {
+          const relic = RELICS[Math.floor(this.random() * RELICS.length)];
+          if (relic) state.relicOffer = relic.id;
+        }
+        state.save.statistics.wave_10 = Math.max(state.save.statistics.wave_10 ?? 0, state.endlessWave);
+        state.save.statistics.wave_25 = Math.max(state.save.statistics.wave_25 ?? 0, state.endlessWave);
+        state.save.statistics.wave_50 = Math.max(state.save.statistics.wave_50 ?? 0, state.endlessWave);
+        state.save.endless.active = { mapId: CONFIG.maps[state.save.selectedMap]!.id, wave: state.endlessWave, hull: state.ship.hull, loot: state.scrap, seed: state.save.endless.active?.seed ?? state.save.rounds + 1 };
+        this.events.push('endless_wave');
+        return;
+      }
       state.save.bestRunScrap[state.save.selectedMap] = Math.max(
         state.save.bestRunScrap[state.save.selectedMap] ?? 0,
         state.scrap,
@@ -437,6 +498,8 @@ export class Simulation {
                 state.relics.push(item.relicId);
                 if (!state.save.relicsSeen.includes(item.relicId))
                   state.save.relicsSeen.push(item.relicId);
+                state.save.statistics.relics_12 = state.save.relicsSeen.length;
+                state.save.statistics.relics_24 = state.save.relicsSeen.length;
                 state.ship.maxHull = statsFor(state).maxHull;
                 state.ship.hull = Math.min(state.ship.hull, state.ship.maxHull);
                 if (item.relicId === 'comet_helmet')

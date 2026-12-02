@@ -4,6 +4,12 @@
 
 Videojuego incremental espacial para escritorio. Pilota con el ratón, deja que el gancho automático desmonte satélites y lleva cada pieza a la base para mejorar la nave.
 
+## Versión 0.5.5
+
+Incluye logros y cosméticos, un Archivo narrativo con textos ES/EN, modo infinito de oleadas, ajustes de música/ambiente/efectos, etiquetas principales en inglés, interfaz adaptable y Taller para comprar/equipar cinco piezas de nave en seis tiers. Consulta el [estado de las pruebas](docs/STATUS.md): la automatización queda separada de la comprobación visual en navegador real.
+
+El guardado v6 migra automáticamente a v7. La reanudación del modo infinito recupera la última frontera de oleada; no restaura el estado exacto a mitad de oleada.
+
 ## Jugar
 
 Abre [release/index.html](release/index.html) en tu navegador después de descargar el proyecto, o extrae [el ZIP](release/orbital-scrap-itch.zip) y abre el HTML. En el menú elige **Nueva partida** o **Cargar partida…** y pulsa **Preparar expedición** en la cabecera de la base. Cada expedición dura un día lunar. Al atardecer, abre **Tasación** y pulsa **Tasar la carga** para ver la cotización y cobrar. En la pestaña del árbol, selecciona un nodo para ver su requisito y su precio.

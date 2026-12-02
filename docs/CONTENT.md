@@ -1,5 +1,13 @@
 # Catálogo de contenido
 
+## v0.5.5 · Metas, archivo, infinito y taller
+
+- 40 logros en ocho categorías con premios visuales en `src/game/data/achievements.ts`.
+- Archivo de 60 relatos cortos (20 por mundo), todos con título y texto ES/EN; la chatarra especial y los jefes desbloquean entradas. Catálogo en `src/game/data/logs.ts`.
+- Infinito: oleadas de 45 s; +7 % de vida por oleada; frecuencia, velocidad y daño hostil limitados; jefe cada cinco oleadas; reparación del 10 % y opción de reliquia cada tres. Las recompensas tienen topes.
+- Nave: casco, alas, motor, cabina y cabezal, seis niveles. Las tablas de estadísticas viven en `src/game/data/ship-parts.ts`; trazados y anclajes en `src/render/ship/ship-parts.json`.
+- Audio y opciones: música/ambiente procedural, idioma y preset de efectos guardados en la partida. La cobertura de contenido de sonido y localización sigue parcial, según `DECISIONS.md`.
+
 ## Contenido de base y progresión v0.5.0
 
 - Clientes recurrentes: Doña Aurora, Capitán Bolt, Pip, Dra. Vega, Madame Nébula y El Mayorista. Sus encargos usan seis objetivos; hasta tres permanecen activos, dan créditos y elevan confianza hasta nivel 5.

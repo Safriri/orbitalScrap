@@ -2,6 +2,7 @@ import { CONFIG, type UpgradeId } from '../config';
 import type { SaveData } from '../state';
 import { relicById } from './relics';
 import { lunarEffects } from '../systems/lunar';
+import { shipPartStats, shipSetBonus } from './ship-parts';
 
 export const upgradeCost = (id: UpgradeId, level: number, discount = 1): number => {
   const definition = CONFIG.upgrades.find((upgrade) => upgrade.id === id);
@@ -44,27 +45,30 @@ export const deriveStats = (
   lunar: readonly string[] = [],
 ) => {
   const moon = lunarEffects(lunar);
+  const ship = shipPartStats(save.ship.equipped);
+  const shipSet = shipSetBonus(save.ship.equipped);
   const permanentCredits =
     Math.min(save.prestige.cores, CONFIG.prestige.softCapCores) * CONFIG.prestige.bonusPerCore +
     Math.max(0, save.prestige.cores - CONFIG.prestige.softCapCores) * 0.01;
   const stats = {
     maxHull:
-      CONFIG.collision.baseHull +
+      CONFIG.collision.baseHull + ship.maxHull +
       CONFIG.collision.hullPerPlatingLevel * save.upgrades.hull_plating +
       5 * save.prestige.shop.hullReserve +
       (consumables.includes('hull_patch') ? 30 : 0),
+    hitboxRadius: Math.max(8, CONFIG.shipRadius + ship.hitboxRadius),
     collisionResist: Math.min(
       CONFIG.collision.resistanceCap,
-      CONFIG.collision.resistancePerSoftLandingLevel * save.upgrades.soft_landing,
+      CONFIG.collision.resistancePerSoftLandingLevel * save.upgrades.soft_landing + ship.collisionResist,
     ),
     invulnerableSeconds:
       CONFIG.collision.invulnerableSeconds +
       CONFIG.collision.invulnerablePerThrusterLevel * save.upgrades.evasive_thrusters,
     knockbackResist: Math.min(
       CONFIG.collision.maxKnockbackResistance,
-      CONFIG.collision.knockbackResistancePerThrusterLevel * save.upgrades.evasive_thrusters,
+      CONFIG.collision.knockbackResistancePerThrusterLevel * save.upgrades.evasive_thrusters + ship.knockbackResist,
     ),
-    damage: CONFIG.hookDamage * (1 + save.upgrades.damage * 0.38 + save.prestige.shop.damage * 0.03),
+    damage: CONFIG.hookDamage * (1 + save.upgrades.damage * 0.38 + save.prestige.shop.damage * 0.03 + ship.damage),
     cooldown: Math.max(
       CONFIG.hookCooldownFloor,
       CONFIG.hookCooldown *
@@ -73,19 +77,19 @@ export const deriveStats = (
         (consumables.includes('hot_coil') && finalSeconds ? 0.85 : 1) *
         (finalSeconds ? 1 - 0.1 * save.upgrades.afterburn : 1) * moon.cooldownMultiplier,
     ),
-    impactRadius: CONFIG.impactRadius * (1 + save.upgrades.area * 0.14),
+    impactRadius: CONFIG.impactRadius * (1 + save.upgrades.area * 0.14 + ship.impactRadius),
     splashRatio: Math.min(0.9, CONFIG.splashDamageRatio + save.upgrades.area * 0.025),
     range: CONFIG.hookRange + save.upgrades.range * 16 + 22 * save.upgrades.range_2,
     criticalChance: Math.min(
       0.6,
       CONFIG.criticalChance +
         save.upgrades.crit * 0.035 +
-        (consumables.includes('calibrated_lenses') ? 0.08 : 0),
+        (consumables.includes('calibrated_lenses') ? 0.08 : 0) + ship.criticalChance,
     ),
     criticalMultiplier:
       CONFIG.criticalMultiplier + save.upgrades.crit * 0.12 + 0.15 * save.upgrades.crit_power,
     shipSpeed:
-      (CONFIG.shipSpeed + save.upgrades.speed * 34) *
+      (CONFIG.shipSpeed + save.upgrades.speed * 34 + ship.shipSpeed) *
       (finalSeconds ? 1 + 0.1 * save.upgrades.afterburn : 1) * moon.shipSpeedMultiplier,
     magnetRadius: CONFIG.magnetRadius + save.upgrades.magnet * 15 + moon.magnetBonus + 5 * save.prestige.shop.magnet,
     roundSeconds:
@@ -113,7 +117,7 @@ export const deriveStats = (
     pulseInterval: save.upgrades.pulse_magnet ? 8 - 0.4 * save.upgrades.pulse_magnet : Infinity,
     lateValue: 0.1 * save.upgrades.golden_hour,
     recycleChance: 0.1 * save.upgrades.recycler,
-    creditsMultiplier: (1 + 0.04 * save.upgrades.haggle + 0.02 * save.prestige.shop.appraisal) * (1 + permanentCredits) * moon.creditsMultiplier,
+    creditsMultiplier: (1 + 0.04 * save.upgrades.haggle + 0.02 * save.prestige.shop.appraisal + shipSet.credits) * (1 + permanentCredits) * moon.creditsMultiplier,
     discount: Math.max(0.65, (1 - 0.02 * save.upgrades.discount) * (save.visitor?.id === 'mechanic' ? 0.75 : 1)),
     appraisalFloor: [1, 1.2, 1.5, 2][save.upgrades.appraisal_floor] ?? 1,
     bossThresholdMultiplier: Math.max(0.6, 1 - 0.05 * save.upgrades.boss_scout) * moon.bossThresholdMultiplier,
@@ -129,6 +133,7 @@ export const deriveStats = (
       CONFIG.pulse.cooldownFloor,
       CONFIG.pulse.cooldown *
         0.95 ** save.upgrades.pulse_recharge *
+        (1 + ship.pulseCooldownMult) *
         (consumables.includes('condenser') ? 0.75 : 1),
     ),
     pulseCharges: save.upgrades.pulse_power > 0 ? 1 + save.upgrades.pulse_charge : 0,
@@ -142,7 +147,7 @@ export const deriveStats = (
     arcJumps:
       save.upgrades.chain > 0 || consumables.includes('overload')
         ? CONFIG.lightning.jumps +
-          Math.floor(save.upgrades.arc_jumps / 3) +
+          Math.floor(save.upgrades.arc_jumps / 3) + ship.arcJumpsBonus +
           (consumables.includes('overload') ? 2 : 0)
         : 0,
     arcPower: 1 + 0.08 * save.upgrades.arc_power,

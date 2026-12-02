@@ -29,7 +29,7 @@ export function collideShip(
     const hostile = isHostileKind(item.kind);
     if (!hostile && !(item.kind in CONFIG.collision.peacefulDamage)) continue;
     if (!hostile && item.kind === 'fragment' && item.hp <= 0) continue;
-    const radius = CONFIG.shipRadius + CONFIG.debris[item.kind].radius;
+    const radius = stats.hitboxRadius + CONFIG.debris[item.kind].radius;
     if (distance(ship, item) >= radius) continue;
     activeContacts.add(item.id);
     if (contacts.has(item.id)) continue;
@@ -51,7 +51,7 @@ export function collideShip(
       : CONFIG.collision.peacefulDamage[item.kind as keyof typeof CONFIG.collision.peacefulDamage];
     const setting = state.save.collisionDamage;
     const settingMultiplier = setting === 'reduced' ? 0.5 : setting === 'off' ? 0 : 1;
-    const damage = baseDamage * (1 - stats.collisionResist) * mapDamage * settingMultiplier;
+    const damage = baseDamage * (1 - stats.collisionResist) * mapDamage * settingMultiplier * (item.hostileDamageMultiplier ?? 1);
     if (damage > 0 && ship.invulnerable <= 0) {
       if (hostile && absorbDroneShield(state)) {
         results.push({ damage: 0, hostile, breakdown: false });

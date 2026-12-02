@@ -1,5 +1,16 @@
 # Decisiones de implementación
 
+## v0.5.5 · Ola de contenido 14–22
+
+- Se conserva la versión solicitada como `0.5.5` y se migra el guardado v6→v7. Los campos nuevos toman valores vacíos al migrar; los valores externos se limitan antes de entrar al juego.
+- `ship-parts.json` es el arte vectorial fuente, se guarda dentro del código y se dibuja con `Path2D`; `preview-sheet.svg` queda en `docs/ideas/` como referencia, sin cargarse en runtime.
+- El bonus de conjunto se activa desde T2 para conservar las estadísticas de una nave inicial T1 y no conceder un +10 % inesperado desde el primer minuto.
+- El modo infinito guarda semilla y última frontera de oleada. No persiste entidades ni el estado exacto del generador, así que la reproducción exacta dentro de una oleada queda pendiente; créditos y núcleos sí tienen topes.
+- La música v0.5.5 es un motivo procedural ligero por escena y un zumbido de base. No se implementó aún el motor de acordes, capas reactivas cuantizadas, ducking ni subtítulos del documento 17.
+- Los preajustes FX y varias categorías son configurables. No hay todavía degradación automática por tiempo de fotograma ni vista previa de efectos.
+- La selección de idioma cambia el idioma del documento, botones principales y el Archivo. Muchos textos dinámicos siguen en español; la traducción integral y la prueba de paridad se mantienen pendientes.
+- El diseño responsive adapta cabecera, HUD, paneles y objetivos de interacción en CSS. La matriz de tamaños exige comprobación visual real y no se marca como aprobada por el build.
+
 ## v0.5.0 · Prestigio, encargos, visitantes, robot, drones y eventos lunares
 
 - El guardado pasa de v5 a v6. Las partidas anteriores reciben valores vacíos por defecto; los datos v6 importados pasan por límites de rango, tipos y listas conocidas.

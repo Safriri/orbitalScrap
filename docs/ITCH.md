@@ -1,5 +1,11 @@
 # Orbital Scrap · página de itch.io
 
+## Novedades de la versión 0.5.5
+
+Recupera registros narrativos, desbloquea logros con premios visuales, personaliza las cinco piezas de tu nave en el Taller y prueba el modo infinito con récords por mundo. Ajusta música, ambiente y efectos visuales; la base reorganiza sus paneles en ventanas pequeñas. El menú ofrece Español/English para controles principales y el Archivo.
+
+La traducción de todos los textos y la reanudación exacta de una oleada quedan en progreso; revisa `docs/STATUS.md` antes de describirlos como completos.
+
 ## Descripción corta
 
 Desmonta satélites con tu gancho automático, recupera chatarra y mejora tu nave en una estación orbital. Cada expedición es un día lunar y el mercado determina cuánto valdrá tu carga.
